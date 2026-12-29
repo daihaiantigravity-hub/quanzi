@@ -1,0 +1,17 @@
+{
+  "catalogVersion": "1.0.0",
+  "note": "Chỉ công bố gói dữ liệu đã kiểm duyệt cục bộ. Không tự tạo danh mục HSK giả.",
+  "packs": [
+    {
+      "packId": "starter-core",
+      "version": "1.0.0",
+      "titleVi": "Gói khởi đầu (20 chữ đã xác minh)",
+      "descriptionVi": "Gồm 10 chữ M2, các cặp giản/phồn (学/學, 谢/謝), ví dụ bút thuận (三, 同, 小), từ ghép (你好, 世界) và đồng âm (上, 尚, 行). Chưa bao gồm kho HSK đầy đủ.",
+      "manifestPath": "/data/packs/starter-core-v1.json",
+      "totalBytes": 38437,
+      "glyphCount": 20,
+      "status": "bundled",
+      "license": "Arphic Public License (Make Me a Hanzi graphics via hanzi-writer-data)"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+.grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: block;
+}
+
+.line {
+  stroke: var(--qz-grid);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.diagLine {
+  stroke: var(--qz-grid);
+  stroke-width: 0.85;
+  opacity: 0.72;
+  vector-effect: non-scaling-stroke;
+}

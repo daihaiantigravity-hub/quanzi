@@ -1,0 +1,159 @@
+@use '../../../styles/mixins' as *;
+
+.layout {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  @include tablet-landscape {
+    display: grid;
+    grid-template-columns: minmax(320px, var(--qz-board-desktop)) 1fr;
+    align-items: center;
+    gap: 36px;
+    padding-top: 8px;
+  }
+}
+
+.infoMobile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+
+  @include tablet-landscape {
+    display: none;
+  }
+}
+
+.boardCol {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.sideCol {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.infoDesktop {
+  display: none;
+
+  @include tablet-landscape {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+  }
+}
+
+.componentsRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+  font-size: 13px;
+  color: var(--qz-text-secondary);
+}
+
+.componentChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.componentGlyph {
+  font-family: var(--qz-font-hanzi);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--qz-text);
+}
+
+.extras {
+  width: 100%;
+  max-width: 1040px;
+  margin: 20px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.charStrip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.charPill {
+  flex-shrink: 0;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 1px solid var(--qz-border);
+  background-color: var(--qz-surface);
+  color: var(--qz-text);
+  font-family: var(--qz-font-serif-hanzi);
+  font-size: 19px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+
+  &:hover {
+    background-color: var(--qz-surface-muted);
+  }
+}
+
+.charPillActive {
+  border: 2px solid var(--qz-primary);
+  background-color: var(--qz-primary);
+  color: var(--qz-primary-contrast);
+
+  &:hover {
+    background-color: var(--qz-primary);
+  }
+}
+
+.modeBadgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.modeChip {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  border: 1px solid var(--qz-border);
+  background-color: var(--qz-surface);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--qz-text-secondary);
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--qz-surface-muted);
+  }
+}
+
+.modeChipActive {
+  border-color: var(--qz-primary);
+  background-color: var(--qz-surface-muted);
+  color: var(--qz-text);
+  font-weight: 600;
+}

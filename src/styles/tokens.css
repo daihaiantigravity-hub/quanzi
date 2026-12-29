@@ -1,0 +1,102 @@
+/* Quánzì Design Tokens — "Giấy luyện chữ điện tử" */
+/* Shared between Tailwind utilities and SCSS Modules via CSS Custom Properties */
+
+:root,
+[data-theme="rice"] {
+  --qz-bg: #f7f3e8;
+  --qz-surface: #faf7ef;
+  --qz-surface-muted: #eae6dc;
+  --qz-surface-elevated: #fcfaf4;
+  --qz-primary: #111111;
+  --qz-primary-contrast: #faf7ef;
+  --qz-text: #191815;
+  --qz-text-secondary: #706d65;
+  --qz-border: #d5d0c5;
+  --qz-border-strong: #191815;
+  --qz-grid: #c9c4b9;
+  --qz-grid-outer: #191815;
+  --qz-outline: #d8d4ca;
+  --qz-accent: #a33b32;
+  --qz-success: #52775a;
+  --qz-error: #b94b42;
+  --qz-warning: #9a6b25;
+  --qz-overlay: rgba(25, 24, 21, 0.42);
+  --qz-ink: #111111;
+  --qz-ink-hint: #a33b32;
+}
+
+[data-theme="white"] {
+  --qz-bg: #ffffff;
+  --qz-surface: #fafafa;
+  --qz-surface-muted: #efefec;
+  --qz-surface-elevated: #ffffff;
+  --qz-primary: #111111;
+  --qz-primary-contrast: #ffffff;
+  --qz-text: #191815;
+  --qz-text-secondary: #68655e;
+  --qz-border: #d9d6cf;
+  --qz-border-strong: #111111;
+  --qz-grid: #d2cec5;
+  --qz-grid-outer: #191815;
+  --qz-outline: #dedbd4;
+  --qz-ink: #111111;
+}
+
+[data-theme="dark"] {
+  --qz-bg: #191919;
+  --qz-surface: #222220;
+  --qz-surface-muted: #2e2d29;
+  --qz-surface-elevated: #272622;
+  --qz-primary: #eae6dc;
+  --qz-primary-contrast: #191919;
+  --qz-text: #eae6dc;
+  --qz-text-secondary: #a8a399;
+  --qz-border: #3d3b36;
+  --qz-border-strong: #eae6dc;
+  --qz-grid: #3c3a35;
+  --qz-grid-outer: #cfc9bd;
+  --qz-outline: #4b4840;
+  --qz-accent: #d46358;
+  --qz-success: #79a782;
+  --qz-error: #e06d62;
+  --qz-overlay: rgba(0, 0, 0, 0.62);
+  --qz-ink: #eae6dc;
+  --qz-ink-hint: #d46358;
+}
+
+[data-theme="bamboo"] {
+  --qz-bg: #edf1e8;
+  --qz-surface: #f4f7f0;
+  --qz-surface-muted: #dde4d5;
+  --qz-surface-elevated: #f8faf5;
+  --qz-primary: #26382b;
+  --qz-primary-contrast: #f4f7f0;
+  --qz-text: #1f2e23;
+  --qz-text-secondary: #5a6b5d;
+  --qz-border: #c5cebc;
+  --qz-border-strong: #26382b;
+  --qz-grid: #bcc6b2;
+  --qz-grid-outer: #26382b;
+  --qz-outline: #cbd3c2;
+  --qz-ink: #26382b;
+}
+
+:root {
+  --qz-font-sans: "Inter", "Segoe UI", "Roboto", "Helvetica Neue", system-ui, -apple-system, sans-serif;
+  --qz-font-hanzi: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --qz-font-serif-hanzi: "Noto Serif SC", "Kaiti SC", "KaiTi", "STKaiti", "Songti SC", "SimSun", serif;
+  --qz-font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --qz-radius-sm: 10px;
+  --qz-radius-btn: 12px;
+  --qz-radius-card: 18px;
+  --qz-radius-dialog: 28px;
+  --qz-radius-pill: 9999px;
+
+  --qz-header-h: 56px;
+  --qz-tabbar-h: 70px;
+  --qz-touch-min: 48px;
+  --qz-content-max: 720px;
+  --qz-home-col: 640px;
+  --qz-board-desktop: 464px;
+}

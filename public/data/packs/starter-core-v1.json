@@ -1,0 +1,134 @@
+{
+  "packId": "starter-core",
+  "version": "1.0.0",
+  "minAppVersion": "0.1.0",
+  "sourceIds": [
+    "hanzi-writer-data"
+  ],
+  "titleVi": "Gói khởi đầu (20 chữ đã xác minh)",
+  "descriptionVi": "Gồm 10 chữ M2, các cặp giản/phồn (学/學, 谢/謝), ví dụ bút thuận (三, 同, 小), từ ghép (你好, 世界) và đồng âm (上, 尚, 行). Chưa bao gồm kho HSK đầy đủ.",
+  "totalBytes": 38437,
+  "artifactCount": 20,
+  "artifacts": [
+    {
+      "path": "/data/characters/%E4%B8%80.json",
+      "char": "一",
+      "bytes": 373,
+      "sha256": "ed728673d86fb9aa559c5b150e59ffbee666b085d4a55597c524079a91ebc8ce"
+    },
+    {
+      "path": "/data/characters/%E4%B8%89.json",
+      "char": "三",
+      "bytes": 732,
+      "sha256": "917763e15ac14a5ece5067913da4156f3060f33ae0e172d3533275a494cec99c"
+    },
+    {
+      "path": "/data/characters/%E4%B8%8A.json",
+      "char": "上",
+      "bytes": 862,
+      "sha256": "9eed5643ff92171f9bf1ae5d4b70d717f2a3fd6961f72e81c0245ce13523d865"
+    },
+    {
+      "path": "/data/characters/%E4%B8%96.json",
+      "char": "世",
+      "bytes": 1848,
+      "sha256": "877a6936c8e119f56a6a0675768df9ffc6b3665c5d712345cb27a46f04447512"
+    },
+    {
+      "path": "/data/characters/%E4%BA%BA.json",
+      "char": "人",
+      "bytes": 659,
+      "sha256": "18ffb9fb727576b0c3e7dc44914be7ffd43164de9ba121710824b83f27bd3bb1"
+    },
+    {
+      "path": "/data/characters/%E4%BD%A0.json",
+      "char": "你",
+      "bytes": 2106,
+      "sha256": "21057a26cb5c1753ea710d503b759cc17948263501ffd76ef1737cb2b5d5f966"
+    },
+    {
+      "path": "/data/characters/%E5%8D%81.json",
+      "char": "十",
+      "bytes": 677,
+      "sha256": "257a0939af5742ca31a980adfa1421d0302d5e90491ab3215c1934bea9a59bef"
+    },
+    {
+      "path": "/data/characters/%E5%90%8C.json",
+      "char": "同",
+      "bytes": 1914,
+      "sha256": "ebac44738a64a0f7cb202363be8abfafe4aed2fc20965dd66f9b1f7555766967"
+    },
+    {
+      "path": "/data/characters/%E5%9B%BD.json",
+      "char": "国",
+      "bytes": 2318,
+      "sha256": "40b46b7cbe5c292abcf79507dc544c5424c9cfa4df0376aa3b8fa42e535c2f7f"
+    },
+    {
+      "path": "/data/characters/%E5%A4%A7.json",
+      "char": "大",
+      "bytes": 1034,
+      "sha256": "83c82950e903c915aa50d0d62b084a2d31c85fe68dce21e0acf39e2f9607e611"
+    },
+    {
+      "path": "/data/characters/%E5%A5%BD.json",
+      "char": "好",
+      "bytes": 2374,
+      "sha256": "c9f085fe6519e2b2c9653c7edf51bdbc78339fcc0b10f94c1f33c7f4f4d4a3a5"
+    },
+    {
+      "path": "/data/characters/%E5%AD%A6.json",
+      "char": "学",
+      "bytes": 2396,
+      "sha256": "9f2bdcab70ecf93632b6cf1ce9b5339cc8018d742eed7839037d146f8c294193"
+    },
+    {
+      "path": "/data/characters/%E5%AD%B8.json",
+      "char": "學",
+      "bytes": 4330,
+      "sha256": "ab2653b570880be03085a81bb599d9ee47b34d75821474c900bb93f7f5afd60a"
+    },
+    {
+      "path": "/data/characters/%E5%B0%8F.json",
+      "char": "小",
+      "bytes": 830,
+      "sha256": "72bf769c8c3426bffa578502eb8b1532fb1e622ddb6f40ded04e484290c0fe8c"
+    },
+    {
+      "path": "/data/characters/%E5%B0%9A.json",
+      "char": "尚",
+      "bytes": 2320,
+      "sha256": "899359b7e413a78c92ee5da72ff6e5585f599728ca9ef31c522c578b4fbcbfcd"
+    },
+    {
+      "path": "/data/characters/%E6%B0%B8.json",
+      "char": "永",
+      "bytes": 1681,
+      "sha256": "009b7fd5b2fc186a0cdaa314fb4f88fe768c3c3ee4e98681ff8ff109c8c160cd"
+    },
+    {
+      "path": "/data/characters/%E7%95%8C.json",
+      "char": "界",
+      "bytes": 2583,
+      "sha256": "52ee6d673a4419cb823920d511c28f817544aa48c7bec00bd224b82b4a7fa487"
+    },
+    {
+      "path": "/data/characters/%E8%A1%8C.json",
+      "char": "行",
+      "bytes": 1673,
+      "sha256": "85961bf6902e4e34fa1ddb5c55033904b34fb6439f93ee5efdafbe0def014422"
+    },
+    {
+      "path": "/data/characters/%E8%AC%9D.json",
+      "char": "謝",
+      "bytes": 4323,
+      "sha256": "949b23920641f12282c82bb7823ee22bd83eb59809f30677869e07e7c62e81f2"
+    },
+    {
+      "path": "/data/characters/%E8%B0%A2.json",
+      "char": "谢",
+      "bytes": 3404,
+      "sha256": "9f68c6a28d3632f77ac32ea4d31945ed760b8d98a133e7516a11854991de1f39"
+    }
+  ]
+}

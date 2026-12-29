@@ -1,0 +1,25 @@
+@mixin focus-ring {
+  outline: 2px solid var(--qz-primary);
+  outline-offset: 2px;
+}
+
+@mixin paper-surface {
+  background-color: var(--qz-surface);
+  border: 1px solid var(--qz-border);
+}
+
+@mixin tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@mixin tablet-landscape {
+  @media (min-width: 820px) {
+    @content;
+  }
+}
+
+@mixin desktop-wide {
+  @media (min-width: 1100px) {
+    @content;
+  }
+}

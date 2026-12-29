@@ -1,0 +1,102 @@
+.panel {
+  border: 1px solid var(--qz-border);
+  border-radius: 16px;
+  background-color: var(--qz-surface);
+  overflow: hidden;
+}
+
+.toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--qz-text);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+
+  &:hover {
+    background-color: var(--qz-surface-muted);
+  }
+}
+
+.body {
+  border-top: 1px solid var(--qz-border);
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.metricGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.metric {
+  border: 1px solid var(--qz-border);
+  border-radius: 10px;
+  background-color: var(--qz-surface-elevated);
+  padding: 8px 10px;
+}
+
+.metricLabel {
+  font-size: 11px;
+  color: var(--qz-text-secondary);
+}
+
+.metricValue {
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--qz-text);
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+
+.logList {
+  max-height: 150px;
+  overflow-y: auto;
+  border: 1px solid var(--qz-border);
+  border-radius: 10px;
+  background-color: var(--qz-surface-elevated);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--qz-font-mono);
+  font-size: 11.5px;
+}
+
+.logItem {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  color: var(--qz-text);
+}
+
+.logTime {
+  color: var(--qz-text-secondary);
+  flex-shrink: 0;
+}
+
+.logErr {
+  color: var(--qz-error);
+}
+
+.logOk {
+  color: var(--qz-success);
+}
+
+.logWarn {
+  color: var(--qz-warning);
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#F7F3E8" stroke="#111111" stroke-width="2.5"/>
+  <path d="M32 6v52M6 32h52M10 10l44 44M54 10L10 54" stroke="#D5D0C5" stroke-width="1"/>
+  <text x="32" y="45" text-anchor="middle" font-family="'Noto Serif SC', 'SimSun', serif" font-size="38" font-weight="700" fill="#111111">全</text>
+  <rect x="46" y="46" width="10" height="10" rx="2" fill="#A33B32"/>
+</svg>

@@ -1,0 +1,153 @@
+@use '../../styles/mixins' as *;
+
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--qz-bg);
+  color: var(--qz-text);
+}
+
+.header {
+  height: var(--qz-header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  background-color: var(--qz-bg);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+
+  @include tablet-landscape {
+    padding: 0 28px;
+  }
+}
+
+.brandGroup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--qz-radius-pill);
+  background-color: var(--qz-primary);
+  color: var(--qz-primary-contrast);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--qz-font-serif-hanzi);
+  font-size: 18px;
+  font-weight: 700;
+  border: 1px solid var(--qz-primary);
+  cursor: pointer;
+}
+
+.brandName {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.streakPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--qz-radius-pill);
+  background-color: var(--qz-surface-muted);
+  border: 1px solid var(--qz-border);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--qz-text);
+  @include tabular-nums;
+}
+
+.iconBtn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--qz-radius-pill);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--qz-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--qz-surface-muted);
+  }
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--qz-home-col);
+  margin: 0 auto;
+  padding: 8px 16px calc(var(--qz-tabbar-h) + 28px);
+
+  @include tablet-landscape {
+    padding: 16px 24px calc(var(--qz-tabbar-h) + 32px);
+  }
+}
+
+.tabBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--qz-tabbar-h);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background-color: var(--qz-bg);
+  border-top: 1px solid var(--qz-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  z-index: 30;
+}
+
+.tabLink {
+  flex: 1;
+  max-width: 220px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-decoration: none;
+  color: var(--qz-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tabIconWrap {
+  width: 56px;
+  height: 30px;
+  border-radius: var(--qz-radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease;
+}
+
+.tabLinkActive {
+  color: var(--qz-text);
+  font-weight: 600;
+
+  .tabIconWrap {
+    background-color: var(--qz-surface-muted);
+  }
+}

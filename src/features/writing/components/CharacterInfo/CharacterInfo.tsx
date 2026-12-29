@@ -1,0 +1,119 @@
+import { useTranslation } from 'react-i18next'
+import type { PracticeItem } from '../../../../types/domain.types'
+import { cn } from '../../../../utils/cn'
+
+export interface CharacterInfoProps {
+  item: PracticeItem
+  activeGlyphIndex: number
+  hideAnswerInChrome: boolean
+  completedGlyphIndices: number[]
+  showPinyin: boolean
+  showMeaning: boolean
+  showHanViet: boolean
+  isCurrentCompleted?: boolean
+  onSelectGlyph?: (index: number) => void
+}
+
+/**
+ * Displays prompt metadata and glyph position boxes.
+ * PR1 A2 (V1/T05/T06): When hideAnswerInChrome is true (Memory before reveal/complete),
+ * glyph boxes stay COMPLETELY EMPTY (no '-' dash resembling 一) with Vietnamese position-only aria-labels.
+ */
+export function CharacterInfo({
+  item,
+  activeGlyphIndex,
+  hideAnswerInChrome,
+  completedGlyphIndices,
+  showPinyin,
+  showMeaning,
+  showHanViet,
+  isCurrentCompleted,
+  onSelectGlyph,
+}: CharacterInfoProps) {
+  const { t, i18n } = useTranslation()
+  const meaningText = i18n.language === 'en' ? item.meaningEn : item.meaningVi
+
+  return (
+    <div className="flex min-h-[126px] flex-col items-center justify-center gap-1 text-center">
+      {showPinyin ? (
+        <div className="text-[20px] font-semibold leading-tight tracking-wide text-[var(--qz-text)] sm:text-[22px]">
+          {item.pinyin}
+        </div>
+      ) : (
+        <div className="h-[24px]" aria-hidden="true" />
+      )}
+
+      {showMeaning ? (
+        <div className="line-clamp-2 max-w-[360px] text-[14px] leading-snug text-[var(--qz-text-secondary)] sm:text-[15px]">
+          {meaningText}
+        </div>
+      ) : (
+        <div className="h-[20px]" aria-hidden="true" />
+      )}
+
+      {showHanViet ? (
+        <div className="text-[12px] font-medium text-[var(--qz-text-secondary)]">
+          {t('writing.hanVietLabel')}:{' '}
+          <span className="text-[var(--qz-text)]">{item.hanViet}</span>
+        </div>
+      ) : (
+        <div className="h-[16px]" aria-hidden="true" />
+      )}
+
+      {/* Glyph indicator boxes: strictly empty when hideAnswerInChrome is true */}
+      <div className="mt-1 flex items-center justify-center gap-2">
+        {item.glyphs.map((glyph, idx) => {
+          const isActive = idx === activeGlyphIndex
+          const isDone =
+            completedGlyphIndices.includes(idx) || (isActive && Boolean(isCurrentCompleted))
+          const revealGlyph = isDone || !hideAnswerInChrome
+
+          return (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => onSelectGlyph?.(idx)}
+              disabled={!onSelectGlyph || item.glyphs.length <= 1}
+              aria-label={t('writing.glyphPositionAria', {
+                index: idx + 1,
+                total: item.glyphs.length,
+              })}
+              aria-current={isActive ? 'true' : undefined}
+              className={cn(
+                'qz-hanzi-serif flex h-11 w-11 items-center justify-center rounded-[10px] border text-[24px] leading-none transition-colors',
+                item.glyphs.length > 1 && onSelectGlyph ? 'cursor-pointer' : 'cursor-default',
+                isDone
+                  ? 'border-[var(--qz-primary)] bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]'
+                  : isActive
+                    ? 'border-2 border-[var(--qz-border-strong)] bg-[var(--qz-surface-elevated)] text-[var(--qz-text)]'
+                    : 'border-[var(--qz-border)] bg-[var(--qz-surface)] text-[var(--qz-text-secondary)]',
+              )}
+            >
+              {revealGlyph ? (
+                <span className={cn(!isDone && 'opacity-75')}>{glyph}</span>
+              ) : (
+                <span className="sr-only">
+                  {t('writing.glyphPositionAria', {
+                    index: idx + 1,
+                    total: item.glyphs.length,
+                  })}
+                </span>
+              )}
+            </button>
+          )
+        })}
+      </div>
+
+      {item.isCompound ? (
+        <div className="text-[11.5px] text-[var(--qz-text-secondary)]">
+          {t('writing.compoundHint', {
+            index: activeGlyphIndex + 1,
+            total: item.glyphs.length,
+          })}
+        </div>
+      ) : (
+        <div className="h-[14px]" aria-hidden="true" />
+      )}
+    </div>
+  )
+}
