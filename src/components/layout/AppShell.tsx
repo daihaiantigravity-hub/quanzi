@@ -1,34 +1,125 @@
-import { BarChart3, Folder, Home, Settings } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { BarChart3, Flame, Folder, Home, Settings } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
+import { usePreferencesStore } from '../../core/preferences/preferencesStore'
+import { computeEffectiveGoalProgress, computeGoalStreak } from '../../core/srs/goalsAndStats'
+import { DEFAULT_STUDY_TIMEZONE, getStudyDay } from '../../core/srs/studyCalendar'
+import { studyRepository } from '../../database/repositories/studyRepository'
+import { StreakDialog } from '../../features/home/components/StreakDialog'
 import { cn } from '../../utils/cn'
 import styles from './AppShell.module.scss'
+import { ProfileDrawer } from './ProfileDrawer'
 
 export interface AppShellProps {
   children: ReactNode
   mainClassName?: string
 }
 
-/**
- * Primary shell with 3 bottom tabs.
- * PR2 B1: Hides streak flame until real daily goals are implemented (never infer streak from clicks).
- */
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>
+}
+
 export function AppShell({ children, mainClassName }: AppShellProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const displayName = usePreferencesStore((s) => s.profileDisplayName)
+  const avatarDataUrl = usePreferencesStore((s) => s.profileAvatarDataUrl)
+
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [streakOpen, setStreakOpen] = useState(false)
+  const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null)
+  const [streakInfo, setStreakInfo] = useState({
+    current: 0,
+    best: 0,
+    quota: 0,
+    learnedToday: 0,
+    hasActiveGoal: false,
+  })
+
+  useEffect(() => {
+    const onPrompt = (e: Event) => {
+      e.preventDefault()
+      setInstallEvent(e as BeforeInstallPromptEvent)
+    }
+    window.addEventListener('beforeinstallprompt', onPrompt)
+    return () => window.removeEventListener('beforeinstallprompt', onPrompt)
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    Promise.all([studyRepository.listGoals(), studyRepository.listDayLedgers()])
+      .then(([goals, ledgers]) => {
+        if (cancelled) return
+        const today = getStudyDay(Date.now(), DEFAULT_STUDY_TIMEZONE)
+        const activeGoal = goals.find((g) => g.effectiveDay <= today)
+        const todayLedger = ledgers.find((l) => l.studyDay === today)
+        const learnedSince = activeGoal
+          ? ledgers
+              .filter((l) => l.studyDay >= activeGoal.effectiveDay)
+              .reduce((acc, l) => acc + l.learnedNewCount, 0)
+          : 0
+        const goalProg = computeEffectiveGoalProgress({
+          goal: activeGoal,
+          studyDay: today,
+          learnedNewSinceEffective: learnedSince,
+        })
+        const current = computeGoalStreak({
+          ledgers,
+          todayStudyDay: today,
+          hasActiveGoal: Boolean(activeGoal),
+        })
+        setStreakInfo({
+          current: current ?? 0,
+          best: current ?? 0,
+          quota: activeGoal ? goalProg.dailyQuota : 0,
+          learnedToday: todayLedger?.learnedNewCount ?? 0,
+          hasActiveGoal: Boolean(activeGoal),
+        })
+      })
+      .catch(() => {
+        // Leave default 0
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const initial = (displayName.trim()[0] ?? '全').toUpperCase()
 
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
         <div className={styles.brandGroup}>
-          <Link to="/home" className={styles.avatar} aria-label={t('nav.home')}>
-            全
-          </Link>
+          <button
+            type="button"
+            className={styles.avatar}
+            aria-label="Mở menu hồ sơ"
+            onClick={() => setDrawerOpen(true)}
+          >
+            {avatarDataUrl ? (
+              <img
+                src={avatarDataUrl}
+                alt={displayName}
+                className="h-full w-full rounded-full object-cover"
+              />
+            ) : (
+              initial
+            )}
+          </button>
           <span className={styles.brandName}>{t('app.name')}</span>
         </div>
 
         <div className={styles.headerActions}>
+          <button
+            type="button"
+            className={styles.streakPill}
+            aria-label={`Chuỗi ${streakInfo.current} ngày`}
+            onClick={() => setStreakOpen(true)}
+          >
+            <Flame size={15} className="text-[#C2410C]" />
+            <span>{streakInfo.current}</span>
+          </button>
           <button
             type="button"
             className={styles.iconBtn}
@@ -73,6 +164,26 @@ export function AppShell({ children, mainClassName }: AppShellProps) {
           <span>{t('nav.progress')}</span>
         </NavLink>
       </nav>
+
+      <ProfileDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        canInstallApp={Boolean(installEvent)}
+        onInstallApp={() => {
+          void installEvent?.prompt()
+          setInstallEvent(null)
+        }}
+      />
+
+      <StreakDialog
+        open={streakOpen}
+        onClose={() => setStreakOpen(false)}
+        currentStreak={streakInfo.current}
+        bestStreak={streakInfo.best}
+        dailyQuota={streakInfo.quota}
+        learnedToday={streakInfo.learnedToday}
+        hasActiveGoal={streakInfo.hasActiveGoal}
+      />
     </div>
   )
 }

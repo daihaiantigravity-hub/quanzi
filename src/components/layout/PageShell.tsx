@@ -6,16 +6,19 @@ import { useNavigate } from 'react-router-dom'
 export interface PageShellProps {
   title: string
   backTo?: string
+  onBack?: () => void
   rightSlot?: ReactNode
   children: ReactNode
 }
 
-export function PageShell({ title, backTo, rightSlot, children }: PageShellProps) {
+export function PageShell({ title, backTo, onBack, rightSlot, children }: PageShellProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
 
   const handleBack = () => {
-    if (backTo) {
+    if (onBack) {
+      onBack()
+    } else if (backTo) {
       navigate(backTo)
     } else {
       navigate(-1)

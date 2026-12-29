@@ -1,11 +1,11 @@
-import { BookOpen, CheckCircle2, Plus, RotateCw, Trash2 } from 'lucide-react'
+import { BookOpen, CheckCircle2, ChevronDown, ChevronRight, ChevronUp, RotateCw } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { PageShell } from '../../../components/layout/PageShell'
 import { Button } from '../../../components/ui/Button'
 import { Card } from '../../../components/ui/Card'
-import { parseCustomText } from '../../../core/sets/customTextParser'
+import { usePreferencesStore } from '../../../core/preferences/preferencesStore'
 import {
   buildBasicSetItems,
   chunkIntoGroups,
@@ -13,17 +13,22 @@ import {
   isItemDataAvailable,
   STUDY_SETS,
 } from '../../../data/basicSet'
-import { STARTER_LEXICON } from '../../../data/lexiconFixture'
+import {
+  compactToPracticeItem,
+  loadHskCatalog,
+  loadHskSetEntries,
+  type CompactHskEntry,
+  type HskCatalogSetMeta,
+} from '../../../data/hskCatalog'
 import { studyRepository } from '../../../database/repositories/studyRepository'
 import type {
   CustomDeckRecord,
-  CustomEntryRecord,
   ItemProgressRecord,
   PracticeItem,
 } from '../../../types/domain.types'
 import { cn } from '../../../utils/cn'
-import { ConfirmDialog } from '../../writing/components/ConfirmDialog/ConfirmDialog'
 import { useWritingDemoStore } from '../../writing/stores/writingDemo.store'
+import { CharacterPreviewModal } from '../components/CharacterPreviewModal'
 
 function makeSessionId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
@@ -34,73 +39,52 @@ export function SetDetailPage() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const script = useWritingDemoStore((s) => s.scriptSystem)
+  const groupSize = usePreferencesStore((s) => s.groupSize)
 
   const builtinSet = STUDY_SETS.find((s) => s.id === id)
+  const isHskSet = Boolean(id && (id.startsWith('hsk3-') || id.startsWith('hsk2-')))
+  const [hskMeta, setHskMeta] = useState<HskCatalogSetMeta | null>(null)
+  const [hskRawEntries, setHskRawEntries] = useState<CompactHskEntry[]>([])
   const [customDeck, setCustomDeck] = useState<CustomDeckRecord | null>(null)
   const [customItems, setCustomItems] = useState<PracticeItem[]>([])
   const [progress, setProgress] = useState<ItemProgressRecord[]>([])
   const [loaded, setLoaded] = useState(false)
   const [busy, setBusy] = useState(false)
 
-  // Group config (5..30, default 10)
-  const [groupSize, setGroupSize] = useState(10)
-  const [selectedGroupIdx, setSelectedGroupIdx] = useState(0)
-
-  // Custom deck management
-  const [manageMode, setManageMode] = useState(false)
-  const [selectedRemoveIds, setSelectedRemoveIds] = useState<string[]>([])
-  const [addText, setAddText] = useState('')
-  const [confirmDeleteDeck, setConfirmDeleteDeck] = useState(false)
-  const [confirmMarkAll, setConfirmMarkAll] = useState(false)
+  const [showGroups, setShowGroups] = useState(true)
+  const [selectedGroupIdx, setSelectedGroupIdx] = useState<number | null>(null)
+  const [previewItem, setPreviewItem] = useState<PracticeItem | null>(null)
 
   const reload = useCallback(async () => {
-    const [allProgress, decks, customEntries] = await Promise.all([
+    const [allProgress, decks, customEntries, catalog, hskEntries] = await Promise.all([
       studyRepository.listAllProgress(),
       studyRepository.listCustomDecks(),
       studyRepository.listCustomEntries(),
+      isHskSet && id ? loadHskCatalog() : Promise.resolve(null),
+      isHskSet && id ? loadHskSetEntries(id) : Promise.resolve([]),
     ])
     setProgress(allProgress)
-
-    if (!builtinSet && id) {
+    if (isHskSet && id) {
+      setHskMeta(catalog?.sets.find((s) => s.id === id) ?? null)
+      setHskRawEntries(hskEntries)
+    } else if (!builtinSet && id) {
       const found = decks.find((d) => d.deckId === id) ?? null
       setCustomDeck(found)
       if (found) {
         const members = await studyRepository.listDeckMemberships(found.deckId)
-        const resolved = members
-          .map((m) => getStudyItemById(m.cardId, customEntries))
-          .filter((item): item is PracticeItem => Boolean(item))
-        setCustomItems(resolved)
+        setCustomItems(
+          members
+            .map((m) => getStudyItemById(m.cardId, customEntries))
+            .filter((item): item is PracticeItem => Boolean(item)),
+        )
       }
     }
     setLoaded(true)
-  }, [builtinSet, id])
+  }, [builtinSet, id, isHskSet])
 
   useEffect(() => {
-    let cancelled = false
-    Promise.all([
-      studyRepository.listAllProgress(),
-      studyRepository.listCustomDecks(),
-      studyRepository.listCustomEntries(),
-    ]).then(async ([allProgress, decks, customEntries]) => {
-      if (cancelled) return
-      setProgress(allProgress)
-      if (!builtinSet && id) {
-        const found = decks.find((d) => d.deckId === id) ?? null
-        setCustomDeck(found)
-        if (found) {
-          const members = await studyRepository.listDeckMemberships(found.deckId)
-          const resolved = members
-            .map((m) => getStudyItemById(m.cardId, customEntries))
-            .filter((item): item is PracticeItem => Boolean(item))
-          if (!cancelled) setCustomItems(resolved)
-        }
-      }
-      if (!cancelled) setLoaded(true)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [builtinSet, id])
+    void reload()
+  }, [reload])
 
   const knownIds = useMemo(
     () =>
@@ -114,14 +98,17 @@ export function SetDetailPage() {
 
   const items = useMemo(() => {
     if (builtinSet) return buildBasicSetItems(script)
+    if (isHskSet) return hskRawEntries.map((e) => compactToPracticeItem(e, script))
     return customItems
-  }, [builtinSet, script, customItems])
+  }, [builtinSet, isHskSet, hskRawEntries, script, customItems])
 
   const groups = useMemo(() => chunkIntoGroups(items, groupSize), [items, groupSize])
-  const safeGroupIdx = Math.min(selectedGroupIdx, Math.max(0, groups.length - 1))
-  const currentGroupItems = groups[safeGroupIdx] ?? items
+  const inGroupDetail = selectedGroupIdx !== null && selectedGroupIdx < groups.length
+  const displayItems = inGroupDetail
+    ? (groups[selectedGroupIdx] ?? [])
+    : items.slice(0, showGroups ? 0 : 120)
 
-  if (loaded && !builtinSet && !customDeck) {
+  if (loaded && !builtinSet && !hskMeta && !customDeck) {
     return (
       <PageShell title={t('sets.title')} backTo="/sets">
         <Card className="space-y-3 text-center">
@@ -136,23 +123,19 @@ export function SetDetailPage() {
     )
   }
 
-  const title = builtinSet
+  const baseTitle = builtinSet
     ? i18n.language === 'en'
       ? builtinSet.titleEn
       : builtinSet.titleVi
-    : (customDeck?.name ?? t('sets.title'))
-  const desc = builtinSet
-    ? i18n.language === 'en'
-      ? builtinSet.descriptionEn
-      : builtinSet.descriptionVi
-    : `Bộ cá nhân · ${items.length} thẻ`
+    : hskMeta
+      ? i18n.language === 'en'
+        ? hskMeta.titleEn
+        : hskMeta.titleVi
+      : (customDeck?.name ?? t('sets.title'))
 
-  const runnableGroupItems = currentGroupItems.filter((i) => isItemDataAvailable(i))
-  const learnQueue = runnableGroupItems.filter((i) => !knownIds.has(i.id)).map((i) => i.id)
-  const practiceQueue = runnableGroupItems.map((i) => i.id)
-  const totalKnownCount = items.filter((i) => knownIds.has(i.id)).length
+  const pageTitle = inGroupDetail ? `${baseTitle} · Nhóm ${(selectedGroupIdx ?? 0) + 1}` : baseTitle
 
-  const launchSession = async (mode: 'learn' | 'practice', queue: string[]) => {
+  const launchSession = async (mode: 'learn' | 'practice', queue: string[], groupId?: string) => {
     if (busy || queue.length === 0 || !id) return
     setBusy(true)
     try {
@@ -163,7 +146,7 @@ export function SetDetailPage() {
         setId: id,
         queue,
         script,
-        groupId: `g-${safeGroupIdx + 1}`,
+        groupId,
       })
       navigate(`/study/${sessionId}`)
     } finally {
@@ -171,275 +154,164 @@ export function SetDetailPage() {
     }
   }
 
-  const handleAddTokens = async () => {
-    if (!customDeck || !addText.trim()) return
-    const report = parseCustomText(addText, 'word')
-    const allTokens = [...report.validTokens, ...report.missingStrokeTokens]
-    if (allTokens.length === 0) return
-
-    const cardIds: string[] = []
-    const customEntries: CustomEntryRecord[] = []
-    for (const tok of allTokens) {
-      const lex = STARTER_LEXICON.find((e) => e.simplified === tok.text || e.traditional === tok.text)
-      if (lex) {
-        cardIds.push(lex.simplified === tok.text ? `basic-${lex.simplified}` : `trad-${lex.traditional}`)
-      } else {
-        const cid = `custom-${tok.text}`
-        cardIds.push(cid)
-        customEntries.push({
-          entryId: cid,
-          simplified: tok.text,
-          traditional: tok.text,
-          pinyin: '',
-          meaningVi: 'Chưa có nghĩa',
-          meaningEn: 'No definition yet',
-          glyphs: tok.glyphs,
-          source: 'manual',
-          createdAt: Date.now(),
-        })
-      }
-    }
-    await studyRepository.addMembersToDeck(customDeck.deckId, cardIds, customEntries)
-    setAddText('')
-    await reload()
-  }
-
-  const handleRemoveSelected = async () => {
-    if (!customDeck || selectedRemoveIds.length === 0) return
-    await studyRepository.removeMembersFromDeck(customDeck.deckId, selectedRemoveIds)
-    setSelectedRemoveIds([])
-    await reload()
-  }
+  const runnableGroupItems = inGroupDetail
+    ? displayItems.filter((i) => isItemDataAvailable(i))
+    : items.filter((i) => isItemDataAvailable(i)).slice(0, groupSize)
+  const learnQueue = runnableGroupItems.filter((i) => !knownIds.has(i.id)).map((i) => i.id)
+  const practiceQueue = runnableGroupItems.map((i) => i.id)
 
   return (
     <PageShell
-      title={title}
-      backTo="/sets"
+      title={pageTitle}
+      backTo={inGroupDetail ? undefined : '/sets'}
+      onBack={inGroupDetail ? () => setSelectedGroupIdx(null) : undefined}
       rightSlot={
-        customDeck ? (
-          <Button size="sm" variant="ghost" onClick={() => setManageMode((v) => !v)}>
-            {manageMode ? 'Xong' : 'Quản lý'}
+        customDeck && !inGroupDetail ? (
+          <Button size="sm" variant="ghost" onClick={() => navigate(`/sets/${customDeck.deckId}/edit`)}>
+            Sửa
           </Button>
         ) : undefined
       }
     >
-      <div className="space-y-4">
-        <Card className="space-y-3">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-[13.5px] text-[var(--qz-text-secondary)]">{desc}</p>
-              <div className="qz-tabular mt-1 text-[13px] font-medium">
-                {totalKnownCount}/{items.length} đã học / đã biết
-              </div>
-            </div>
-            <span className="qz-hanzi-serif flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] bg-[var(--qz-surface-muted)] text-[28px]">
-              {builtinSet ? builtinSet.coverChar : (customDeck?.coverChar ?? '字')}
-            </span>
-          </div>
-
-          {groups.length > 1 && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--qz-border)] pt-2.5 text-[12.5px]">
-              <div className="flex flex-wrap gap-1.5">
-                {groups.map((grp, idx) => {
-                  const grpKnown = grp.filter((i) => knownIds.has(i.id)).length
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setSelectedGroupIdx(idx)}
-                      className={cn(
-                        'cursor-pointer rounded-full border px-3 py-1 font-medium',
-                        idx === safeGroupIdx
-                          ? 'border-[var(--qz-primary)] bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]'
-                          : 'border-[var(--qz-border)] bg-[var(--qz-surface-elevated)]',
-                      )}
-                    >
-                      Nhóm {idx + 1} ({grpKnown}/{grp.length})
-                    </button>
-                  )
-                })}
-              </div>
-              <label className="inline-flex items-center gap-1.5 text-[var(--qz-text-secondary)]">
-                <span>Cỡ nhóm:</span>
-                <select
-                  value={groupSize}
-                  onChange={(e) => {
-                    setGroupSize(Number(e.target.value))
-                    setSelectedGroupIdx(0)
-                  }}
-                  className="rounded-md border border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] px-1.5 py-0.5 text-[var(--qz-text)]"
-                >
-                  {[5, 10, 15, 20, 30].map((sz) => (
-                    <option key={sz} value={sz}>
-                      {sz}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          )}
-
-          {loaded && learnQueue.length === 0 && practiceQueue.length > 0 && (
-            <div className="rounded-[12px] bg-[var(--qz-surface-muted)] p-3 text-[13px]">
-              <div className="font-semibold">{t('sets.allLearnedTitle')}</div>
-              <div className="mt-0.5 text-[var(--qz-text-secondary)]">
-                {t('sets.allLearnedDesc')}
-              </div>
-            </div>
-          )}
-
-          <div className="grid grid-cols-2 gap-2.5">
-            <Button
-              variant="primary"
-              disabled={busy || !loaded || learnQueue.length === 0}
-              onClick={() => void launchSession('learn', learnQueue)}
-            >
-              <BookOpen size={16} />
-              <span>
-                {t('sets.learnAction')} ({learnQueue.length})
-              </span>
-            </Button>
-            <Button
-              variant="secondary"
-              disabled={busy || practiceQueue.length === 0}
-              onClick={() => void launchSession('practice', practiceQueue)}
-            >
-              <RotateCw size={16} />
-              <span>
-                {t('sets.practiceAction')} ({practiceQueue.length})
-              </span>
-            </Button>
-          </div>
-
-          <div className="flex flex-wrap justify-end gap-3 text-[12.5px]">
+      <div className="space-y-4 pb-28">
+        {!inGroupDetail && groups.length > 1 && (
+          <div className="flex justify-center">
             <button
               type="button"
-              onClick={() => setConfirmMarkAll(true)}
-              className="cursor-pointer text-[var(--qz-text-secondary)] underline hover:text-[var(--qz-text)]"
+              onClick={() => setShowGroups((v) => !v)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--qz-border)] bg-[var(--qz-surface)] px-4 py-1.5 text-[13px] font-medium text-[var(--qz-text)]"
             >
-              Đánh dấu tất cả đã biết
+              {showGroups ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              <span>{showGroups ? 'Ẩn nhóm' : 'Hiện nhóm'}</span>
             </button>
-            {customDeck && (
-              <button
-                type="button"
-                onClick={() => setConfirmDeleteDeck(true)}
-                className="cursor-pointer text-[var(--qz-error)] underline"
-              >
-                Xóa bộ này
-              </button>
-            )}
           </div>
-        </Card>
-
-        {manageMode && customDeck && (
-          <Card className="space-y-3">
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={addText}
-                onChange={(e) => setAddText(e.target.value)}
-                placeholder="Thêm từ/chữ (VD: 好, 世界)"
-                className="flex-1 rounded-[10px] border border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] px-3 py-2 text-[14px]"
-              />
-              <Button size="sm" variant="primary" onClick={() => void handleAddTokens()}>
-                <Plus size={15} />
-                <span>Thêm</span>
-              </Button>
-            </div>
-            {selectedRemoveIds.length > 0 && (
-              <div className="flex items-center justify-between rounded-[10px] bg-[var(--qz-surface-muted)] px-3 py-2 text-[13px]">
-                <span>Đã chọn {selectedRemoveIds.length} thẻ</span>
-                <Button size="sm" variant="danger" onClick={() => void handleRemoveSelected()}>
-                  <Trash2 size={14} />
-                  <span>Gỡ khỏi bộ</span>
-                </Button>
-              </div>
-            )}
-          </Card>
         )}
 
-        <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
-          {currentGroupItems.map((item) => {
-            const isKnown = knownIds.has(item.id)
-            const runnable = isItemDataAvailable(item)
-            const checked = selectedRemoveIds.includes(item.id)
-
-            return (
-              <button
-                key={item.id}
-                type="button"
-                disabled={!manageMode && !runnable}
-                onClick={() => {
-                  if (manageMode) {
-                    setSelectedRemoveIds((prev) =>
-                      prev.includes(item.id) ? prev.filter((x) => x !== item.id) : [...prev, item.id],
-                    )
-                    return
-                  }
-                  if (runnable) {
-                    void launchSession(isKnown ? 'practice' : 'learn', [item.id])
-                  }
-                }}
-                className={cn(
-                  'relative flex cursor-pointer flex-col items-center rounded-[14px] border p-3 text-center transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-                  checked
-                    ? 'border-2 border-[var(--qz-error)] bg-[var(--qz-surface-muted)]'
-                    : isKnown
-                      ? 'border-[var(--qz-primary)] bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)] hover:opacity-90'
-                      : 'border-[var(--qz-border)] bg-[var(--qz-surface)] text-[var(--qz-text)] hover:border-[var(--qz-border-strong)] hover:bg-[var(--qz-surface-muted)]',
-                )}
-              >
-                {isKnown && !manageMode && (
-                  <CheckCircle2
-                    size={13}
-                    className="absolute right-2 top-2 opacity-85"
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="qz-hanzi-serif whitespace-nowrap text-[28px] font-semibold leading-tight">
-                  {script === 'traditional' ? item.traditional : item.simplified}
-                </span>
-                <span className="mt-0.5 text-[12px] font-medium opacity-90">{item.pinyin || '—'}</span>
-                <span className="mt-1 text-[10.5px] opacity-75">
-                  {!runnable
-                    ? 'Thiếu nét'
-                    : isKnown
-                      ? t('sets.learnedBadge')
-                      : t('sets.newBadge')}
-                </span>
-              </button>
-            )
-          })}
-        </div>
+        {!inGroupDetail && showGroups && groups.length > 1 ? (
+          <div className="space-y-2">
+            {groups.map((grp, idx) => {
+              const grpKnown = grp.filter((i) => knownIds.has(i.id)).length
+              const pct = grp.length > 0 ? Math.round((grpKnown / grp.length) * 100) : 0
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setSelectedGroupIdx(idx)}
+                  className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-[16px] border border-[var(--qz-border)] bg-[var(--qz-surface)] px-4 py-3.5 text-left hover:bg-[var(--qz-surface-muted)]"
+                >
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="flex items-center justify-between text-[14.5px] font-semibold">
+                      <span>Nhóm {idx + 1}</span>
+                      <span className="qz-tabular text-[12.5px] font-medium text-[var(--qz-text-secondary)]">
+                        {grpKnown}/{grp.length}
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--qz-surface-muted)]">
+                      <div className="h-full rounded-full bg-[var(--qz-primary)]" style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                  <ChevronRight size={18} className="shrink-0 text-[var(--qz-text-secondary)]" />
+                </button>
+              )
+            })}
+          </div>
+        ) : (
+          <div className="grid grid-cols-3 gap-2.5">
+            {(inGroupDetail ? displayItems : groups.length === 1 ? items : items.slice(0, 120)).map(
+              (item) => {
+                const isKnown = knownIds.has(item.id)
+                const runnable = isItemDataAvailable(item)
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setPreviewItem(item)}
+                    className={cn(
+                      'relative flex cursor-pointer flex-col items-center rounded-[14px] border p-3 text-center transition-colors',
+                      isKnown
+                        ? 'border-[var(--qz-primary)] bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]'
+                        : 'border-[var(--qz-border)] bg-[var(--qz-surface)] text-[var(--qz-text)] hover:bg-[var(--qz-surface-muted)]',
+                    )}
+                  >
+                    {isKnown && (
+                      <CheckCircle2 size={13} className="absolute right-2 top-2 opacity-85" aria-hidden="true" />
+                    )}
+                    <span className="qz-hanzi-serif whitespace-nowrap text-[26px] font-semibold leading-tight">
+                      {script === 'traditional' ? item.traditional : item.simplified}
+                    </span>
+                    <span className="mt-0.5 truncate text-[12px] font-medium opacity-90">
+                      {item.pinyin || '—'}
+                    </span>
+                    <span className="mt-0.5 max-w-full truncate text-[10.5px] opacity-75">
+                      {!runnable ? 'Thiếu nét' : item.meaningVi || item.meaningEn}
+                    </span>
+                  </button>
+                )
+              },
+            )}
+          </div>
+        )}
       </div>
 
-      <ConfirmDialog
-        open={confirmMarkAll}
-        title="Đánh dấu tất cả đã biết?"
-        description={`Đánh dấu ${items.length} thẻ là đã biết (không qua kiểm tra viết). Các thẻ đã học thật sẽ giữ nguyên lịch ôn.`}
-        cancelLabel="Hủy"
-        confirmLabel="Xác nhận"
-        onCancel={() => setConfirmMarkAll(false)}
-        onConfirm={async () => {
-          setConfirmMarkAll(false)
-          await studyRepository.declareKnownBatch({ itemIds: items.map((i) => i.id), script })
-          await reload()
-        }}
-      />
+      {/* Bottom pinned action bar in Group Detail */}
+      {(inGroupDetail || groups.length === 1) && (
+        <div className="fixed bottom-0 left-0 right-0 z-20 border-t border-[var(--qz-border)] bg-[var(--qz-bg)] px-4 pb-5 pt-3">
+          <div className="mx-auto max-w-[640px] space-y-2">
+            <div className="grid grid-cols-2 gap-2.5">
+              <Button
+                variant="primary"
+                className="rounded-full"
+                disabled={busy || learnQueue.length === 0}
+                onClick={() =>
+                  void launchSession(
+                    'learn',
+                    learnQueue,
+                    inGroupDetail ? `g-${(selectedGroupIdx ?? 0) + 1}` : undefined,
+                  )
+                }
+              >
+                <BookOpen size={15} />
+                <span>Chế độ học ({learnQueue.length})</span>
+              </Button>
+              <Button
+                variant="secondary"
+                className="rounded-full"
+                disabled={busy || practiceQueue.length === 0}
+                onClick={() =>
+                  void launchSession(
+                    'practice',
+                    practiceQueue,
+                    inGroupDetail ? `g-${(selectedGroupIdx ?? 0) + 1}` : undefined,
+                  )
+                }
+              >
+                <RotateCw size={15} />
+                <span>Luyện tất cả</span>
+              </Button>
+            </div>
+            {inGroupDetail && (selectedGroupIdx ?? 0) < groups.length - 1 && (
+              <Button
+                variant="ghost"
+                className="w-full rounded-full border border-[var(--qz-border)]"
+                onClick={() => setSelectedGroupIdx((idx) => (idx === null ? 0 : idx + 1))}
+              >
+                → Tiếp theo: Nhóm {(selectedGroupIdx ?? 0) + 2}
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
 
-      <ConfirmDialog
-        open={confirmDeleteDeck}
-        title="Xóa bộ chữ này?"
-        description="Bộ chữ sẽ bị xóa nhưng toàn bộ lịch sử học và tiến độ SRS các thẻ bên trong vẫn được giữ nguyên."
-        cancelLabel="Hủy"
-        confirmLabel="Xóa bộ"
-        onCancel={() => setConfirmDeleteDeck(false)}
-        onConfirm={async () => {
-          if (customDeck) {
-            await studyRepository.deleteCustomDeckKeepProgress(customDeck.deckId)
-          }
-          setConfirmDeleteDeck(false)
-          navigate('/sets')
+      <CharacterPreviewModal
+        open={Boolean(previewItem)}
+        item={previewItem}
+        script={script}
+        isLearned={previewItem ? knownIds.has(previewItem.id) : false}
+        runnable={previewItem ? isItemDataAvailable(previewItem) : false}
+        onClose={() => setPreviewItem(null)}
+        onStart={(item, mode) => {
+          setPreviewItem(null)
+          void launchSession(mode, [item.id])
         }}
       />
     </PageShell>

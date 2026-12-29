@@ -1,4 +1,5 @@
 import type { CustomEntryRecord, PracticeItem, ScriptSystem, SessionMode } from '../types/domain.types'
+import { isHskGlyphAvailable, lookupHskItemByCardId } from './hskCatalog'
 import {
   lexiconToPracticeItem,
   STARTER_LEXICON,
@@ -80,6 +81,10 @@ export function getStudyItemById(
     return getStudyItemById('basic-你好', customEntries)
   }
 
+  // Check cached HSK 2.0 / 3.0 vocabulary entries
+  const hskItem = lookupHskItemByCardId(itemId)
+  if (hskItem) return hskItem
+
   // Check custom manual entries created in Custom Sets
   const custom = customEntries.find(
     (c) => c.entryId === itemId || `custom-${c.simplified}` === itemId,
@@ -124,9 +129,13 @@ export function getStudyItemById(
 
 export function isItemDataAvailable(
   item: PracticeItem,
-  knownGlyphs: ReadonlySet<string> = STARTER_STROKE_GLYPHS,
+  knownGlyphs?: ReadonlySet<string>,
 ): boolean {
-  return item.glyphs.length > 0 && item.glyphs.every((g) => knownGlyphs.has(g))
+  if (item.glyphs.length === 0) return false
+  if (knownGlyphs) {
+    return item.glyphs.every((g) => knownGlyphs.has(g))
+  }
+  return item.glyphs.every((g) => STARTER_STROKE_GLYPHS.has(g) || isHskGlyphAvailable(g))
 }
 
 export function chunkIntoGroups<T>(items: ReadonlyArray<T>, groupSize: number): T[][] {

@@ -5,6 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { SessionShell } from '../../../components/layout/SessionShell'
 import { Button } from '../../../components/ui/Button'
 import { Card } from '../../../components/ui/Card'
+import { speakChinese } from '../../../core/audio/tts'
 import {
   getAllowedWritingModes,
   nextStageIndex,
@@ -23,6 +24,7 @@ import {
 import { DEFAULT_STUDY_TIMEZONE } from '../../../core/srs/studyCalendar'
 import { STAGE_ORDER, type CharacterStrokeData } from '../../../core/stroke-engine/strokeEngine.types'
 import { getStudyItemById, STUDY_SETS } from '../../../data/basicSet'
+import { loadFullLexicon } from '../../../data/hskCatalog'
 import { M2_CHAR_MAP } from '../../../data/m2Characters'
 import { studyRepository } from '../../../database/repositories/studyRepository'
 import type {
@@ -36,6 +38,7 @@ import type {
 } from '../../../types/domain.types'
 import { CharacterInfo } from '../../writing/components/CharacterInfo/CharacterInfo'
 import { ConfirmDialog } from '../../writing/components/ConfirmDialog/ConfirmDialog'
+import { EditDefinitionDialog } from '../../writing/components/EditDefinitionDialog'
 import { SessionSummaryDialog } from '../../writing/components/SessionSummaryDialog/SessionSummaryDialog'
 import { StageIndicator } from '../../writing/components/StageIndicator/StageIndicator'
 import { WritingBoard, type WritingBoardHandle } from '../../writing/components/WritingBoard/WritingBoard'
@@ -103,6 +106,18 @@ export function StudySessionPage() {
   const [saveError, setSaveError] = useState<string | null>(null)
   const [staleConflict, setStaleConflict] = useState(false)
   const [pendingCommit, setPendingCommit] = useState<PendingCommit | null>(null)
+  const [editDefOpen, setEditDefOpen] = useState(false)
+  const [customMeaningMap, setCustomMeaningMap] = useState<Map<string, string>>(new Map())
+
+  useEffect(() => {
+    studyRepository.listOverrides().then((rows) => {
+      const m = new Map<string, string>()
+      for (const r of rows) {
+        if (r.locale === 'vi') m.set(r.entryId, r.customMeaning)
+      }
+      setCustomMeaningMap(m)
+    })
+  }, [])
 
   const revisionRef = useRef(0)
   const cardStartedAtRef = useRef(0)
@@ -202,6 +217,9 @@ export function StudySessionPage() {
         studyRepository.listSessionAttempts(sessionId),
         studyRepository.listCustomEntries(),
       ])
+      if (sess.queue.some((itemId) => !getStudyItemById(itemId, customs))) {
+        await loadFullLexicon()
+      }
       applyHydrated(sess, draft, attempts, customs)
     } catch {
       setLoadState('error')
@@ -227,6 +245,9 @@ export function StudySessionPage() {
           studyRepository.listSessionAttempts(sessionId),
           studyRepository.listCustomEntries(),
         ])
+        if (sess.queue.some((itemId) => !getStudyItemById(itemId, customs))) {
+          await loadFullLexicon()
+        }
         if (cancelled) return
         applyHydrated(sess, draft, attempts, customs)
       } catch {
@@ -915,6 +936,14 @@ export function StudySessionPage() {
             showMeaning={prefs.showMeaning}
             showHanViet={prefs.showHanViet}
             isCurrentCompleted={display.showCheckmarkBadge}
+            customMeaning={customMeaningMap.get(`lex-${activeItem.simplified}`)}
+            onEditMeaning={() => setEditDefOpen(true)}
+            onSpeak={() =>
+              speakChinese(
+                session.script === 'traditional' ? activeItem.traditional : activeItem.simplified,
+                session.script,
+              )
+            }
           />
         </div>
 
@@ -958,6 +987,14 @@ export function StudySessionPage() {
               showMeaning={prefs.showMeaning}
               showHanViet={prefs.showHanViet}
               isCurrentCompleted={display.showCheckmarkBadge}
+              customMeaning={customMeaningMap.get(`lex-${activeItem.simplified}`)}
+              onEditMeaning={() => setEditDefOpen(true)}
+              onSpeak={() =>
+                speakChinese(
+                  session.script === 'traditional' ? activeItem.traditional : activeItem.simplified,
+                  session.script,
+                )
+              }
             />
           </div>
 
@@ -1053,6 +1090,31 @@ export function StudySessionPage() {
             await studyRepository.finishSession(session.sessionId)
             navigate('/sets')
           }
+        }}
+      />
+
+      <EditDefinitionDialog
+        open={editDefOpen}
+        title={activeItem.simplified}
+        defaultMeaning={activeItem.meaningVi || activeItem.meaningEn}
+        initialValue={customMeaningMap.get(`lex-${activeItem.simplified}`) ?? ''}
+        onClose={() => setEditDefOpen(false)}
+        onSave={async (val) => {
+          const entryId = `lex-${activeItem.simplified}`
+          const next = new Map(customMeaningMap)
+          if (!val) {
+            await studyRepository.deleteOverride(entryId, 'vi')
+            next.delete(entryId)
+          } else {
+            await studyRepository.saveOverride({
+              entryId,
+              locale: 'vi',
+              customMeaning: val,
+              updatedAt: Date.now(),
+            })
+            next.set(entryId, val)
+          }
+          setCustomMeaningMap(next)
         }}
       />
 

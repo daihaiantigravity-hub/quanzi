@@ -1,14 +1,9 @@
 import {
   ArrowRight,
-  BookOpen,
-  Compass,
-  FlaskConical,
+  CheckCircle2,
+  ChevronRight,
   Infinity as InfinityIcon,
-  Layers,
-  Play,
-  RotateCw,
   Search,
-  Sparkles,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -16,11 +11,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { AppShell } from '../../../components/layout/AppShell'
 import { Button } from '../../../components/ui/Button'
 import { Card } from '../../../components/ui/Card'
-import { computeStudySummary } from '../../../core/session/studyMetrics'
-import {
-  computeEffectiveGoalProgress,
-  computeGoalStreak,
-} from '../../../core/srs/goalsAndStats'
+import { computeEffectiveGoalProgress } from '../../../core/srs/goalsAndStats'
 import { DEFAULT_REVIEW_BATCH_LIMIT, selectReviewQueue } from '../../../core/srs/srsEngine'
 import { DEFAULT_STUDY_TIMEZONE, getStudyDay } from '../../../core/srs/studyCalendar'
 import { BASIC_SET, buildSessionQueue, getStudyItemById, isItemDataAvailable } from '../../../data/basicSet'
@@ -34,6 +25,7 @@ import type {
   SessionRecord,
 } from '../../../types/domain.types'
 import { useWritingDemoStore } from '../../writing/stores/writingDemo.store'
+import { GoalRingCard } from '../components/GoalRingCard'
 
 function makeSessionId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
@@ -109,23 +101,11 @@ export function HomePage() {
       }),
     [progress, customEntries, snapshotNowMs],
   )
-  const summary = useMemo(() => computeStudySummary(attempts), [attempts])
   const activeGoal = useMemo(
     () => (todayStudyDay ? goals.find((g) => g.effectiveDay <= todayStudyDay) : undefined),
     [goals, todayStudyDay],
   )
-  const todayLedger = useMemo(
-    () => (todayStudyDay ? ledgers.find((l) => l.studyDay === todayStudyDay) : undefined),
-    [ledgers, todayStudyDay],
-  )
   const goalProgress = useMemo(() => {
-    if (!todayStudyDay) {
-      return computeEffectiveGoalProgress({
-        goal: undefined,
-        studyDay: '2026-01-01',
-        learnedNewSinceEffective: 0,
-      })
-    }
     const learnedSince = activeGoal
       ? ledgers
           .filter((l) => l.studyDay >= activeGoal.effectiveDay)
@@ -133,21 +113,10 @@ export function HomePage() {
       : 0
     return computeEffectiveGoalProgress({
       goal: activeGoal,
-      studyDay: todayStudyDay,
+      studyDay: todayStudyDay || '2026-01-01',
       learnedNewSinceEffective: learnedSince,
     })
   }, [activeGoal, ledgers, todayStudyDay])
-  const streak = useMemo(
-    () =>
-      todayStudyDay
-        ? computeGoalStreak({
-            ledgers,
-            todayStudyDay,
-            hasActiveGoal: Boolean(activeGoal),
-          })
-        : null,
-    [ledgers, todayStudyDay, activeGoal],
-  )
 
   const hasUnlearned = BASIC_SET.items.some((item) => !learnedIds.has(item.id))
   const hasRealHistory = attempts.length > 0 || learnedIds.size > 0
@@ -185,15 +154,22 @@ export function HomePage() {
     void launchSession(mode, queue)
   }
 
+  const handleEndless = () => {
+    const pool = Array.from(learnedIds).filter((id) => {
+      const item = getStudyItemById(id, customEntries)
+      return item ? isItemDataAvailable(item) : false
+    })
+    if (pool.length > 0) {
+      void launchSession('endless', pool)
+    } else {
+      handleStartMain()
+    }
+  }
+
   return (
     <AppShell>
-      <div className="space-y-4">
-        <div className="space-y-0.5 pt-1">
-          <h1 className="text-[22px] font-bold tracking-tight">{t('home.greeting')}</h1>
-          <p className="text-[13.5px] text-[var(--qz-text-secondary)]">{t('app.subtitle')}</p>
-        </div>
-
-        {/* Primary priority slot: Loading -> Error -> Due Review -> Active Draft -> Start/Practice */}
+      <div className="space-y-4 pt-1">
+        {/* 1. Dynamic primary CTA */}
         {loadState === 'loading' ? (
           <Card className="py-8 text-center text-[14px] text-[var(--qz-text-secondary)]">
             {t('progress.loading')}
@@ -205,193 +181,137 @@ export function HomePage() {
               {t('progress.retry')}
             </Button>
           </Card>
+        ) : activeSession ? (
+          <Link
+            to={`/study/${activeSession.sessionId}`}
+            className="flex min-h-[60px] w-full items-center justify-center gap-2 rounded-full bg-[var(--qz-primary)] px-6 py-4 text-[16px] font-semibold text-[var(--qz-primary-contrast)] no-underline transition-opacity hover:opacity-92"
+          >
+            <span>{t('home.continueLearning')}</span>
+            <ArrowRight size={18} />
+          </Link>
+        ) : reviewQueue.totalDue > 0 ? (
+          <button
+            type="button"
+            disabled={isStarting || reviewQueue.runnableBatch.length === 0}
+            onClick={() =>
+              void launchSession(
+                'review',
+                reviewQueue.runnableBatch.map((r) => r.itemId),
+              )
+            }
+            className="flex min-h-[60px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--qz-primary)] px-6 py-4 text-[16px] font-semibold text-[var(--qz-primary-contrast)] transition-opacity hover:opacity-92 disabled:opacity-50"
+          >
+            <span>Ôn tập hôm nay ({reviewQueue.totalRunnable} thẻ)</span>
+            <ArrowRight size={18} />
+          </button>
+        ) : !hasRealHistory ? (
+          <div className="space-y-2.5 text-center">
+            <button
+              type="button"
+              disabled={isStarting}
+              onClick={handleStartMain}
+              className="flex min-h-[60px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--qz-primary)] px-6 py-4 text-[16px] font-semibold text-[var(--qz-primary-contrast)] transition-opacity hover:opacity-92 disabled:opacity-50"
+            >
+              <span>Bắt đầu học: Cơ bản</span>
+              <ArrowRight size={18} />
+            </button>
+            <Link
+              to="/known"
+              className="inline-block text-[13.5px] font-medium text-[var(--qz-text-secondary)] underline underline-offset-4 hover:text-[var(--qz-text)]"
+            >
+              Tôi đã biết một số chữ
+            </Link>
+          </div>
         ) : (
-          <div className="space-y-3">
-            {reviewQueue.totalDue > 0 && (
-              <button
-                type="button"
-                disabled={isStarting || reviewQueue.runnableBatch.length === 0}
-                onClick={() =>
-                  void launchSession(
-                    'review',
-                    reviewQueue.runnableBatch.map((r) => r.itemId),
-                  )
-                }
-                className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-[18px] bg-[var(--qz-accent)] px-5 py-4 text-left text-white transition-opacity hover:opacity-92 disabled:opacity-50"
-              >
-                <div>
-                  <div className="text-[16px] font-semibold">
-                    Ôn tập đến hạn ({reviewQueue.totalRunnable})
-                  </div>
-                  <div className="mt-0.5 text-[12.5px] opacity-90">
-                    {reviewQueue.blocked.length > 0
-                      ? `Mỗi lượt tối đa 15 thẻ · ${reviewQueue.blocked.length} thẻ thiếu dữ liệu nét`
-                      : 'Lượt ôn tối đa 15 thẻ · ưu tiên học lại trước'}
-                  </div>
-                </div>
-                <ArrowRight size={20} className="shrink-0" />
-              </button>
-            )}
-
-            {activeSession ? (
-              <Link
-                to={`/study/${activeSession.sessionId}`}
-                className="flex items-center justify-between gap-3 rounded-[18px] bg-[var(--qz-primary)] px-5 py-5 text-[var(--qz-primary-contrast)] no-underline transition-opacity hover:opacity-92"
-              >
-                <div className="flex items-center gap-3.5">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-white/15">
-                    <Play size={20} />
-                  </span>
-                  <div>
-                    <div className="text-[17px] font-semibold">{t('home.continueLearning')}</div>
-                    <div className="mt-0.5 text-[13px] opacity-80">{t('home.continueDesc')}</div>
-                  </div>
-                </div>
-                <ArrowRight size={20} className="shrink-0 opacity-85" />
-              </Link>
-            ) : (
-              <button
-                type="button"
-                disabled={isStarting}
-                onClick={handleStartMain}
-                className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-[18px] bg-[var(--qz-primary)] px-5 py-5 text-left text-[var(--qz-primary-contrast)] transition-opacity hover:opacity-92 disabled:opacity-50"
-              >
-                <div className="flex items-center gap-3.5">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-white/15">
-                    <BookOpen size={20} />
-                  </span>
-                  <div>
-                    <div className="text-[17px] font-semibold">
-                      {hasUnlearned ? t('home.startLearning') : t('home.practiceAgain')}
-                    </div>
-                    <div className="mt-0.5 text-[13px] opacity-80">
-                      {hasUnlearned ? t('home.startLearningDesc') : t('home.practiceAgainDesc')}
-                    </div>
-                  </div>
-                </div>
-                <ArrowRight size={20} className="shrink-0 opacity-85" />
-              </button>
-            )}
+          <div className="flex items-center justify-center gap-2 rounded-[18px] border border-[var(--qz-border)] bg-[var(--qz-surface)] px-5 py-4 text-[15px] font-medium text-[var(--qz-text)]">
+            <CheckCircle2 size={18} className="text-[var(--qz-success)]" />
+            <span>Đã ôn hết hôm nay</span>
           </div>
         )}
 
-        {/* Today's Goal & Progress Card */}
+        {/* 2. Goal Ring Card */}
+        {loadState === 'ready' && (() => {
+          const todayLearned = ledgers.find((l) => l.studyDay === todayStudyDay)?.learnedNewCount ?? 0
+          const percent =
+            activeGoal?.mode === 'byDate' && goalProgress.targetAdditional
+              ? Math.round((goalProgress.actualSinceEffective / goalProgress.targetAdditional) * 100)
+              : goalProgress.dailyQuota > 0
+                ? Math.round((todayLearned / goalProgress.dailyQuota) * 100)
+                : 0
+          const onTrack =
+            goalProgress.expectedCumulative === null
+              ? todayLearned >= goalProgress.dailyQuota
+              : goalProgress.actualSinceEffective >= goalProgress.expectedCumulative
+          return (
+            <GoalRingCard
+              hasGoal={Boolean(activeGoal)}
+              percent={percent}
+              targetLabel={
+                activeGoal?.mode === 'byDate' && goalProgress.targetAdditional
+                  ? `${goalProgress.targetAdditional}`
+                  : `${goalProgress.dailyQuota}/ngày`
+              }
+              subtitle={
+                activeGoal?.deadlineDate
+                  ? `chữ & từ đến ${activeGoal.deadlineDate}`
+                  : `Hôm nay: ${todayLearned}/${goalProgress.dailyQuota} chữ mới`
+              }
+              paceLabel={`${goalProgress.dailyQuota} chữ/ngày`}
+              onTrack={onTrack}
+            />
+          )
+        })()}
+
+        {/* 3. Endless Practice full-width dark card */}
         {loadState === 'ready' && (
-          <Link to="/progress" className="block no-underline">
-            <Card className="flex items-center justify-between gap-4 transition-colors hover:bg-[var(--qz-surface-muted)]">
-              <div className="space-y-1">
-                <div className="text-[15px] font-semibold text-[var(--qz-text)]">
-                  {activeGoal ? 'Mục tiêu hôm nay' : t('home.progressCardTitle')}
-                </div>
-                {activeGoal ? (
-                  <div className="text-[13px] text-[var(--qz-text-secondary)]">
-                    Học mới: {todayLedger?.learnedNewCount ?? 0}/{goalProgress.dailyQuota} · Chuỗi:{' '}
-                    {streak === null ? '—' : `${streak} ngày`}
-                  </div>
-                ) : hasRealHistory ? (
-                  <div className="text-[13px] text-[var(--qz-text-secondary)]">
-                    {t('home.learnedCount', { count: learnedIds.size })} ·{' '}
-                    {t('home.confirmedCount', { count: summary.confirmedAttempts })}
-                  </div>
-                ) : (
-                  <div className="text-[13px] text-[var(--qz-text-secondary)]">
-                    {t('home.noHistoryYet')}
-                  </div>
-                )}
-              </div>
-              <div className="text-right">
-                <div className="qz-tabular text-[26px] font-bold leading-none text-[var(--qz-text)]">
-                  {summary.confirmationRatePercent === null
-                    ? '—'
-                    : `${summary.confirmationRatePercent}%`}
-                </div>
-                <div className="mt-1 text-[11px] text-[var(--qz-text-secondary)]">
-                  {t('progress.confirmationRate')}
+          <button
+            type="button"
+            disabled={isStarting}
+            onClick={handleEndless}
+            className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-[20px] bg-[var(--qz-primary)] px-5 py-5 text-left text-[var(--qz-primary-contrast)] transition-opacity hover:opacity-92 disabled:opacity-50"
+          >
+            <div className="flex items-center gap-3.5">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-white/15">
+                <InfinityIcon size={22} />
+              </span>
+              <div>
+                <div className="text-[16.5px] font-semibold">Luyện tự do</div>
+                <div className="mt-0.5 text-[13px] opacity-80">
+                  {learnedIds.size > 0
+                    ? `Luyện ${learnedIds.size} mục đã học`
+                    : 'Học chữ đầu tiên để mở'}
                 </div>
               </div>
-            </Card>
+            </div>
+            <ChevronRight size={20} className="shrink-0 opacity-80" />
+          </button>
+        )}
+
+        {/* 4. Search Characters full-width bordered card */}
+        {loadState === 'ready' && (
+          <Link
+            to="/dictionary"
+            className="flex items-center justify-between gap-3 rounded-[20px] border border-[var(--qz-border)] bg-[var(--qz-surface)] px-5 py-4 text-[var(--qz-text)] no-underline transition-colors hover:bg-[var(--qz-surface-muted)]"
+          >
+            <div className="flex items-center gap-3.5">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[var(--qz-surface-muted)] text-[var(--qz-text)]">
+                <Search size={20} />
+              </span>
+              <div>
+                <div className="text-[16px] font-semibold">Tra cứu chữ</div>
+                <div className="mt-0.5 text-[13px] text-[var(--qz-text-secondary)]">
+                  Tìm theo Pinyin, chữ Hán hoặc nghĩa
+                </div>
+              </div>
+            </div>
+            <ChevronRight size={20} className="shrink-0 text-[var(--qz-text-secondary)]" />
           </Link>
         )}
 
-        {/* Quick tools grid (PR4/PR5/PR6 real implemented routes only!) */}
-        {loadState === 'ready' && (
-          <div className="grid grid-cols-2 gap-2.5">
-            <Link
-              to="/dictionary"
-              className="flex items-center gap-3 rounded-[16px] border border-[var(--qz-border)] bg-[var(--qz-surface)] p-3.5 no-underline transition-colors hover:bg-[var(--qz-surface-muted)]"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--qz-surface-muted)] text-[var(--qz-text)]">
-                <Search size={18} />
-              </span>
-              <div className="min-w-0">
-                <div className="text-[14px] font-semibold text-[var(--qz-text)]">Tra cứu</div>
-                <div className="truncate text-[11.5px] text-[var(--qz-text-secondary)]">
-                  Chữ, Pinyin, nghĩa
-                </div>
-              </div>
-            </Link>
-
-            <button
-              type="button"
-              disabled={isStarting || learnedIds.size === 0}
-              onClick={() =>
-                void launchSession(
-                  'endless',
-                  Array.from(learnedIds).filter((id) => {
-                    const item = getStudyItemById(id, customEntries)
-                    return item ? isItemDataAvailable(item) : false
-                  }),
-                )
-              }
-              className="flex cursor-pointer items-center gap-3 rounded-[16px] border border-[var(--qz-border)] bg-[var(--qz-surface)] p-3.5 text-left transition-colors hover:bg-[var(--qz-surface-muted)] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--qz-surface-muted)] text-[var(--qz-text)]">
-                <InfinityIcon size={18} />
-              </span>
-              <div className="min-w-0">
-                <div className="text-[14px] font-semibold text-[var(--qz-text)]">Luyện tự do</div>
-                <div className="truncate text-[11.5px] text-[var(--qz-text-secondary)]">
-                  {learnedIds.size > 0 ? `${learnedIds.size} thẻ đã học` : 'Cần học trước'}
-                </div>
-              </div>
-            </button>
-
-            <Link
-              to="/recognition"
-              className="flex items-center gap-3 rounded-[16px] border border-[var(--qz-border)] bg-[var(--qz-surface)] p-3.5 no-underline transition-colors hover:bg-[var(--qz-surface-muted)]"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--qz-surface-muted)] text-[var(--qz-text)]">
-                <Sparkles size={18} />
-              </span>
-              <div className="min-w-0">
-                <div className="text-[14px] font-semibold text-[var(--qz-text)]">Nhận diện</div>
-                <div className="truncate text-[11.5px] text-[var(--qz-text-secondary)]">
-                  Chọn nghĩa & chữ
-                </div>
-              </div>
-            </Link>
-
-            <Link
-              to="/rules"
-              className="flex items-center gap-3 rounded-[16px] border border-[var(--qz-border)] bg-[var(--qz-surface)] p-3.5 no-underline transition-colors hover:bg-[var(--qz-surface-muted)]"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--qz-surface-muted)] text-[var(--qz-text)]">
-                <Compass size={18} />
-              </span>
-              <div className="min-w-0">
-                <div className="text-[14px] font-semibold text-[var(--qz-text)]">Bút thuận</div>
-                <div className="truncate text-[11.5px] text-[var(--qz-text-secondary)]">
-                  7 quy tắc cơ bản
-                </div>
-              </div>
-            </Link>
-          </div>
-        )}
-
-        {/* Recent set appears ONLY when real study history exists */}
+        {/* 5. Recent Sets (only when real history exists) */}
         {loadState === 'ready' && hasRealHistory && (
-          <section className="space-y-2 pt-1">
-            <h2 className="text-[16px] font-bold tracking-tight">{t('home.recentSets')}</h2>
+          <section className="space-y-2 pt-2">
+            <h2 className="text-[15.5px] font-bold tracking-tight">{t('home.recentSets')}</h2>
             <Link
               to={`/sets/${BASIC_SET.id}`}
               className="flex items-center justify-between gap-3 rounded-[18px] border border-[var(--qz-border)] bg-[var(--qz-surface)] p-4 no-underline transition-colors hover:bg-[var(--qz-surface-muted)]"
@@ -412,47 +332,9 @@ export function HomePage() {
                   </div>
                 </div>
               </div>
-              <Layers size={18} className="shrink-0 text-[var(--qz-text-secondary)]" />
+              <ChevronRight size={18} className="shrink-0 text-[var(--qz-text-secondary)]" />
             </Link>
           </section>
-        )}
-
-        {/* Quiet utility links */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-[13px]">
-          <div className="flex flex-wrap items-center gap-4">
-            <Link
-              to="/known"
-              className="text-[var(--qz-text-secondary)] underline underline-offset-2 hover:text-[var(--qz-text)]"
-            >
-              Khai báo đã biết
-            </Link>
-            <Link
-              to="/backup"
-              className="text-[var(--qz-text-secondary)] underline underline-offset-2 hover:text-[var(--qz-text)]"
-            >
-              Sao lưu
-            </Link>
-            <Link
-              to="/offline"
-              className="text-[var(--qz-text-secondary)] underline underline-offset-2 hover:text-[var(--qz-text)]"
-            >
-              Gói ngoại tuyến
-            </Link>
-          </div>
-          <Link
-            to="/session/demo?item=m2-一&stage=trace"
-            className="inline-flex items-center gap-1.5 text-[var(--qz-text-secondary)] underline underline-offset-2 hover:text-[var(--qz-text)]"
-          >
-            <FlaskConical size={14} />
-            <span>Phòng thử</span>
-          </Link>
-        </div>
-
-        {loadState === 'ready' && !hasRealHistory && (
-          <div className="pt-1 text-[12px] text-[var(--qz-text-secondary)]">
-            <RotateCw size={11} className="mr-1 inline" />
-            Dữ liệu học thật được lưu cục bộ trong trình duyệt này.
-          </div>
         )}
       </div>
     </AppShell>

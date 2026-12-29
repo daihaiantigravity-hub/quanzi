@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Button } from '../../../../components/ui/Button'
+import { registerOverlay } from '../../../../components/ui/overlayStack'
 
 export interface ConfirmDialogProps {
   open: boolean
@@ -27,16 +28,10 @@ export function ConfirmDialog({
     if (!open) return
     previousFocusRef.current = document.activeElement as HTMLElement | null
     cancelRef.current?.focus()
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation()
-        onCancel()
-      }
-    }
-    window.addEventListener('keydown', onKeyDown)
+    const token = Symbol('confirm-dialog')
+    const unregister = registerOverlay(token, () => onCancel())
     return () => {
-      window.removeEventListener('keydown', onKeyDown)
+      unregister()
       previousFocusRef.current?.focus?.()
     }
   }, [open, onCancel])

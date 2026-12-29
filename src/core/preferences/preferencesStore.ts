@@ -1,0 +1,82 @@
+import { create } from 'zustand'
+import { quanziDb } from '../../database/db'
+
+export type ThemeMode = 'system' | 'light' | 'dark' | 'duotone'
+export type BgPreset = 'rice' | 'white' | 'cream' | 'bamboo'
+export type AccentPreset = 'ink' | 'indigo' | 'bamboo' | 'vermilion'
+
+export interface AppPreferences {
+  onboardingCompleted: boolean
+  themeMode: ThemeMode
+  bgPreset: BgPreset
+  accentPreset: AccentPreset
+  invertColors: boolean
+  groupSize: number
+  strokeWidth: number
+  showGrid: boolean
+  autoPronounce: boolean
+  hapticsEnabled: boolean
+  visibleBuiltinSetIds: string[] | null
+  recentSetIds: string[]
+  profileDisplayName: string
+  profileAvatarDataUrl: string | null
+}
+
+const DEFAULT_PREFS: AppPreferences = {
+  onboardingCompleted: false,
+  themeMode: 'duotone',
+  bgPreset: 'rice',
+  accentPreset: 'ink',
+  invertColors: false,
+  groupSize: 10,
+  strokeWidth: 12,
+  showGrid: true,
+  autoPronounce: true,
+  hapticsEnabled: true,
+  visibleBuiltinSetIds: null,
+  recentSetIds: [],
+  profileDisplayName: 'Người học',
+  profileAvatarDataUrl: null,
+}
+
+interface PreferencesState extends AppPreferences {
+  hydrated: boolean
+  hydrate: () => Promise<void>
+  update: <K extends keyof AppPreferences>(key: K, value: AppPreferences[K]) => Promise<void>
+  pushRecentSet: (setId: string) => Promise<void>
+}
+
+export const usePreferencesStore = create<PreferencesState>((set, get) => ({
+  ...DEFAULT_PREFS,
+  hydrated: false,
+
+  hydrate: async () => {
+    try {
+      const rows = await quanziDb.preferences.toArray()
+      const patch: Partial<AppPreferences> = {}
+      for (const row of rows) {
+        if (row.key in DEFAULT_PREFS) {
+          ;(patch as Record<string, unknown>)[row.key] = row.value
+        }
+      }
+      set({ ...patch, hydrated: true })
+    } catch {
+      set({ hydrated: true })
+    }
+  },
+
+  update: async (key, value) => {
+    set({ [key]: value } as Partial<PreferencesState>)
+    try {
+      await quanziDb.preferences.put({ key, value, updatedAt: Date.now() })
+    } catch {
+      // Keep UI responsive even in restricted test sandboxes
+    }
+  },
+
+  pushRecentSet: async (setId) => {
+    const prev = get().recentSetIds
+    const next = [setId, ...prev.filter((id) => id !== setId)].slice(0, 6)
+    await get().update('recentSetIds', next)
+  },
+}))

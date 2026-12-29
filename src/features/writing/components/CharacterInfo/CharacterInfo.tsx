@@ -1,3 +1,4 @@
+import { Volume2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { PracticeItem } from '../../../../types/domain.types'
 import { cn } from '../../../../utils/cn'
@@ -11,6 +12,9 @@ export interface CharacterInfoProps {
   showMeaning: boolean
   showHanViet: boolean
   isCurrentCompleted?: boolean
+  customMeaning?: string
+  onEditMeaning?: () => void
+  onSpeak?: () => void
   onSelectGlyph?: (index: number) => void
 }
 
@@ -28,25 +32,52 @@ export function CharacterInfo({
   showMeaning,
   showHanViet,
   isCurrentCompleted,
+  customMeaning,
+  onEditMeaning,
+  onSpeak,
   onSelectGlyph,
 }: CharacterInfoProps) {
   const { t, i18n } = useTranslation()
-  const meaningText = i18n.language === 'en' ? item.meaningEn : item.meaningVi
+  const baseMeaning = i18n.language === 'en' ? item.meaningEn : item.meaningVi
+  const meaningText = customMeaning || baseMeaning
 
   return (
     <div className="flex min-h-[126px] flex-col items-center justify-center gap-1 text-center">
       {showPinyin ? (
-        <div className="text-[20px] font-semibold leading-tight tracking-wide text-[var(--qz-text)] sm:text-[22px]">
-          {item.pinyin}
+        <div className="flex items-center justify-center gap-1.5">
+          <span className="text-[20px] font-semibold leading-tight tracking-wide text-[var(--qz-text)] sm:text-[22px]">
+            {item.pinyin}
+          </span>
+          {onSpeak && !hideAnswerInChrome && (
+            <button
+              type="button"
+              aria-label="Phát âm"
+              onClick={onSpeak}
+              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[var(--qz-text-secondary)] hover:bg-[var(--qz-surface-muted)] hover:text-[var(--qz-text)]"
+            >
+              <Volume2 size={15} />
+            </button>
+          )}
         </div>
       ) : (
         <div className="h-[24px]" aria-hidden="true" />
       )}
 
       {showMeaning ? (
-        <div className="line-clamp-2 max-w-[360px] text-[14px] leading-snug text-[var(--qz-text-secondary)] sm:text-[15px]">
-          {meaningText}
-        </div>
+        onEditMeaning ? (
+          <button
+            type="button"
+            onClick={onEditMeaning}
+            title="Chạm để sửa nghĩa riêng"
+            className="line-clamp-2 max-w-[360px] cursor-pointer rounded-md px-1.5 py-0.5 text-[14px] leading-snug text-[var(--qz-text-secondary)] transition-colors hover:bg-[var(--qz-surface-muted)] hover:text-[var(--qz-text)] sm:text-[15px]"
+          >
+            {meaningText}
+          </button>
+        ) : (
+          <div className="line-clamp-2 max-w-[360px] text-[14px] leading-snug text-[var(--qz-text-secondary)] sm:text-[15px]">
+            {meaningText}
+          </div>
+        )
       ) : (
         <div className="h-[20px]" aria-hidden="true" />
       )}

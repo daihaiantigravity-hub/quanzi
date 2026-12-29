@@ -103,7 +103,7 @@ export function BackupPage() {
   }
 
   return (
-    <PageShell title="Sao lưu & khôi phục" backTo="/settings">
+    <PageShell title="Sao lưu dữ liệu" backTo="/home">
       <div className="space-y-4">
         <Card className="space-y-3">
           <h2 className="text-[16px] font-semibold">Xuất bản sao lưu</h2>
@@ -134,7 +134,7 @@ export function BackupPage() {
         <Card className="space-y-3">
           <h2 className="text-[16px] font-semibold">Khôi phục từ sao lưu</h2>
           <p className="text-[13px] text-[var(--qz-text-secondary)]">
-            Kiểm tra hợp lệ schemaVersion trước khi ghi. Nếu tệp lỗi hoặc mới hơn phiên bản ứng dụng, dữ liệu cũ sẽ được giữ nguyên tuyệt đối.
+            Bản sao lưu sẽ được kiểm tra trước khi khôi phục. Nếu tệp bị lỗi hoặc từ phiên bản mới hơn, dữ liệu cũ sẽ không bị mất.
           </p>
           <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] px-3 py-2 text-[13px] font-medium hover:bg-[var(--qz-surface-muted)]">
             <Upload size={15} />
@@ -165,7 +165,7 @@ export function BackupPage() {
           {preview && (
             <div className="space-y-2 rounded-[12px] border border-[var(--qz-warning)] bg-[var(--qz-surface-muted)] p-3 text-[13px]">
               <div className="font-semibold">
-                Xem trước (schema v{preview.payload.schemaVersion} · thay thế toàn bộ dữ liệu học hiện tại)
+                Xem trước bản sao lưu (thay thế dữ liệu học hiện tại)
               </div>
               <ul className="space-y-0.5 text-[12.5px]">
                 <li>• Tiến độ thẻ: {preview.counts.itemProgress}</li>

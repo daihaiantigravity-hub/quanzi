@@ -1,27 +1,43 @@
-import { Upload } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { CheckSquare, ChevronDown, Upload } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { PageShell } from '../../../components/layout/PageShell'
 import { Button } from '../../../components/ui/Button'
 import { Card } from '../../../components/ui/Card'
+import { Modal } from '../../../components/ui/Modal'
+import { Popover } from '../../../components/ui/Popover'
 import {
   MAX_CSV_BYTES,
   parseCustomText,
   parseDelimitedRows,
-  type TokenizeMode,
 } from '../../../core/sets/customTextParser'
 import { STARTER_LEXICON } from '../../../data/lexiconFixture'
 import { studyRepository } from '../../../database/repositories/studyRepository'
-import { cn } from '../../../utils/cn'
 import { useWritingDemoStore } from '../../writing/stores/writingDemo.store'
 
 export function KnownImportPage() {
   const script = useWritingDemoStore((s) => s.scriptSystem)
+  const fileRef = useRef<HTMLInputElement | null>(null)
+
+  const [knownCount, setKnownCount] = useState(0)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [textModalOpen, setTextModalOpen] = useState(false)
   const [rawText, setRawText] = useState('')
-  const [mode, setMode] = useState<TokenizeMode>('char')
   const [resultMsg, setResultMsg] = useState<string | null>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
-  const preview = useMemo(() => parseCustomText(rawText, mode), [rawText, mode])
+  const refreshCount = () => {
+    studyRepository.listAllProgress().then((rows) => {
+      setKnownCount(
+        rows.filter((r) => r.firstLearnedAt !== null || r.declaredKnownAt != null).length,
+      )
+    })
+  }
+
+  useEffect(() => {
+    refreshCount()
+  }, [])
+
+  const preview = useMemo(() => parseCustomText(rawText, 'word'), [rawText])
   const allToMark = [...preview.validTokens, ...preview.missingStrokeTokens]
 
   const handleFileUpload = async (file: File | undefined) => {
@@ -34,9 +50,9 @@ export function KnownImportPage() {
     const text = await file.text()
     const delimiter = file.name.toLowerCase().endsWith('.tsv') ? '\t' : ','
     const rows = parseDelimitedRows(text, delimiter)
-    // Pick column 0 values (skipping header if not Han characters)
     const terms = rows.map((r) => r[0] ?? '').filter(Boolean)
     setRawText(terms.join(', '))
+    setTextModalOpen(true)
   }
 
   const handleCommit = async () => {
@@ -50,103 +66,121 @@ export function KnownImportPage() {
       return `custom-${tok.text}`
     })
     const res = await studyRepository.declareKnownBatch({ itemIds, script })
-    setResultMsg(
-      `Đã khai báo mới ${res.declared} mục (bỏ qua ${res.skippedAlreadyKnown} mục đã biết trước đó). Không cộng mục tiêu học mới hay streak.`,
-    )
+    setResultMsg(`Đã đánh dấu ${res.declared} mục mới (bỏ qua ${res.skippedAlreadyKnown} mục đã học).`)
     setRawText('')
+    setTextModalOpen(false)
+    refreshCount()
   }
 
   return (
-    <PageShell title="Khai báo chữ/từ đã biết" backTo="/home">
-      <div className="space-y-4">
-        <Card className="space-y-2 text-[13.5px] leading-relaxed text-[var(--qz-text-secondary)]">
-          <p>
-            Dùng khi bạn đã biết sẵn một số chữ/từ. Các mục khai báo được xếp cấp 1 ôn vào ngày mai,{' '}
-            <strong>không tạo lượt học giả và không cộng streak mục tiêu</strong>. (Khác hoàn toàn với khôi phục sao lưu JSON.)
+    <PageShell title="Đánh dấu đã học" backTo="/home">
+      <div className="flex flex-col items-center space-y-5 py-8 text-center">
+        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--qz-surface-muted)] text-[var(--qz-text)]">
+          <CheckSquare size={28} />
+        </span>
+
+        <div className="space-y-2">
+          <h2 className="text-[20px] font-bold">Nhập chữ đã biết</h2>
+          <p className="max-w-[300px] text-[14px] leading-relaxed text-[var(--qz-text-secondary)]">
+            Những chữ/từ bạn đánh dấu sẽ được tính là đã học và xuất hiện trong lịch ôn từ ngày mai.
           </p>
-        </Card>
+        </div>
 
-        <Card className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex gap-2 text-[12.5px]">
-              <button
-                type="button"
-                onClick={() => setMode('char')}
-                className={cn(
-                  'cursor-pointer rounded-full border px-3 py-1',
-                  mode === 'char'
-                    ? 'border-[var(--qz-primary)] bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]'
-                    : 'border-[var(--qz-border)]',
-                )}
-              >
-                Từng chữ
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode('word')}
-                className={cn(
-                  'cursor-pointer rounded-full border px-3 py-1',
-                  mode === 'word'
-                    ? 'border-[var(--qz-primary)] bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]'
-                    : 'border-[var(--qz-border)]',
-                )}
-              >
-                Theo từ / cụm từ
-              </button>
-            </div>
+        <div className="relative">
+          <Button
+            variant="primary"
+            className="rounded-full px-7"
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            <span>Nhập</span>
+            <ChevronDown size={16} />
+          </Button>
+          <Popover open={menuOpen} onClose={() => setMenuOpen(false)} align="left" className="min-w-[210px]">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setMenuOpen(false)
+                setTextModalOpen(true)
+              }}
+              className="flex w-full cursor-pointer items-center gap-2 rounded-[10px] px-3 py-2.5 text-left text-[14px] font-medium hover:bg-[var(--qz-surface-muted)]"
+            >
+              Nhập văn bản
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setMenuOpen(false)
+                fileRef.current?.click()
+              }}
+              className="flex w-full cursor-pointer items-center gap-2 rounded-[10px] px-3 py-2.5 text-left text-[14px] font-medium hover:bg-[var(--qz-surface-muted)]"
+            >
+              <Upload size={15} />
+              <span>Nhập từ CSV/TSV</span>
+            </button>
+          </Popover>
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".csv,.tsv,.txt"
+            className="hidden"
+            onChange={(e) => void handleFileUpload(e.target.files?.[0])}
+          />
+        </div>
 
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] px-3 py-1.5 text-[13px] font-medium hover:bg-[var(--qz-surface-muted)]">
-              <Upload size={14} />
-              <span>Chọn CSV/TSV</span>
-              <input
-                type="file"
-                accept=".csv,.tsv,.txt"
-                className="hidden"
-                onChange={(e) => void handleFileUpload(e.target.files?.[0])}
-              />
-            </label>
-          </div>
+        <div className="text-[13.5px] font-medium text-[var(--qz-text-secondary)]">
+          <span className="qz-tabular font-semibold text-[var(--qz-text)]">{knownCount}</span> chữ/từ đã đánh dấu đã học
+        </div>
 
+        {resultMsg && (
+          <Card className="w-full max-w-[360px] text-[13.5px] text-[var(--qz-success)]">
+            {resultMsg}
+          </Card>
+        )}
+        {errorMsg && (
+          <Card className="w-full max-w-[360px] text-[13.5px] text-[var(--qz-error)]">
+            {errorMsg}
+          </Card>
+        )}
+      </div>
+
+      <Modal
+        open={textModalOpen}
+        onClose={() => setTextModalOpen(false)}
+        title="Nhập chữ đã biết"
+        showCloseButton
+        maxWidthClass="max-w-[400px]"
+      >
+        <div className="space-y-3">
           <textarea
             rows={5}
             value={rawText}
             onChange={(e) => setRawText(e.target.value)}
-            placeholder="Dán chữ hoặc từ vào đây: 一, 十, 人, 你好..."
+            placeholder="Dán chữ hoặc từ: 一, 十, 人, 你好..."
             className="w-full rounded-[12px] border border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] p-3 text-[14px]"
           />
-
           {rawText.trim() && (
-            <div className="space-y-1 rounded-[12px] bg-[var(--qz-surface-muted)] p-3 text-[12.5px]">
-              <div>
-                <strong>Hợp lệ có nét:</strong> {preview.validTokens.length}
-              </div>
-              <div>
-                <strong>Thiếu nét cục bộ (sẽ chặn khi đến hạn):</strong>{' '}
-                {preview.missingStrokeTokens.length}
-              </div>
-              <div>
-                <strong>Trùng lặp:</strong> {preview.duplicateCount}
-              </div>
-              <div>
-                <strong>Không hợp lệ:</strong> {preview.invalidTokens.length}
-              </div>
+            <div className="rounded-[10px] bg-[var(--qz-surface-muted)] px-3 py-2 text-[12.5px]">
+              Phát hiện <strong>{allToMark.length}</strong> mục hợp lệ
+              {preview.duplicateCount > 0 ? ` · lọc ${preview.duplicateCount} trùng` : ''}.
             </div>
           )}
-
-          {errorMsg && <p className="text-[13px] text-[var(--qz-error)]">{errorMsg}</p>}
-          {resultMsg && <p className="text-[13px] text-[var(--qz-success)]">{resultMsg}</p>}
-
-          <div className="flex justify-end">
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" size="sm" onClick={() => setTextModalOpen(false)}>
+              Hủy
+            </Button>
             <Button
               variant="primary"
+              size="sm"
               disabled={allToMark.length === 0}
               onClick={() => void handleCommit()}
             >
-              Xác nhận khai báo ({allToMark.length})
+              Nhập ({allToMark.length})
             </Button>
           </div>
-        </Card>
-      </div>
+        </div>
+      </Modal>
     </PageShell>
   )
 }
