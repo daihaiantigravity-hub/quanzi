@@ -313,4 +313,26 @@ export function CustomSetEditorPage() {
                     <span className="qz-hanzi-serif whitespace-nowrap text-[24px] font-semibold">
                       {item.simplified}
                     </span>
-                    <span className="mt-0.5 
+                    <span className="mt-0.5 truncate text-[11.5px] opacity-85">
+                      {item.pinyin || '—'}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <ConfirmDialog
+        open={confirmRemove}
+        title="Gỡ thẻ khỏi bộ?"
+        description={`Gỡ ${selectedIds.length} thẻ khỏi bộ "${deck?.name}". Lịch sử học và tiến độ SRS của các thẻ này vẫn được giữ nguyên.`}
+        cancelLabel="Hủy"
+        confirmLabel="Xóa khỏi bộ"
+        onCancel={() => setConfirmRemove(false)}
+        onConfirm={() => void handleRemoveConfirmed()}
+      />
+    </PageShell>
+  )
+}

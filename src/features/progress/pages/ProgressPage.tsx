@@ -70,8 +70,30 @@ export function ProgressPage() {
   }, [])
 
   useEffect(() => {
-    void reload()
-  }, [reload])
+    let cancelled = false
+    Promise.all([
+      studyRepository.listAttempts(),
+      studyRepository.listAllProgress(),
+      studyRepository.listGoals(),
+      studyRepository.listDayLedgers(),
+    ])
+      .then(([allAttempts, allProgress, allGoals, allLedgers]) => {
+        if (cancelled) return
+        setAttempts(allAttempts)
+        setProgress(allProgress)
+        setGoals(allGoals)
+        setLedgers(allLedgers)
+        setSnapshotNowMs(Date.now())
+        setTodayStudyDay(getStudyDay(Date.now(), DEFAULT_STUDY_TIMEZONE))
+        setLoadState('ready')
+      })
+      .catch(() => {
+        if (!cancelled) setLoadState('error')
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const activeGoal = useMemo(
     () => (todayStudyDay ? goals.find((g) => g.effectiveDay <= todayStudyDay) : undefined),

@@ -1,5 +1,5 @@
 import { BookOpen, CheckCircle2, ChevronDown, ChevronRight, ChevronUp, RotateCw } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { PageShell } from '../../../components/layout/PageShell'
@@ -55,36 +55,39 @@ export function SetDetailPage() {
   const [selectedGroupIdx, setSelectedGroupIdx] = useState<number | null>(null)
   const [previewItem, setPreviewItem] = useState<PracticeItem | null>(null)
 
-  const reload = useCallback(async () => {
-    const [allProgress, decks, customEntries, catalog, hskEntries] = await Promise.all([
+  useEffect(() => {
+    let cancelled = false
+    Promise.all([
       studyRepository.listAllProgress(),
       studyRepository.listCustomDecks(),
       studyRepository.listCustomEntries(),
       isHskSet && id ? loadHskCatalog() : Promise.resolve(null),
       isHskSet && id ? loadHskSetEntries(id) : Promise.resolve([]),
-    ])
-    setProgress(allProgress)
-    if (isHskSet && id) {
-      setHskMeta(catalog?.sets.find((s) => s.id === id) ?? null)
-      setHskRawEntries(hskEntries)
-    } else if (!builtinSet && id) {
-      const found = decks.find((d) => d.deckId === id) ?? null
-      setCustomDeck(found)
-      if (found) {
-        const members = await studyRepository.listDeckMemberships(found.deckId)
-        setCustomItems(
-          members
-            .map((m) => getStudyItemById(m.cardId, customEntries))
-            .filter((item): item is PracticeItem => Boolean(item)),
-        )
+    ]).then(async ([allProgress, decks, customEntries, catalog, hskEntries]) => {
+      if (cancelled) return
+      setProgress(allProgress)
+      if (isHskSet && id) {
+        setHskMeta(catalog?.sets.find((s) => s.id === id) ?? null)
+        setHskRawEntries(hskEntries)
+      } else if (!builtinSet && id) {
+        const found = decks.find((d) => d.deckId === id) ?? null
+        setCustomDeck(found)
+        if (found) {
+          const members = await studyRepository.listDeckMemberships(found.deckId)
+          if (cancelled) return
+          setCustomItems(
+            members
+              .map((m) => getStudyItemById(m.cardId, customEntries))
+              .filter((item): item is PracticeItem => Boolean(item)),
+          )
+        }
       }
+      setLoaded(true)
+    })
+    return () => {
+      cancelled = true
     }
-    setLoaded(true)
   }, [builtinSet, id, isHskSet])
-
-  useEffect(() => {
-    void reload()
-  }, [reload])
 
   const knownIds = useMemo(
     () =>

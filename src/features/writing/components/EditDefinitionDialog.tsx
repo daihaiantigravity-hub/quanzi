@@ -60,4 +60,16 @@ export function EditDefinitionDialog({
   onSave,
 }: EditDefinitionDialogProps) {
   return (
-    <Modal open={open} onClose={onClose} title={`Sửa nghĩa riêng · ${title}`} showCloseButton max
+    <Modal open={open} onClose={onClose} title={`Sửa nghĩa riêng · ${title}`} showCloseButton maxWidthClass="max-w-[380px]">
+      {open && (
+        <EditDefinitionForm
+          key={`${title}-${initialValue}`}
+          defaultMeaning={defaultMeaning}
+          initialValue={initialValue}
+          onClose={onClose}
+          onSave={onSave}
+        />
+      )}
+    </Modal>
+  )
+}
