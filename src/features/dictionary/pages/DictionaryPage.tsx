@@ -86,6 +86,31 @@ export function DictionaryPage() {
     )
   }, [fullEntries, query, learnedOnly, isComposing, knownIds, script, overrideMap])
 
+  const [starting, setStarting] = useState(false)
+  const startResult = async (entry: LexiconEntry) => {
+    if (starting) return
+    const item = lexiconToPracticeItem(entry, script)
+    if (!item || !isItemDataAvailable(item)) {
+      setSelectedEntry(entry)
+      return
+    }
+    setStarting(true)
+    const sessionId = 'search-' + crypto.randomUUID()
+    try {
+      await studyRepository.createSession({
+        sessionId,
+        mode: knownIds.has(item.id) ? 'practice' : 'learn',
+        setId: BASIC_SET.id,
+        queue: [item.id],
+        script,
+      })
+      navigate('/study/' + sessionId + '?' + searchParams.toString())
+    } catch {
+      setStarting(false)
+      setSelectedEntry(entry)
+    }
+  }
+
   const selectedItem = useMemo(
     () => (selectedEntry ? lexiconToPracticeItem(selectedEntry, script) : null),
     [selectedEntry, script],
@@ -172,7 +197,7 @@ export function DictionaryPage() {
                 <button
                   key={entry.entryId}
                   type="button"
-                  onClick={() => setSelectedEntry(entry)}
+                  disabled={starting} onClick={() => void startResult(entry)}
                   className="flex w-full cursor-pointer items-center gap-3 rounded-[16px] border border-[var(--qz-border)] bg-[var(--qz-surface)] p-3 text-left transition-colors hover:bg-[var(--qz-surface-muted)]"
                 >
                   <div className="qz-hanzi-serif flex h-14 min-w-14 shrink-0 items-center justify-center rounded-[12px] border border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] px-2 text-[26px] font-semibold">
