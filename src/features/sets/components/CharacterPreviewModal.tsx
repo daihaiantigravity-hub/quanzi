@@ -1,90 +1,120 @@
-import { Check, Volume2 } from 'lucide-react'
+import { Volume2 } from 'lucide-react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '../../../components/ui/Button'
 import { Modal } from '../../../components/ui/Modal'
 import { speakChinese } from '../../../core/audio/tts'
-import { useWritingDemoStore } from '../../writing/stores/writingDemo.store'
 import type { PracticeItem, ScriptSystem } from '../../../types/domain.types'
 
 export interface CharacterPreviewModalProps {
   open: boolean
+  onClose: () => void
   item: PracticeItem | null
   script: ScriptSystem
   isLearned: boolean
   runnable: boolean
   customMeaning?: string
-  onClose: () => void
-  onStart: (item: PracticeItem, mode: 'learn' | 'practice') => void
+  onStart: (item: PracticeItem, mode: 'learn' | 'practice') => void | Promise<void>
 }
 
 export function CharacterPreviewModal({
   open,
+  onClose,
   item,
   script,
   isLearned,
   runnable,
   customMeaning,
-  onClose,
   onStart,
 }: CharacterPreviewModalProps) {
-  const showHanViet = useWritingDemoStore((s) => s.showHanViet)
+  const { i18n } = useTranslation()
+  const [isSpeaking, setIsSpeaking] = useState(false)
+
   if (!item) return null
 
-  const activeText = script === 'traditional' ? item.traditional : item.simplified
-  const meaning = customMeaning || item.meaningVi || item.meaningEn || 'Chưa có nghĩa'
+  const character = script === 'traditional' ? item.traditional : item.simplified
+  const pinyin = item.pinyin
+  const meaning = customMeaning || (i18n.language === 'en' ? item.meaningEn : item.meaningVi)
+
+  const handleSpeak = () => {
+    if (isSpeaking) return
+    setIsSpeaking(true)
+    speakChinese(character, script)
+    // Reset after a short delay
+    setTimeout(() => setIsSpeaking(false), 800)
+  }
+
+  const handlePrimaryAction = () => {
+    if (!runnable) {
+      onClose()
+      return
+    }
+    const mode = isLearned ? 'practice' : 'learn'
+    void onStart(item, mode)
+  }
 
   return (
-    <Modal open={open} onClose={onClose} showCloseButton maxWidthClass="max-w-[340px]">
-      <div className="flex flex-col items-center text-center">
-        <div className="qz-hanzi-serif my-3 text-[64px] font-normal leading-tight text-[var(--qz-text)]">
-          {activeText}
-        </div>
-
-        <div className="flex items-center justify-center gap-2">
+    <Modal
+      open={open}
+      onClose={onClose}
+      showCloseButton
+      maxWidthClass="max-w-[360px]"
+    >
+      <div className="space-y-5 py-2">
+        {/* Large character with speaker button */}
+        <div className="flex items-start justify-center gap-3">
+          <div className="qz-hanzi-serif text-[88px] font-normal leading-none text-[var(--qz-text)]">
+            {character}
+          </div>
           <button
             type="button"
             aria-label="Phát âm"
-            onClick={() => speakChinese(activeText, script)}
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] text-[var(--qz-text)] hover:bg-[var(--qz-surface-muted)]"
+            onClick={handleSpeak}
+            disabled={isSpeaking}
+            className="mt-2 inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--qz-surface-muted)] text-[var(--qz-text)] transition-opacity hover:bg-[var(--qz-surface-elevated)] disabled:opacity-50"
           >
-            <Volume2 size={15} />
+            <Volume2 size={18} />
           </button>
-          <span className="text-[18px] font-semibold">{item.pinyin || '—'}</span>
         </div>
 
-        {showHanViet && item.hanViet && (
-          <div className="mt-1 text-[12px] text-[var(--qz-text-secondary)]">
-            Hán Việt: {item.hanViet}
+        {/* Pinyin */}
+        {pinyin && (
+          <div className="text-center text-[17px] font-medium text-[var(--qz-text-secondary)]">
+            {pinyin}
           </div>
         )}
 
-        <p className="mt-2.5 max-w-[280px] text-[14px] leading-relaxed text-[var(--qz-text-secondary)]">
+        {/* Meaning */}
+        <div className="rounded-[14px] bg-[var(--qz-surface-elevated)] px-4 py-3 text-center text-[14.5px] leading-relaxed text-[var(--qz-text)]">
           {meaning}
-        </p>
+        </div>
 
+        {/* Learned badge */}
         {isLearned && (
-          <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-[var(--qz-surface-muted)] px-2.5 py-1 text-[12px] font-medium text-[var(--qz-success)]">
-            <Check size={13} />
+          <div className="flex items-center justify-center gap-1.5 text-[13px] font-medium text-[var(--qz-success)]">
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--qz-success)] text-white">
+              ✓
+            </span>
             <span>Đã học</span>
           </div>
         )}
 
-        {!runnable && (
-          <p className="mt-2 text-[12px] text-[var(--qz-warning)]">
-            Chưa có dữ liệu nét cho mục này.
-          </p>
-        )}
-
-        <div className="mt-5 grid w-full grid-cols-2 gap-2.5">
-          <Button variant="secondary" className="rounded-full" onClick={onClose}>
-            Đóng
-          </Button>
+        {/* Actions */}
+        <div className="space-y-2 pt-1">
           <Button
             variant="primary"
-            className="rounded-full"
+            className="w-full rounded-full"
+            onClick={handlePrimaryAction}
             disabled={!runnable}
-            onClick={() => onStart(item, isLearned ? 'practice' : 'learn')}
           >
-            {isLearned ? 'Luyện' : 'Học'}
+            {isLearned ? 'Luyện tập' : 'Học'}
+          </Button>
+          <Button
+            variant="secondary"
+            className="w-full rounded-full"
+            onClick={onClose}
+          >
+            Đóng
           </Button>
         </div>
       </div>

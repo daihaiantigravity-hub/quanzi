@@ -74,9 +74,11 @@ export function Modal({
       >
         {(title || headerRight || showCloseButton) && (
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 id={titleId} className="truncate text-[18px] font-semibold tracking-tight">
-              {title}
-            </h2>
+            {title && (
+              <h2 id={titleId} className="truncate text-[18px] font-semibold tracking-tight">
+                {title}
+              </h2>
+            )}
             <div className="flex shrink-0 items-center gap-1">
               {headerRight}
               {showCloseButton && (

@@ -1,0 +1,20 @@
+{
+  "flutter.theme_mode": "\"duotone\"",
+  "flutter.duotone_color": "\"black\"",
+  "flutter.duotone_background": "\"beige\"",
+  "flutter.accent_color": "\"blue\"",
+  "flutter.stroke_type": "\"ink\"",
+  "flutter.has_launched_before": "true",
+  "flutter.first_launch_completed": "true",
+  "flutter.goal_counts_words_v1": "true",
+  "flutter.goal_deadline": "\"2027-01-29T00:00:00.000\"",
+  "flutter.goal_start_date": "\"2026-12-30T00:00:00.000\"",
+  "flutter.goal_start_progress": "0",
+  "flutter.hsk2025_sets_v1": "true",
+  "flutter.added_builtin_sets": "[\"newhsk_1\",\"newhsk_2\",\"newhsk_3\",\"newhsk_4\",\"newhsk_5\",\"newhsk_6\"]",
+  "flutter.recent_practice_sets": "[\"Tutorial\"]",
+  "flutter.has_opened_sets_page": "true",
+  "flutter.usage_stats_enabled": "false",
+  "flutter.last_seen_version": "\"1.4.1\"",
+  "first-day": "Wed Dec 30 2026"
+}

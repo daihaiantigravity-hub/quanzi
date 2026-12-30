@@ -255,7 +255,7 @@ export function SettingsPage() {
           <RowButton label="Ngôn ngữ" value={LOCALE_LABELS[store.locale]} onClick={() => setPicker('locale')} />
           <RowButton
             label="Hệ chữ mặc định"
-            value={store.scriptSystem === 'traditional' ? 'Phồn thể (國學)' : 'Giản thể (国学)'}
+            value={store.scriptSystem === 'traditional' ? 'Phồn thể' : 'Giản thể'}
             onClick={() => setPicker('scriptSystem')}
           />
           <div className="flex items-center justify-between px-3 py-3.5 text-[14.5px]">
@@ -461,8 +461,8 @@ export function SettingsPage() {
       >
         <div className="space-y-1">
           {[
-            { val: 'simplified' as const, label: 'Giản thể (国学)' },
-            { val: 'traditional' as const, label: 'Phồn thể (國學)' },
+            { val: 'simplified' as const, label: 'Giản thể' },
+            { val: 'traditional' as const, label: 'Phồn thể' },
           ].map((opt) => (
             <button
               key={opt.val}

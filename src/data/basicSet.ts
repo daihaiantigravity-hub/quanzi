@@ -49,12 +49,12 @@ export const BASIC_ITEMS: PracticeItem[] = buildBasicSetItems('simplified')
 export const BASIC_SET: StudySetDefinition = {
   id: 'basic-core',
   coverChar: '一',
-  titleVi: 'Cơ bản (Gói khởi đầu)',
-  titleEn: 'Basics (Starter Pack)',
+  titleVi: 'Cơ bản',
+  titleEn: 'Basics',
   descriptionVi:
-    '13 thẻ đã xác minh nét cục bộ (chữ đơn, từ ghép 你好/谢谢/世界). Chưa phải kho HSK đầy đủ.',
+    '13 chữ và từ thông dụng đầu tiên để làm quen bút thuận, gồm cả từ ghép như 你好 và 谢谢.',
   descriptionEn:
-    '13 locally verified starter cards including compound words. Not a complete HSK catalog.',
+    '13 everyday characters and words to get started, including compounds like 你好 and 谢谢.',
   sourceLabel: 'hanzi-writer-data / quanzi-starter-v1',
   items: BASIC_ITEMS,
 }

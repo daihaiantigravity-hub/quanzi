@@ -103,7 +103,7 @@ export function OnboardingPage() {
                     : 'border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] hover:bg-[var(--qz-surface-muted)]',
                 )}
               >
-                {t('onboarding.simplified')} (国学)
+                {t('onboarding.simplified')}
               </button>
               <button
                 type="button"
@@ -115,7 +115,7 @@ export function OnboardingPage() {
                     : 'border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] hover:bg-[var(--qz-surface-muted)]',
                 )}
               >
-                {t('onboarding.traditional')} (國學)
+                {t('onboarding.traditional')}
               </button>
             </div>
           </div>
