@@ -5,6 +5,7 @@ import {
   Download,
   HelpCircle,
   History,
+  MessageSquare,
   X,
 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
@@ -164,6 +165,19 @@ export function ProfileDrawer({
                   </span>
                 </button>
               )}
+              <a
+                href="mailto:feedback@quanzi.app?subject=Góp%20ý%20Quánzì"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={onClose}
+                className="flex items-center justify-between rounded-[12px] px-3 py-2.5 text-[14.5px] font-medium text-[var(--qz-text)] no-underline hover:bg-[var(--qz-surface-muted)]"
+              >
+                <span className="flex items-center gap-3">
+                  <MessageSquare size={18} className="text-[var(--qz-text-secondary)]" />
+                  <span>Gửi phản hồi</span>
+                </span>
+                <ChevronRight size={16} className="text-[var(--qz-text-secondary)]" />
+              </a>
             </div>
           </div>
         </nav>

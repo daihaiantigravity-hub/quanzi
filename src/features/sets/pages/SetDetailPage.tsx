@@ -206,7 +206,7 @@ export function SetDetailPage() {
                     <div className="flex items-center justify-between text-[14.5px] font-semibold">
                       <span>Nhóm {idx + 1}</span>
                       <span className="qz-tabular text-[12.5px] font-medium text-[var(--qz-text-secondary)]">
-                        {grpKnown}/{grp.length}
+                        {grpKnown}/{grp.length} · {pct}%
                       </span>
                     </div>
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--qz-surface-muted)]">

@@ -467,9 +467,8 @@ export function SetsPage() {
                           {!pickerMode && <ArrowRight size={14} className="text-[var(--qz-text-secondary)]" />}
                         </div>
                         <div className="qz-tabular text-[12px] text-[var(--qz-text-secondary)]">
-                          {loaded
-                            ? t('sets.learnedProgress', { learned, total })
-                            : t('sets.cardsCount', { count: total })}
+                          {t('sets.cardsCount', { count: total })}
+                          {loaded && percent > 0 && ` · ${percent}%`}
                         </div>
                         <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--qz-surface-muted)]" aria-hidden="true">
                           <div className="h-full rounded-full bg-[var(--qz-primary)] transition-all" style={{ width: `${percent}%` }} />
@@ -521,6 +520,11 @@ export function SetsPage() {
                     .map((set) => {
                       const title = i18n.language === 'en' ? set.titleEn : set.titleVi
                       const checked = isSetVisible(set.id)
+                      // HSK sets: count known items matching this set's prefix
+                      const hskLearnedCount = [...knownIds].filter((id) =>
+                        id.startsWith(`${set.id}-`) || id.startsWith(`hsk-${set.id}-`)
+                      ).length
+                      const hskPercent = set.count > 0 ? Math.round((hskLearnedCount / set.count) * 100) : 0
                       return (
                         <button
                           key={set.id}
@@ -554,9 +558,10 @@ export function SetsPage() {
                             </div>
                             <div className="qz-tabular text-[12px] text-[var(--qz-text-secondary)]">
                               {t('sets.cardsCount', { count: set.count })}
+                              {loaded && hskPercent > 0 && ` · ${hskPercent}%`}
                             </div>
                             <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--qz-surface-muted)]" aria-hidden="true">
-                              <div className="h-full rounded-full bg-[var(--qz-primary)]" style={{ width: '0%' }} />
+                              <div className="h-full rounded-full bg-[var(--qz-primary)]" style={{ width: `${hskPercent}%` }} />
                             </div>
                           </div>
                         </button>
