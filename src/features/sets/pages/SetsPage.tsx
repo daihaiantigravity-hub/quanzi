@@ -806,6 +806,20 @@ export function SetsPage() {
           }
         }}
         onMarkAllKnown={() => setConfirmMarkAllPreview(true)}
+        onChipClick={(chip) => {
+          if (!preview) return
+          const sessionId = makeId('learn')
+          void studyRepository.createSession({
+            sessionId,
+            mode: 'learn',
+            setId: preview.id,
+            queue: [chip.id],
+            script,
+          }).then(() => {
+            setPreview(null)
+            navigate(`/study/${sessionId}`, { state: { returnTo: '/sets' } })
+          })
+        }}
       />
 
       {/* Custom Create Menu Bottom Sheet (D08) */}

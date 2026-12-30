@@ -23,6 +23,7 @@ export interface SetPreviewModalProps {
   onViewAll: () => void
   onPractice: () => void
   onMarkAllKnown: () => void
+  onChipClick?: (chip: SetPreviewChip) => void
 }
 
 export function SetPreviewModal({
@@ -38,6 +39,7 @@ export function SetPreviewModal({
   onViewAll,
   onPractice,
   onMarkAllKnown,
+  onChipClick,
 }: SetPreviewModalProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const pct = totalCount > 0 ? Math.round((learnedCount / totalCount) * 100) : 0
@@ -103,18 +105,33 @@ export function SetPreviewModal({
 
         {visibleChips.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
-            {visibleChips.map((chip) => (
-              <span
-                key={chip.id}
-                className={
-                  chip.learned
-                    ? 'qz-hanzi-serif rounded-[10px] bg-[var(--qz-primary)] px-2.5 py-1 text-[16px] text-[var(--qz-primary-contrast)]'
-                    : 'qz-hanzi-serif rounded-[10px] border border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] px-2.5 py-1 text-[16px] text-[var(--qz-text)]'
-                }
-              >
-                {chip.text}
-              </span>
-            ))}
+            {visibleChips.map((chip) =>
+              onChipClick ? (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => onChipClick(chip)}
+                  className={
+                    chip.learned
+                      ? 'qz-hanzi-serif cursor-pointer rounded-[10px] bg-[var(--qz-primary)] px-2.5 py-1 text-[16px] text-[var(--qz-primary-contrast)] transition-opacity hover:opacity-80'
+                      : 'qz-hanzi-serif cursor-pointer rounded-[10px] border border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] px-2.5 py-1 text-[16px] text-[var(--qz-text)] transition-colors hover:border-[var(--qz-border-strong)]'
+                  }
+                >
+                  {chip.text}
+                </button>
+              ) : (
+                <span
+                  key={chip.id}
+                  className={
+                    chip.learned
+                      ? 'qz-hanzi-serif rounded-[10px] bg-[var(--qz-primary)] px-2.5 py-1 text-[16px] text-[var(--qz-primary-contrast)]'
+                      : 'qz-hanzi-serif rounded-[10px] border border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] px-2.5 py-1 text-[16px] text-[var(--qz-text)]'
+                  }
+                >
+                  {chip.text}
+                </span>
+              ),
+            )}
             {extraCount > 0 && (
               <span className="inline-flex items-center rounded-[10px] bg-[var(--qz-surface-muted)] px-2.5 py-1 text-[12.5px] font-medium text-[var(--qz-text-secondary)]">
                 +{extraCount}

@@ -1,7 +1,7 @@
 import { AlertCircle, Check, HelpCircle, Play, RotateCcw } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { SessionShell } from '../../../components/layout/SessionShell'
 import { Button } from '../../../components/ui/Button'
 import { Card } from '../../../components/ui/Card'
@@ -70,6 +70,8 @@ export function StudySessionPage() {
   const { id: sessionId } = useParams<{ id: string }>()
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
+  const location = useLocation()
+  const returnTo = (location.state as { returnTo?: string } | null)?.returnTo ?? null
   const prefs = useWritingDemoStore()
   const boardRef = useRef<WritingBoardHandle | null>(null)
 
@@ -769,7 +771,7 @@ export function StudySessionPage() {
       setSummaryOpen(true)
       return
     }
-    navigate(session?.mode === 'tutorial' || session?.mode === 'review' || session?.mode === 'endless' ? '/home' : '/sets')
+    navigate(returnTo ?? (session?.mode === 'tutorial' || session?.mode === 'review' || session?.mode === 'endless' ? '/home' : '/sets'))
   }, [committedAttempts.length, summaryOpen, navigate, session?.mode])
 
   const handleFinishSession = useCallback(async () => {
@@ -777,7 +779,7 @@ export function StudySessionPage() {
       await studyRepository.finishSession(session.sessionId)
     }
     setSummaryOpen(false)
-    navigate(session?.mode === 'tutorial' ? '/sets' : '/home')
+    navigate(returnTo ?? (session?.mode === 'tutorial' ? '/sets' : '/home'))
   }, [session, navigate])
 
   const handleStrokeDataLoaded = useCallback((_data: CharacterStrokeData) => {
