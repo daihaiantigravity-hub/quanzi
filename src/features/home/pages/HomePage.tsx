@@ -58,7 +58,7 @@ export function HomePage() {
     ])
       .then(([latest, allAttempts, allProgress, allGoals, allLedgers, allCustom]) => {
         if (cancelled) return
-        setActiveSession(latest ?? null)
+        setActiveSession(latest && latest.status !== 'finished' && !latest.sessionId.startsWith('search-') ? latest : null)
         setAttempts(allAttempts)
         setProgress(allProgress)
         setGoals(allGoals)
@@ -133,7 +133,7 @@ export function HomePage() {
         queue,
         script,
       })
-      navigate(`/study/${sessionId}`)
+      navigate(`/study/${sessionId}`, { state: { from: '/home' } })
     } finally {
       setIsStarting(false)
     }
@@ -154,15 +154,13 @@ export function HomePage() {
     void launchSession(mode, queue)
   }
 
-  const handleEndless = () => {
-    const pool = Array.from(learnedIds).filter((id) => {
+  const pool = Array.from(learnedIds).filter((id) => {
       const item = getStudyItemById(id, customEntries)
       return item ? isItemDataAvailable(item) : false
     })
+  const handleEndless = () => {
     if (pool.length > 0) {
       void launchSession('endless', pool)
-    } else {
-      handleStartMain()
     }
   }
 
@@ -183,7 +181,7 @@ export function HomePage() {
           </Card>
         ) : activeSession ? (
           <Link
-            to={`/study/${activeSession.sessionId}`}
+            to={`/study/${activeSession.sessionId}`} state={{ from: '/home' }}
             className="flex min-h-[60px] w-full items-center justify-center gap-2 rounded-full bg-[var(--qz-primary)] px-6 py-4 text-[16px] font-semibold text-[var(--qz-primary-contrast)] no-underline transition-opacity hover:opacity-92"
           >
             <span>{t('home.continueLearning')}</span>
@@ -284,7 +282,7 @@ export function HomePage() {
         {loadState === 'ready' && (
           <button
             type="button"
-            disabled={isStarting}
+            disabled={isStarting || pool.length === 0}
             onClick={handleEndless}
             className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-[20px] bg-[var(--qz-primary)] px-5 py-5 text-left text-[var(--qz-primary-contrast)] transition-opacity hover:opacity-92 disabled:opacity-50"
           >
