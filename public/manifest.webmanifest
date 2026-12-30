@@ -1,6 +1,6 @@
 {
-  "name": "MíngQuán · 全字",
-  "short_name": "MíngQuán",
+  "name": "Quánzì · 全字",
+  "short_name": "Quánzì",
   "description": "Ứng dụng luyện viết chữ Hán local-first cho người Việt",
   "lang": "vi",
   "start_url": "/home",
@@ -10,10 +10,10 @@
   "theme_color": "#F7F3E8",
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": "/logo.png",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

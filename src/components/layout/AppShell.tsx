@@ -97,7 +97,6 @@ export function AppShell({
     }
   }, [])
 
-  const initial = (displayName.trim()[0] ?? '全').toUpperCase()
 
   return (
     <div className={cn(styles.shell, variant === 'sets' && styles.setsShell)}>
@@ -122,7 +121,7 @@ export function AppShell({
                 className="h-full w-full rounded-full object-cover"
               />
             ) : (
-              initial
+              <img src="/logo.png" alt="Qu�nz�" className="h-full w-full rounded-full object-cover" />
             )}
           </button>
           <span className={styles.brandName}>{t('app.name')}</span>

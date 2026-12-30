@@ -20,7 +20,7 @@ import { WritingDemoPage } from '../features/writing/pages/WritingDemoPage'
 import { WritingSessionPage } from '../features/writing/pages/WritingSessionPage'
 
 export const router = createBrowserRouter([
-  { path: '/', element: <Navigate to="/home" replace /> },
+  { path: '/', element: <Navigate to="/sets" replace /> },
   { path: '/onboarding', element: <OnboardingPage /> },
   { path: '/home', element: <HomePage /> },
   { path: '/sets', element: <SetsPage /> },
@@ -41,5 +41,5 @@ export const router = createBrowserRouter([
   { path: '/study/:id', element: <StudySessionPage /> },
   { path: '/session/demo', element: <WritingDemoPage /> },
   { path: '/session/:itemId', element: <WritingSessionPage /> },
-  { path: '*', element: <Navigate to="/home" replace /> },
+  { path: '*', element: <Navigate to="/sets" replace /> },
 ])
