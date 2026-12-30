@@ -56,6 +56,7 @@ export interface WritingBoardProps {
   theme: ThemeId
   maxBoardPx?: number
   startStrokeNum?: number
+  hideStrokeCounter?: boolean
   onAcceptedInkCountChange: (count: number) => void
   onEngineCompleted: (generation: number, summary: { character: string; totalMistakes: number }) => void
   onStrokeDataLoaded: (data: CharacterStrokeData) => void
@@ -133,6 +134,7 @@ export function WritingBoard({
   theme,
   maxBoardPx,
   startStrokeNum = 0,
+  hideStrokeCounter = false,
   onAcceptedInkCountChange,
   onEngineCompleted,
   onStrokeDataLoaded,
@@ -693,7 +695,7 @@ export function WritingBoard({
         )}
 
         {/* Top-left stroke progress counter */}
-        {(totalMistakes > 0 || (!isSelfCheck && strokeProgress.total > 0)) && (
+        {!hideStrokeCounter && (totalMistakes > 0 || (!isSelfCheck && strokeProgress.total > 0)) && (
           <div className={styles.badgeLeft} aria-live="polite">
             {totalMistakes > 0 && (
               <>

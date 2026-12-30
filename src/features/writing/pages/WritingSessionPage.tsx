@@ -21,6 +21,16 @@ export function WritingSessionPage() {
   const store = useWritingDemoStore()
 
   const item = BASIC_ITEMS.find((i) => i.id === itemId) ?? BASIC_ITEMS[0]
+  
+  // Determine set name from item ID prefix (e.g., "basic-一" → "Cơ bản")
+  const setName = useMemo(() => {
+    if (itemId?.startsWith('basic-')) return 'Cơ bản'
+    if (itemId?.startsWith('hsk')) {
+      const match = itemId.match(/hsk(\d+)/)
+      return match ? `HSK ${match[1]}` : 'HSK'
+    }
+    return item.simplified
+  }, [itemId, item.simplified])
   const [activeGlyphIndex, setActiveGlyphIndex] = useState(0)
   const activeGlyph = item.glyphs[activeGlyphIndex] ?? item.glyphs[0]
 
@@ -148,7 +158,7 @@ export function WritingSessionPage() {
         </button>
 
         <div className={styles.titleSection}>
-          <h1 className={styles.title}>{item.simplified}</h1>
+          <h1 className={styles.title}>{setName}</h1>
           <div className={styles.progressDots}>{progressDots}</div>
         </div>
 
@@ -185,6 +195,7 @@ export function WritingSessionPage() {
           penOnly={store.penOnly}
           gridStyle={store.gridStyle}
           theme={store.theme}
+          hideStrokeCounter={true}
           onAcceptedInkCountChange={(count) =>
             setInteraction((prev) => ({
               ...prev,
@@ -208,17 +219,19 @@ export function WritingSessionPage() {
           className={styles.toolButton}
         >
           <X size={18} strokeWidth={2} />
-          <span>{t('writing.tools.erase') || 'Erase'}</span>
+          <span>{t('writing.tools.erase')}</span>
         </button>
 
         <button type="button" onClick={handleNextStep} className={styles.toolButton}>
           <span className={styles.hintIcon}>💡</span>
-          <span>{t('writing.tools.nextStep') || 'Next Step'}</span>
+          <span>{t('writing.tools.nextStep')}</span>
         </button>
 
         <button type="button" onClick={handleShowAll} className={styles.toolButton}>
           <span className={styles.eyeIcon}>👁</span>
-          <span>{interaction.reveal === 'full' ? 'Hide' : 'Show All'}</span>
+          <span>
+            {interaction.reveal === 'full' ? t('writing.tools.hideAll') : t('writing.tools.showAll')}
+          </span>
         </button>
       </div>
     </div>
