@@ -1,15 +1,19 @@
-import { Menu, Settings, X } from 'lucide-react'
+import { ArrowLeft, MoreVertical, Settings } from 'lucide-react'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   createInitialInteractionState,
   selectBoardDisplayState,
+  transitionOnModeChange,
   type InteractionState,
 } from '../../../core/session/writingContract'
 import type { CharacterStrokeData } from '../../../core/stroke-engine/strokeEngine.types'
 import { BASIC_ITEMS } from '../../../data/basicSet'
+import type { WritingMode } from '../../../types/domain.types'
 import { WritingBoard, type WritingBoardHandle } from '../components/WritingBoard/WritingBoard'
+import { ConfirmDialog } from '../components/ConfirmDialog/ConfirmDialog'
+import { WritingQuickSettings } from '../components/WritingQuickSettings/WritingQuickSettings'
 import { useWritingDemoStore } from '../stores/writingDemo.store'
 import styles from './WritingSessionPage.module.scss'
 
@@ -19,18 +23,18 @@ export function WritingSessionPage() {
   const { itemId } = useParams<{ itemId: string }>()
   const boardRef = useRef<WritingBoardHandle | null>(null)
   const store = useWritingDemoStore()
+  const menuRef = useRef<HTMLDivElement | null>(null)
 
   const item = BASIC_ITEMS.find((i) => i.id === itemId) ?? BASIC_ITEMS[0]
-  
-  // Determine set name from item ID prefix (e.g., "basic-一" → "Cơ bản")
+
+  // Set name from itemId prefix
   const setName = useMemo(() => {
     if (itemId?.startsWith('basic-')) return 'Cơ bản'
-    if (itemId?.startsWith('hsk')) {
-      const match = itemId.match(/hsk(\d+)/)
-      return match ? `HSK ${match[1]}` : 'HSK'
-    }
+    const hskMatch = itemId?.match(/^hsk[23]?-(\d)/)
+    if (hskMatch) return `HSK ${hskMatch[1]}`
     return item.simplified
   }, [itemId, item.simplified])
+
   const [activeGlyphIndex, setActiveGlyphIndex] = useState(0)
   const activeGlyph = item.glyphs[activeGlyphIndex] ?? item.glyphs[0]
 
@@ -43,46 +47,71 @@ export function WritingSessionPage() {
     }),
   )
 
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [pendingModeConfirm, setPendingModeConfirm] = useState<WritingMode | null>(null)
+
+  // Close menu on Escape
+  const handleMenuKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        setMenuOpen(false)
+      }
+    },
+    [],
+  )
+
   const display = useMemo(() => selectBoardDisplayState(interaction), [interaction])
 
-  const handleStrokeDataLoaded = useCallback((_data: CharacterStrokeData) => {
-    // No-op for now
-  }, [])
-
+  // ── Stroke events (no text feedback, visual-only like Zishu) ──────────────
   const handleStrokeEvent = useCallback(
     (evt: {
       generation: number
       kind: 'correct' | 'mistake' | 'backwards' | 'autoHint' | 'hint' | 'blocked'
-      strokeIndex?: number
-      mistakesOnStroke?: number
-      durationMs?: number
-      pointerType?: string
     }) => {
       if (evt.generation !== interaction.generation) return
-
-      // Progressive hints: when correct stroke is drawn, engine auto-advances to next stroke
-      // No text feedback, just visual (Zishu behavior)
-      if (evt.kind === 'correct') {
-        // Engine handles showing next stroke automatically via HanziWriter
-        return
-      }
-
       if (evt.kind === 'mistake' || evt.kind === 'backwards') {
         setInteraction((prev) => ({ ...prev, mistakeCount: prev.mistakeCount + 1 }))
-        return
-      }
-
-      if (evt.kind === 'autoHint' || evt.kind === 'hint') {
+      } else if (evt.kind === 'autoHint' || evt.kind === 'hint') {
         setInteraction((prev) => ({ ...prev, hintCount: prev.hintCount + 1 }))
-        return
       }
+      // 'correct' → HanziWriter engine automatically advances to next stroke (progressive hints)
     },
     [interaction.generation],
   )
 
-  const handleBack = useCallback(() => {
-    navigate(-1)
-  }, [navigate])
+  const handleStrokeDataLoaded = useCallback((_data: CharacterStrokeData) => {}, [])
+
+  // ── Engine completed: auto-advance glyph or navigate back ─────────────────
+  const handleEngineCompleted = useCallback(
+    (gen: number) => {
+      if (gen !== interaction.generation) return
+      setInteraction((prev) => ({ ...prev, engineCompleted: true, phase: 'comparing' }))
+
+      if (activeGlyphIndex + 1 < item.glyphs.length) {
+        // Multi-character word: move to next character after short delay
+        setTimeout(() => {
+          setActiveGlyphIndex((idx) => idx + 1)
+          setInteraction((prev) => ({
+            ...prev,
+            phase: 'drawing',
+            reveal: 'none',
+            acceptedInkCount: 0,
+            engineCompleted: false,
+            generation: prev.generation + 1,
+          }))
+        }, 600)
+      } else {
+        // All done: go back after brief success pause
+        setTimeout(() => navigate(-1), 1000)
+      }
+    },
+    [interaction.generation, activeGlyphIndex, item.glyphs.length, navigate],
+  )
+
+  // ── Toolbar actions ───────────────────────────────────────────────────────
+  const handleBack = useCallback(() => navigate(-1), [navigate])
 
   const handleErase = useCallback(() => {
     boardRef.current?.erase()
@@ -107,72 +136,142 @@ export function WritingSessionPage() {
     }))
   }, [])
 
-  const handleEngineCompleted = useCallback(
-    (gen: number) => {
-      if (gen !== interaction.generation) return
-      setInteraction((prev) => ({ ...prev, engineCompleted: true, phase: 'comparing' }))
-
-      // Auto-advance to next glyph if multi-character word
-      if (activeGlyphIndex + 1 < item.glyphs.length) {
-        setTimeout(() => {
-          setActiveGlyphIndex((idx) => idx + 1)
-          setInteraction((prev) => ({
-            ...prev,
-            phase: 'drawing',
-            reveal: 'none',
-            acceptedInkCount: 0,
-            engineCompleted: false,
-            generation: prev.generation + 1,
-          }))
-        }, 800)
-      } else {
-        // All glyphs completed - show some feedback or return
-        setTimeout(() => {
-          navigate(-1)
-        }, 1200)
+  // ── Settings / mode change ────────────────────────────────────────────────
+  const handleRequestModeChange = useCallback(
+    (nextMode: WritingMode) => {
+      const res = transitionOnModeChange(interaction, nextMode, false)
+      if (res.needsConfirm) {
+        setPendingModeConfirm(nextMode)
+        return
       }
+      store.setWritingMode(nextMode)
+      setInteraction(res.nextState)
+      setSettingsOpen(false)
     },
-    [interaction.generation, activeGlyphIndex, item.glyphs.length, navigate],
+    [interaction, store],
   )
 
-  // Progress dots: filled for completed glyphs, outline for current/future
-  const progressDots = item.glyphs.map((_, idx) => (
-    <div
-      key={idx}
-      className={
-        idx < activeGlyphIndex
-          ? styles.dotFilled
-          : idx === activeGlyphIndex
-            ? styles.dotCurrent
-            : styles.dotEmpty
-      }
-    />
-  ))
+  const handleConfirmModeChange = useCallback(() => {
+    if (!pendingModeConfirm) return
+    const res = transitionOnModeChange(interaction, pendingModeConfirm, true)
+    store.setWritingMode(pendingModeConfirm)
+    setInteraction(res.nextState)
+    setPendingModeConfirm(null)
+    setSettingsOpen(false)
+  }, [pendingModeConfirm, interaction, store])
+
+  // ── Menu actions ──────────────────────────────────────────────────────────
+  const handleMenuAnimate = useCallback(() => {
+    boardRef.current?.animate()
+    setMenuOpen(false)
+  }, [])
+
+  const handleMenuRestart = useCallback(() => {
+    boardRef.current?.erase()
+    setActiveGlyphIndex(0)
+    setInteraction((prev) =>
+      createInitialInteractionState({
+        sessionMode: 'demo',
+        stage: prev.stage,
+        writingMode: prev.writingMode,
+        attemptId: `session-${Date.now().toString(36)}`,
+        generation: prev.generation + 1,
+      }),
+    )
+    setMenuOpen(false)
+  }, [])
+
+  // ── Progress dots (only for multi-glyph items like 你好) ──────────────────
+  const progressDots =
+    item.glyphs.length > 1
+      ? item.glyphs.map((_, idx) => (
+          <div
+            key={idx}
+            className={
+              idx < activeGlyphIndex
+                ? styles.dotFilled
+                : idx === activeGlyphIndex
+                  ? styles.dotCurrent
+                  : styles.dotEmpty
+            }
+          />
+        ))
+      : null
 
   return (
     <div className={styles.container}>
-      {/* Top Bar */}
+      {/* ── Top Bar ─────────────────────────────────────────────────────────── */}
       <header className={styles.topBar}>
-        <button type="button" onClick={handleBack} className={styles.iconButton} aria-label="Back">
-          <X size={22} strokeWidth={2} />
+        <button
+          type="button"
+          onClick={handleBack}
+          className={styles.iconButton}
+          aria-label={t('nav.back')}
+        >
+          <ArrowLeft size={22} strokeWidth={2} />
         </button>
 
         <div className={styles.titleSection}>
           <h1 className={styles.title}>{setName}</h1>
-          <div className={styles.progressDots}>{progressDots}</div>
+          {progressDots && <div className={styles.progressDots}>{progressDots}</div>}
         </div>
 
         <div className={styles.rightButtons}>
-          <button type="button" className={styles.iconButton} aria-label="Menu">
-            <Menu size={20} strokeWidth={2} />
-          </button>
-          <button type="button" className={styles.iconButton} aria-label="Settings">
+          {/* Menu button */}
+          <div className={styles.menuWrapper} ref={menuRef} onKeyDown={handleMenuKeyDown}>
+            <button
+              type="button"
+              className={styles.iconButton}
+              aria-label="Menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((v) => !v)}
+            >
+              <MoreVertical size={20} strokeWidth={2} />
+            </button>
+
+            {menuOpen && (
+              <>
+                {/* backdrop */}
+                <div
+                  className={styles.menuBackdrop}
+                  onClick={() => setMenuOpen(false)}
+                  aria-hidden="true"
+                />
+                <div className={styles.menuDropdown} role="menu">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className={styles.menuItem}
+                    onClick={handleMenuAnimate}
+                  >
+                    {t('writing.menu.animate')}
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className={styles.menuItem}
+                    onClick={handleMenuRestart}
+                  >
+                    {t('writing.menu.restartStage')}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Settings button */}
+          <button
+            type="button"
+            className={styles.iconButton}
+            aria-label={t('nav.settings')}
+            onClick={() => setSettingsOpen(true)}
+          >
             <Settings size={20} strokeWidth={2} />
           </button>
         </div>
       </header>
 
-      {/* Character Info (Pinyin + Meaning) */}
+      {/* ── Character Info ───────────────────────────────────────────────────── */}
       <div className={styles.infoSection}>
         <div className={styles.pinyin}>{item.pinyin}</div>
         <div className={styles.meaning}>
@@ -180,7 +279,7 @@ export function WritingSessionPage() {
         </div>
       </div>
 
-      {/* Writing Canvas */}
+      {/* ── Writing Canvas ───────────────────────────────────────────────────── */}
       <div className={styles.canvasSection}>
         <WritingBoard
           key={`${item.id}-${activeGlyphIndex}-${interaction.generation}`}
@@ -195,7 +294,7 @@ export function WritingSessionPage() {
           penOnly={store.penOnly}
           gridStyle={store.gridStyle}
           theme={store.theme}
-          hideStrokeCounter={true}
+          hideStrokeCounter
           onAcceptedInkCountChange={(count) =>
             setInteraction((prev) => ({
               ...prev,
@@ -210,30 +309,65 @@ export function WritingSessionPage() {
         />
       </div>
 
-      {/* Bottom Toolbar */}
-      <div className={styles.toolbar}>
+      {/* ── Bottom Toolbar ───────────────────────────────────────────────────── */}
+      <div className={styles.toolbar} role="toolbar" aria-label="Công cụ viết">
         <button
           type="button"
           onClick={handleErase}
-          disabled={interaction.acceptedInkCount === 0}
+          disabled={interaction.acceptedInkCount === 0 && !display.showCheckmarkBadge}
           className={styles.toolButton}
         >
-          <X size={18} strokeWidth={2} />
+          <span className={styles.toolIcon}>✕</span>
           <span>{t('writing.tools.erase')}</span>
         </button>
 
-        <button type="button" onClick={handleNextStep} className={styles.toolButton}>
-          <span className={styles.hintIcon}>💡</span>
+        <div className={styles.toolDivider} />
+
+        <button
+          type="button"
+          onClick={handleNextStep}
+          disabled={display.showCheckmarkBadge}
+          className={styles.toolButton}
+        >
+          <span className={styles.toolIcon}>💡</span>
           <span>{t('writing.tools.nextStep')}</span>
         </button>
 
-        <button type="button" onClick={handleShowAll} className={styles.toolButton}>
-          <span className={styles.eyeIcon}>👁</span>
+        <div className={styles.toolDivider} />
+
+        <button
+          type="button"
+          onClick={handleShowAll}
+          className={styles.toolButton}
+          aria-pressed={interaction.reveal === 'full'}
+        >
+          <span className={styles.toolIcon}>{interaction.reveal === 'full' ? '🙈' : '👁'}</span>
           <span>
-            {interaction.reveal === 'full' ? t('writing.tools.hideAll') : t('writing.tools.showAll')}
+            {interaction.reveal === 'full'
+              ? t('writing.tools.hideAll')
+              : t('writing.tools.showAll')}
           </span>
         </button>
       </div>
+
+      {/* ── Settings sheet ───────────────────────────────────────────────────── */}
+      <WritingQuickSettings
+        open={settingsOpen}
+        activeWritingMode={interaction.writingMode}
+        onRequestModeChange={handleRequestModeChange}
+        onClose={() => setSettingsOpen(false)}
+      />
+
+      {/* ── Mode-change confirm dialog ───────────────────────────────────────── */}
+      <ConfirmDialog
+        open={pendingModeConfirm !== null}
+        title={t('writing.modeConfirm.title')}
+        description={t('writing.modeConfirm.description')}
+        cancelLabel={t('writing.modeConfirm.cancel')}
+        confirmLabel={t('writing.modeConfirm.confirm')}
+        onCancel={() => setPendingModeConfirm(null)}
+        onConfirm={handleConfirmModeChange}
+      />
     </div>
   )
 }

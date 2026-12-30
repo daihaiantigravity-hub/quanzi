@@ -1,4 +1,4 @@
-// WritingSessionPage - Zishu-inspired clean writing session layout
+// WritingSessionPage — Zishu-inspired clean writing session layout
 
 .container {
   display: flex;
@@ -7,6 +7,7 @@
   height: 100dvh;
   background: var(--qz-bg);
   color: var(--qz-text);
+  overflow: hidden;
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -17,11 +18,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 8px 12px;
+  gap: 8px;
+  padding: 6px 8px;
   min-height: 52px;
+  flex-shrink: 0;
+  // subtle separator line like Zishu
   border-bottom: 1px solid var(--qz-border);
-  background: var(--qz-bg);
 }
 
 .iconButton {
@@ -35,14 +37,16 @@
   color: var(--qz-text);
   border: none;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  flex-shrink: 0;
+  transition: background-color 0.12s ease;
 
   &:hover {
     background: var(--qz-surface-muted);
   }
 
   &:active {
-    background: var(--qz-surface-active);
+    background: var(--qz-surface-active, var(--qz-surface-muted));
+    scale: 0.95;
   }
 }
 
@@ -51,7 +55,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+  min-width: 0;
 }
 
 .title {
@@ -59,8 +64,12 @@
   font-weight: 600;
   letter-spacing: -0.01em;
   margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
+// Progress dots (only shown for multi-glyph items like 你好)
 .progressDots {
   display: flex;
   align-items: center;
@@ -70,32 +79,100 @@
 .dotFilled,
 .dotCurrent,
 .dotEmpty {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   transition: all 0.2s ease;
 }
 
 .dotFilled {
   background: var(--qz-ink);
-  border: none;
 }
 
 .dotCurrent {
   background: var(--qz-ink);
-  border: 2px solid var(--qz-ink);
-  box-shadow: 0 0 0 2px var(--qz-bg);
+  // ring to highlight current position
+  box-shadow: 0 0 0 2px var(--qz-bg), 0 0 0 3.5px var(--qz-ink);
 }
 
 .dotEmpty {
   background: transparent;
-  border: 1.5px solid var(--qz-text-secondary);
+  border: 1.5px solid color-mix(in srgb, var(--qz-text) 35%, transparent);
 }
 
 .rightButtons {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 0;
+  flex-shrink: 0;
+}
+
+// ─────────────────────────────────────────────────────────────
+// Menu Dropdown
+// ─────────────────────────────────────────────────────────────
+
+.menuWrapper {
+  position: relative;
+}
+
+.menuBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.menuDropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 50;
+  min-width: 192px;
+  border-radius: 14px;
+  border: 1px solid var(--qz-border);
+  background: var(--qz-surface);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--qz-ink) 12%, transparent);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  // Animate in
+  animation: menuIn 0.12s ease;
+}
+
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  width: 100%;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--qz-text);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.1s ease;
+
+  &:hover {
+    background: var(--qz-surface-muted);
+  }
+
+  &:active {
+    background: var(--qz-surface-active, var(--qz-surface-muted));
+  }
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -106,13 +183,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 16px 20px 12px;
+  gap: 3px;
+  padding: 14px 20px 8px;
+  flex-shrink: 0;
   text-align: center;
 }
 
 .pinyin {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 500;
   color: var(--qz-text);
   letter-spacing: 0.01em;
@@ -120,12 +198,12 @@
 
 .meaning {
   font-size: 13px;
-  font-weight: 400;
   color: var(--qz-text-secondary);
+  line-height: 1.4;
 }
 
 // ─────────────────────────────────────────────────────────────
-// Canvas Section
+// Canvas Section — takes all remaining height
 // ─────────────────────────────────────────────────────────────
 
 .canvasSection {
@@ -133,80 +211,107 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  overflow: hidden;
+  padding: 12px 16px;
+  min-height: 0; // critical: allow flex child to shrink below content size
 
-  // WritingBoard will render inside here
   > * {
-    max-width: 100%;
-    max-height: 100%;
+    max-width: min(100%, 100vh - 220px);
+    max-height: min(100%, 100vw - 32px);
   }
 }
 
 // ─────────────────────────────────────────────────────────────
-// Bottom Toolbar (Erase / Next Step / Show All)
+// Bottom Toolbar  (Erase | Next Step | Show All)
 // ─────────────────────────────────────────────────────────────
 
 .toolbar {
   display: flex;
   align-items: center;
   justify-content: space-around;
-  gap: 12px;
-  padding: 16px 20px;
-  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  padding: 10px 8px;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  flex-shrink: 0;
   border-top: 1px solid var(--qz-border);
   background: var(--qz-bg);
 }
 
+.toolDivider {
+  width: 1px;
+  height: 28px;
+  background: var(--qz-border);
+  flex-shrink: 0;
+}
+
 .toolButton {
-  display: inline-flex;
+  flex: 1;
+  display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  min-width: 72px;
+  gap: 3px;
   min-height: 52px;
-  padding: 8px 12px;
+  padding: 6px 4px;
   border-radius: 10px;
-  background: transparent;
   border: none;
+  background: transparent;
   color: var(--qz-text);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.12s ease, opacity 0.12s ease;
 
   &:hover:not(:disabled) {
     background: var(--qz-surface-muted);
   }
 
   &:active:not(:disabled) {
-    background: var(--qz-surface-active);
+    background: var(--qz-surface-active, var(--qz-surface-muted));
+    scale: 0.97;
   }
 
   &:disabled {
-    opacity: 0.4;
+    opacity: 0.38;
     cursor: not-allowed;
   }
 
-  .hintIcon,
-  .eyeIcon {
-    font-size: 20px;
-    line-height: 1;
+  // aria-pressed state (Show All active)
+  &[aria-pressed='true'] {
+    color: var(--qz-primary, var(--qz-ink));
+    background: color-mix(in srgb, var(--qz-primary, var(--qz-ink)) 10%, transparent);
   }
 }
 
+.toolIcon {
+  font-size: 19px;
+  line-height: 1;
+  display: block;
+}
+
 // ─────────────────────────────────────────────────────────────
-// Responsive adjustments
+// Responsive: tablet / desktop
 // ─────────────────────────────────────────────────────────────
 
-@media (min-width: 768px) {
+@media (min-width: 640px) {
   .canvasSection {
-    padding: 32px;
+    padding: 20px 32px;
   }
 
   .toolbar {
-    padding: 20px 32px;
-    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    padding: 14px 48px;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    gap: 0;
+  }
+
+  .toolButton {
+    flex-direction: row;
+    gap: 7px;
+    font-size: 14px;
+    min-height: 48px;
+    padding: 8px 20px;
+    flex: 0 0 auto;
+  }
+
+  .toolIcon {
+    font-size: 18px;
   }
 }
