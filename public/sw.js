@@ -1,4 +1,4 @@
-/* Quánzì Production Service Worker — DATA-OFFLINE §D4 */
+/* MíngQuán Production Service Worker — DATA-OFFLINE §D4 */
 /* Never returns HTML fallback for missing JSON/data assets. Never calls skipWaiting blindly. */
 
 const SHELL_CACHE = 'quanzi-shell-v1'

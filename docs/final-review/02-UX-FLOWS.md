@@ -1,6 +1,6 @@
 # 02 · Đặc tả luồng sản phẩm cuối cùng
 
-Đọc cùng ID F trong 01. Các điều kiện dưới đây là specification Quánzì (DEC), không tự nhận là implementation nội bộ của Zishu. Các route đã thấy là alias/hợp đồng hiện hành; nếu code dùng route khác, giữ redirect tương thích. Không tạo thêm route chỉ để giống tham chiếu.
+Đọc cùng ID F trong 01. Các điều kiện dưới đây là specification MíngQuán (DEC), không tự nhận là implementation nội bộ của Zishu. Các route đã thấy là alias/hợp đồng hiện hành; nếu code dùng route khác, giữ redirect tương thích. Không tạo thêm route chỉ để giống tham chiếu.
 
 ## A. Điều hướng và state lifecycle (F01–02, F19, F22, F30)
 
@@ -24,8 +24,8 @@
 
 ## B. Lần đầu / Tutorial / Home (F01, F05, F17)
 
-Zishu quan sát: lần đầu chọn English/中文, giản/phồn; hỏi counts (đã chọn không gửi trong QA); viết 一 ba vòng, đến Sets. Home có Start learning HSK1, mục tiêu 100 đến 28/01, Endless & Search. **Không copy mục tiêu mặc định 100 hay survey/telemetry**; đề xuất Quánzì:
-1. Chỉ first-run khi chưa có setting/migration/progress (không bật onboarding lại với user PR1–6). Màn “Chào mừng đến Quánzì” chọn ngôn ngữ VI mặc định, English/中文 chỉ khi dịch đầy đủ; chọn giản/phồn, “Tiếp tục”. Không login/setup dài.
+Zishu quan sát: lần đầu chọn English/中文, giản/phồn; hỏi counts (đã chọn không gửi trong QA); viết 一 ba vòng, đến Sets. Home có Start learning HSK1, mục tiêu 100 đến 28/01, Endless & Search. **Không copy mục tiêu mặc định 100 hay survey/telemetry**; đề xuất MíngQuán:
+1. Chỉ first-run khi chưa có setting/migration/progress (không bật onboarding lại với user PR1–6). Màn “Chào mừng đến MíngQuán” chọn ngôn ngữ VI mặc định, English/中文 chỉ khi dịch đầy đủ; chọn giản/phồn, “Tiếp tục”. Không login/setup dài.
 2. Tutorial một glyph có dữ liệu sẵn 一: Trace auto→ Outline auto→Memory; giải thích hướng bằng 1 câu tại lúc cần. Có “Bỏ qua” + thoát an toàn; tutorial không tính SRS hay lịch sử học thật (khác Zishu đã thấy 1 learned sau tutorial; đây là quyết định tránh tăng điểm demo, không triển khai khác nếu owner muốn credit tutorial thì dùng unified commit explicit). Lưu completed/skipped. Help có “Xem lại hướng dẫn”; không reset tiến độ.
 3. Chọn bộ đầu tiên: mặc định HSK 1 phù hợp syllabus đã kiểm định, hoặc Cơ bản nếu kho chưa sẵn; thông báo tải/lỗi, không ép HSK sai phiên bản. Đến Sets hoặc Home có CTA đúng. Không ép đặt mục tiêu; gợi ý trong Home.
 4. Home ưu tiên: resume **phiên học/ôn đang chủ động** → ôn đến hạn (>0, “Ôn X mục”) → học mới (“Học tiếp [bộ] · Nhóm n”) → khi không còn thẻ mới, “Chọn bộ chữ”. “Đã ôn hết hôm nay” là trạng thái phụ không thay CTA học. Nếu đang resume search rời đi khi chưa commit, route search vẫn giữ; không ghi đè phiên học theo bộ. Nếu review và new đều có, một primary + một secondary ngắn. 
@@ -102,7 +102,7 @@ Home goal card mở cùng component goal dialog (không cần đi trang trung gi
 
 ## H. Settings / profile / Help / backup / known / PWA (F04, F21–26, F29–31)
 
-- Settings nhóm Appearance, Practice, Stroke appearance, General, About. Mỗi hàng có value + chevron hoặc switch/slider phù hợp; không thêm mô tả dài nếu tự giải thích. Theme (giữ tokens Quánzì), background/accent/swap, mode (guided/free/self-check nếu có), leniency, group size, auto-pronounce, meaning recall, auto-advance; connected strokes chỉ expose khi engine/fixtures đáp ứng. Stroke type/width/animation nếu mode thực support, grid type; Pen Only và Hán Việt/bộ thủ là lợi ích riêng, giữ. Tắt cả nghĩa/Pinyin trong Memory cần cue tối thiểu hoặc mode phù hợp, tránh nhiệm vụ không có prompt.
+- Settings nhóm Appearance, Practice, Stroke appearance, General, About. Mỗi hàng có value + chevron hoặc switch/slider phù hợp; không thêm mô tả dài nếu tự giải thích. Theme (giữ tokens MíngQuán), background/accent/swap, mode (guided/free/self-check nếu có), leniency, group size, auto-pronounce, meaning recall, auto-advance; connected strokes chỉ expose khi engine/fixtures đáp ứng. Stroke type/width/animation nếu mode thực support, grid type; Pen Only và Hán Việt/bộ thủ là lợi ích riêng, giữ. Tắt cả nghĩa/Pinyin trong Memory cần cue tối thiểu hoặc mode phù hợp, tránh nhiệm vụ không có prompt.
 - Language: VI/EN/ZH UI đầy đủ hoặc hide chưa dịch. Script giản/phồn ảnh hưởng glyph và deck/search, dữ liệu học không bị reset; biến thể được quản lý theo 05. Tất cả dialog (theme/appearance/mode/locale/script/source/license) close focus, persist, apply consistently. Audio fallback “Phát âm chưa khả dụng trên thiết bị này”; không bắt xin microphone.
 - Profile: tên/avatar local optional, không auth. Menu có backup/history/known/help; không thêm settings trùng nếu gear có sẵn. Edit profile local-only; nếu giữ avatar image không gửi ra mạng. Privacy statement thật, attribution/license versions; không triển khai anonymous tracking vì reference có. 
 - Known: Nhập văn bản / CSV/TSV; parser preview giống Custom; loại duplicate/invalid, classify learned / new / missing; dựa trên chính sách 05. Confirm counts, explicit “Đã biết” → SRS ngày mai, giữ advanced level. Cancel safe, no empty import, thể hiện import summary. CSV có mapping cột khi cần; UTF-8/quoted CSV/tab; preview no write.

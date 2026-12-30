@@ -17,7 +17,7 @@ describe('AppShell, HomePage & SetsPage (PR3/PR4/PR5)', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByText('Quánzì')).toBeInTheDocument()
+    expect(screen.getByText('MíngQuán')).toBeInTheDocument()
     const nav = within(
       screen.getByRole('navigation', { name: 'Điều hướng chính' }),
     )

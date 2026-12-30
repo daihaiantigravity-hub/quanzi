@@ -104,7 +104,7 @@ export function ProfilePage() {
           className="flex items-center justify-center gap-2 rounded-full border border-[var(--qz-border)] bg-[var(--qz-surface)] px-5 py-3 text-[14.5px] font-medium text-[var(--qz-text)] no-underline hover:bg-[var(--qz-surface-muted)]"
         >
           <HelpCircle size={17} />
-          <span>Hướng dẫn sử dụng Quánzì</span>
+          <span>Hướng dẫn sử dụng MíngQuán</span>
         </Link>
       </div>
     </PageShell>

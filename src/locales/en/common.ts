@@ -1,6 +1,6 @@
 export const enCommon = {
   app: {
-    name: 'Quánzì',
+    name: 'MíngQuán',
     hanziName: '全字',
     tagline: 'Every stroke, complete character',
     subtitle: 'Chinese handwriting practice stored locally on your device',
@@ -15,7 +15,7 @@ export const enCommon = {
     openMenu: 'Open profile menu',
   },
   onboarding: {
-    title: 'Welcome to Quánzì',
+    title: 'Welcome to MíngQuán',
     desc: 'Pick your language and script to write your first character. No account, no telemetry.',
     language: 'Interface language',
     script: 'Default script',

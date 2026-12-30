@@ -47,6 +47,8 @@ export interface StrokeEngine {
   loadCharacter(character: string): Promise<CharacterStrokeData>
   animateCharacter(): Promise<void>
   animateStroke(strokeIndex: number): Promise<void>
+  animateStrokeLoop(strokeIndex: number): void
+  stopLoopAnimation(): void
   startQuiz(options: StrokeQuizOptions): void
   showOutline(): void
   hideOutline(): void

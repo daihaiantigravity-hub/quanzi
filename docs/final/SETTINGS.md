@@ -1,4 +1,4 @@
-# Đặc tả Cài đặt cuối cùng (`/settings` — `Quánzì · 全字`)
+# Đặc tả Cài đặt cuối cùng (`/settings` — `MíngQuán · 全字`)
 
 Bố cục theo đúng **Zishu v1.4.1** (`CFG-035/036/043`): **1 danh sách cuộn liền mạch có tiêu đề nhóm nhỏ** (`Giao diện`, `Luyện tập`, `Kiểu nét`, `Chung`, `Thông tin`). Không tách thành các card lớn cồng kềnh, **không có ngôn từ kỹ thuật** (`connectedStrokesV1`, `TP/FP`, `leniency`, `SHA-256`, `public/data/characters/`, `THIRD_PARTY_NOTICES.md`).
 
@@ -29,10 +29,10 @@ Bố cục theo đúng **Zishu v1.4.1** (`CFG-035/036/043`): **1 danh sách cu�
 | **Tự chuyển chữ** | `autoAdvance` | Toggle | `false` | Chỉ tự chuyển khi **không** dùng lộ mẫu và vòng hiện tại đã hoàn tất sạch |
 | **Nhớ nghĩa trước khi viết** | `meaningRecall` | Toggle | `false` | **Chỉ bật hiển thị khi bước UI `meaningRecall` đã nối xong trong `StudySessionPage`** (xem mục 2 bên dưới) |
 | **Số thẻ mỗi nhóm** | `groupSize` | Slider `5–30` | `10` | Chuyển từ dropdown `/sets/:id` sang đây (`CFG-036`) |
-| **Chỉ nhận bút (S Pen)** | `penOnly` | Toggle | `false` | *Tính năng riêng Quánzì*: chặn `touch`/`mouse` trên bảng viết, chỉ nhận `pointerType === 'pen'` |
+| **Chỉ nhận bút (S Pen)** | `penOnly` | Toggle | `false` | *Tính năng riêng MíngQuán*: chặn `touch`/`mouse` trên bảng viết, chỉ nhận `pointerType === 'pen'` |
 | **Hiện Pinyin** | `showPinyin` | Toggle | `true` | Áp dụng cho bài học & xem nhanh |
 | **Hiện nghĩa** | `showMeaning` | Toggle | `true` | Áp dụng cho bài học |
-| **Hiện âm Hán Việt** | `showHanViet` | Toggle | `false` | *Tính năng riêng Quánzì*: mặc định tắt để thoáng giống Zishu; bật sẽ hiện 1 dòng nhỏ dưới Pinyin |
+| **Hiện âm Hán Việt** | `showHanViet` | Toggle | `false` | *Tính năng riêng MíngQuán*: mặc định tắt để thoáng giống Zishu; bật sẽ hiện 1 dòng nhỏ dưới Pinyin |
 | **Hiện bộ thủ / thành phần** | `showComponents` | Toggle | `true` | Luôn **ẩn** ở vòng `Memory` để tránh lộ đáp án |
 
 ### Nhóm 3 — `Kiểu nét`

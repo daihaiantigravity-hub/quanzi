@@ -5,7 +5,7 @@ P1 · 6–9 ngày đề xuất · [Đối chiếu V01–V04](VISUAL.md) · [T31�
 
 ## 4.1. Story và thiết kế
 
-| ID | Màn / vấn đề baseline | Thay đổi Quánzì | Nghiệm thu |
+| ID | Màn / vấn đề baseline | Thay đổi MíngQuán | Nghiệm thu |
 |---|---|---|---|
 | L01 | Home là phòng thử M2 | Home “Hôm nay” ưu tiên đến hạn → tiếp tục học → tra cứu/luyện thêm → bộ gần đây; chỉ số ngày ở hàng thông tin. Đưa M2 vào debug route | Hạn 0 / có hạn / có draft / lỗi data đều đúng, không CTA giả |
 | L02 | Bộ chữ là lưới 10 glyph | Deck → preview → nhóm → card list. Badge học x/y dạng text, CTA Học mới và Luyện cả nhóm. Dùng card trọn từ, không tách từng chữ | Nhóm 10 có 一 đã biết → Learn 9, Practice 10; nhóm hết mới không vào 1/0 |
@@ -53,7 +53,7 @@ P1 · 6–9 ngày đề xuất · [Đối chiếu V01–V04](VISUAL.md) · [T31�
 
 ## 4.3. SRS contract
 
-Đây là chính sách Quánzì đề xuất, thống nhất thay các điểm mơ hồ trong QA. Mỗi **card học** có khóa ổn định, kèm hệ chữ theo DATA-OFFLINE. Nếu không có itemProgress => new. Không tự tiến cấp cho glyph con.
+Đây là chính sách MíngQuán đề xuất, thống nhất thay các điểm mơ hồ trong QA. Mỗi **card học** có khóa ổn định, kèm hệ chữ theo DATA-OFFLINE. Nếu không có itemProgress => new. Không tự tiến cấp cho glyph con.
 
 | Trường | Điều kiện / invariant |
 |---|---|

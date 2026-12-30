@@ -27,7 +27,6 @@ import type {
   WritingMode,
   WritingStage,
 } from '../../../../types/domain.types'
-import { cn } from '../../../../utils/cn'
 import type { GridStyle } from '../../stores/writingDemo.store'
 import { WritingGrid } from '../WritingGrid/WritingGrid'
 import styles from './WritingBoard.module.scss'
@@ -74,10 +73,6 @@ export interface WritingBoardProps {
   onPointerSample: (pointerType: string, pressure: number | null) => void
 }
 
-interface FeedbackBanner {
-  tone: 'neutral' | 'error' | 'success' | 'warn'
-  text: string
-}
 
 function readThemeColors(): EngineThemeColors {
   const cs = getComputedStyle(document.documentElement)
@@ -178,7 +173,7 @@ export function WritingBoard({
   const [strokeData, setStrokeData] = useState<CharacterStrokeData | null>(null)
   const [totalMistakes, setTotalMistakes] = useState(0)
   const [strokeProgress, setStrokeProgress] = useState({ current: startStrokeNum, total: 0 })
-  const [feedback, setFeedback] = useState<FeedbackBanner | null>(null)
+  // feedback state removed
   const [inkStrokes, setInkStrokes] = useState<InkStroke[]>([])
   const [draftStroke, setDraftStroke] = useState<InkStroke | null>(null)
   const [isAnimatingSelfCheck, setIsAnimatingSelfCheck] = useState(false)
@@ -220,7 +215,6 @@ export function WritingBoard({
 
         if (!res.isCorrect) {
           if (res.isBackwards) {
-            setFeedback({ tone: 'error', text: t('writing.status.backwards') })
             callbacksRef.current.onStrokeEvent({
               generation: activeGen,
               kind: 'backwards',
@@ -233,7 +227,6 @@ export function WritingBoard({
               pointerType: lastPointerTypeRef.current,
             })
           } else {
-            setFeedback({ tone: 'error', text: t('writing.status.wrongOrder') })
             callbacksRef.current.onStrokeEvent({
               generation: activeGen,
               kind: 'mistake',
@@ -255,7 +248,6 @@ export function WritingBoard({
 
         const nextCurrent = res.strokeIndex + 1
         setStrokeProgress((prev) => ({ current: nextCurrent, total: prev.total }))
-        setFeedback(null)
 
         if (writingMode === 'guidedInk' && activeInkStrokeRef.current) {
           const accepted = activeInkStrokeRef.current
@@ -268,6 +260,17 @@ export function WritingBoard({
         } else {
           acceptedInkCountRef.current = nextCurrent
           callbacksRef.current.onAcceptedInkCountChange(nextCurrent)
+        }
+
+        // After a correct stroke in Trace stage, loop-highlight the next stroke as guide
+        // Small delay so the user sees the completed stroke before the guide starts
+        if (stage === 'trace' && res.strokesRemaining > 0) {
+          const nextIdx = res.strokeIndex + 1
+          setTimeout(() => {
+            if (activeGen === generationRef.current && adapterRef.current) {
+              adapterRef.current.animateStrokeLoop(nextIdx)
+            }
+          }, 400)
         }
 
         callbacksRef.current.onStrokeEvent({
@@ -284,7 +287,6 @@ export function WritingBoard({
       },
       onAutoHint: (strokeIndex: number) => {
         if (activeGen !== generationRef.current) return
-        setFeedback({ tone: 'warn', text: t('writing.status.autoHint') })
         callbacksRef.current.onStrokeEvent({
           generation: activeGen,
           kind: 'autoHint',
@@ -320,7 +322,6 @@ export function WritingBoard({
           adapterRef.current?.destroy()
           adapterRef.current = null
           setIsLoading(false)
-          setFeedback({ tone: 'neutral', text: t('writing.status.selfCheckPrompt') })
           return
         }
 
@@ -341,7 +342,12 @@ export function WritingBoard({
         setIsLoading(false)
 
         if (stage === 'trace') {
-          void adapter.animateStroke(clampedStart)
+          // Small delay so the outline layer renders before the first guide starts
+          setTimeout(() => {
+            if (!cancelled && mountGen === generationRef.current) {
+              adapter.animateStrokeLoop(clampedStart)
+            }
+          }, 300)
         }
       } catch (err) {
         if (cancelled) return
@@ -454,7 +460,6 @@ export function WritingBoard({
       const nextCount = acceptedInkCountRef.current
       setInkStrokes((prev) => [...prev, draft])
       callbacksRef.current.onAcceptedInkCountChange(nextCount)
-      setFeedback({ tone: 'neutral', text: t('writing.status.selfCheckReady') })
       const durationMs = Math.max(0, Math.round(performance.now() - selfCheckStartMsRef.current))
       callbacksRef.current.onStrokeEvent({
         generation: generationRef.current,
@@ -472,13 +477,17 @@ export function WritingBoard({
       if (!isPointerAllowed(e.pointerType, penOnlyRef.current)) {
         e.preventDefault()
         e.stopPropagation()
-        setFeedback({ tone: 'warn', text: t('writing.status.penOnlyBlocked') })
         callbacksRef.current.onStrokeEvent({
           generation: generationRef.current,
           kind: 'blocked',
           pointerType: e.pointerType,
         })
         return
+      }
+
+      // Stop loop animation (Trace guide) as soon as user begins drawing
+      if (!isSelfCheck && adapterRef.current) {
+        adapterRef.current.stopLoopAnimation()
       }
 
       // Track only one primary pointer at a time (PR1 A1 / PR3 C3)
@@ -570,9 +579,7 @@ export function WritingBoard({
       acceptedInkCountRef.current = 0
       setStrokeProgress((prev) => ({ current: 0, total: prev.total }))
       callbacksRef.current.onAcceptedInkCountChange(0)
-      setFeedback(
-        isSelfCheck ? { tone: 'neutral', text: t('writing.status.selfCheckPrompt') } : null,
-      )
+
       if (!isSelfCheck && adapterRef.current) {
         adapterRef.current.reset(makeQuizOptions(generationRef.current))
       }
@@ -619,23 +626,6 @@ export function WritingBoard({
     })
   }, [inkStrokes, draftStroke, strokeType])
 
-  // Derive passive helper feedback without overlapping the ink grid
-  const statusBanner =
-    isSelfCheck && display.showGradeButtons
-      ? { tone: 'neutral' as const, text: t('writing.status.selfCheckCompare') }
-      : feedback ??
-        (display.showCheckmarkBadge
-          ? {
-              tone: 'success' as const,
-              text: display.showGradeButtons
-                ? t('writing.status.completed')
-                : t('writing.status.stageAdvancing'),
-            }
-          : isSelfCheck && display.showOutlineLayer
-            ? { tone: 'neutral' as const, text: t('writing.status.selfCheckCompare') }
-            : !isSelfCheck && display.showOutlineLayer && stage === 'memory'
-              ? { tone: 'neutral' as const, text: t('writing.status.revealedHint') }
-              : null)
 
   return (
     <div className={styles.container}>
@@ -731,18 +721,7 @@ export function WritingBoard({
         )}
       </div>
 
-      {/* Reserved single-line feedback OUTSIDE the square board (PR3 C2 / V3 / T24) */}
-      <div
-        className={cn(
-          styles.feedbackSlot,
-          statusBanner?.tone === 'error' && styles.feedbackError,
-          statusBanner?.tone === 'success' && styles.feedbackSuccess,
-          statusBanner?.tone === 'warn' && styles.feedbackWarn,
-        )}
-        aria-live="polite"
-      >
-        {statusBanner?.text ?? ''}
-      </div>
+
     </div>
   )
 }

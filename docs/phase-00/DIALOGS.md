@@ -1,6 +1,6 @@
 # Dialog, menu và lớp phủ
 
-Mã ảnh tra tại [danh mục](SCREEN_INVENTORY.md). Cột cuối là hành vi Quánzì cần triển khai. Các hành động ghi hoặc xóa chưa chạy thử giữ trạng thái chưa xác minh theo [GAPS](GAPS.md).
+Mã ảnh tra tại [danh mục](SCREEN_INVENTORY.md). Cột cuối là hành vi MíngQuán cần triển khai. Các hành động ghi hoặc xóa chưa chạy thử giữ trạng thái chưa xác minh theo [GAPS](GAPS.md).
 
 | Mã | Cách mở và loại | Hành động và cách quay lại |
 |---|---|---|
@@ -13,7 +13,7 @@ Mã ảnh tra tại [danh mục](SCREEN_INVENTORY.md). Cột cuối là hành vi
 | CUS-075, 077 | Dấu cộng → sheet → tên thư mục | Hủy không tạo. Chặn tên trống sau trim. |
 | CUS-018, 020 | Tạo bộ | Thiếu tên hoặc mục thì khóa Create. Lưu thành công mới đóng. |
 | CUS-022, 025 | Ba chấm → sheet, bút → sửa inline | Sửa, đổi tên, đánh dấu, xóa. Không dùng thao tác chọn thẻ làm lệnh xóa. |
-| WRT-034 | Menu trong bài | Đã biết chữ này. Quánzì cho hoàn tác để tránh bỏ nhầm. |
+| WRT-034 | Menu trong bài | Đã biết chữ này. MíngQuán cho hoàn tác để tránh bỏ nhầm. |
 | WRT-090 | Chạm nghĩa → editor | Lưu nghĩa riêng hoặc hủy. Giữ nét đang viết. |
 | WRT-111 | Back trong Endless có điểm | Tổng kết, Done trả Home. Không ghi trùng khi nhấn hai lần. |
 | NAV-060, 061 | Import → popup → text | Hủy về màn khai báo. File chuyển sang bộ chọn CSV/TSV. |

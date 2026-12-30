@@ -1,13 +1,13 @@
-# Đối chiếu thực tế: Quánzì (`localhost:4173`) vs Zishu (`v1.4.1`)
+# Đối chiếu thực tế: MíngQuán (`localhost:4173`) vs Zishu (`v1.4.1`)
 
 **Ngày kiểm tra trực tiếp**: 29/12/2026 · Viewport chính `390×844` (đối chiếu thêm `1100×660` từ ảnh Phase 00).
 Tài liệu này ghi rõ từng **màn hình, dialog, bottom sheet, luồng thao tác và tính năng** đang **thiếu**, **lệch luồng**, **dư thừa**, hoặc **lộ ngôn từ kỹ thuật**.
 
 ---
 
-## A. Đang thiếu trong Quánzì (có trong Zishu)
+## A. Đang thiếu trong MíngQuán (có trong Zishu)
 
-| # | Nhóm | Có trong Zishu (bằng chứng) | Hiện trạng Quánzì (`localhost:4173`) | Mức độ |
+| # | Nhóm | Có trong Zishu (bằng chứng) | Hiện trạng MíngQuán (`localhost:4173`) | Mức độ |
 |---|---|---|---|---|
 | M01 | Shell / Điều hướng | Avatar chữ cái tròn bên trái mở **Drawer trượt trái** (`NAV-056`) | Logo `全` chỉ là link tĩnh về `/home`, không có Drawer | **P0** |
 | M02 | Shell / Điều hướng | **Nút lửa Streak (`🔥 0`)** trên header cạnh bánh răng, bấm mở **dialog Streak** (`HOME-067`) | Đã ẩn khỏi header, chỉ xem được chuỗi trong `/progress` | **P1** |
@@ -42,7 +42,7 @@ Tài liệu này ghi rõ từng **màn hình, dialog, bottom sheet, luồng thao
 
 ## B. Lệch luồng / thao tác gây lạ lẫm
 
-| # | Vị trí | Quánzì hiện tại | Zishu (quen thuộc) | Cách chỉnh chốt |
+| # | Vị trí | MíngQuán hiện tại | Zishu (quen thuộc) | Cách chỉnh chốt |
 |---|---|---|---|---|
 | F01 | Mở lần đầu | Vào thẳng `/home`, hiện thẻ resume/bắt đầu | Onboarding ngôn ngữ + hệ chữ → viết `一` ngay → xong sang `/sets` | Nếu chưa hoàn tất onboarding & chưa có dữ liệu thật → vào `/onboarding` |
 | F02 | Chạm bìa bộ chữ | Nhảy sang trang `/sets/:id` chứa cả nhóm, dropdown, mô tả, 3 nút, lưới thẻ | Mở **Modal xem nhanh** → `Học nhóm 1` hoặc `Xem tất cả` → `Nhóm` → `Chạm ô chữ` (Preview Modal) → `Học`/`Luyện` | Áp dụng đúng 3 cấp nhẹ nhàng của Zishu |

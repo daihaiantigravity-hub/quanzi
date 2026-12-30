@@ -97,32 +97,6 @@
   pointer-events: none;
 }
 
-/* Reserved feedback slot OUTSIDE the writing board so strokes are never covered and board never shifts (PR3 C2) */
-.feedbackSlot {
-  min-height: 28px;
-  width: 100%;
-  max-width: var(--qz-board-desktop);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.25;
-  color: var(--qz-text-secondary);
-}
-
-.feedbackError {
-  color: var(--qz-error);
-}
-
-.feedbackSuccess {
-  color: var(--qz-success);
-}
-
-.feedbackWarn {
-  color: var(--qz-warning);
-}
 
 .loadingOverlay {
   position: absolute;

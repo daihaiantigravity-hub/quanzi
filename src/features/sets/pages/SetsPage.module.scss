@@ -84,23 +84,11 @@
   padding-bottom: 78px;
 }
 
-.basicGrid {
-  order: 2;
-}
-
-.hskSection {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  order: 1;
-}
-
 .standardHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  order: 2;
   margin-top: 4px;
 }
 
@@ -108,10 +96,6 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
-}
-
-.hskSection > .setGrid {
-  order: 1;
 }
 
 .setCard {
@@ -215,6 +199,36 @@
 
   .setGrid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .setGrid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .setCard {
+    padding: 10px 10px 14px;
+    border-radius: 14px;
+  }
+
+  .glyph {
+    font-size: clamp(32px, 4vw, 64px);
+  }
+
+  .glyph svg {
+    max-width: 80px;
+    max-height: 80px;
+  }
+
+  .cardTitle {
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .cardFooter > :nth-child(2) {
+    font-size: 11px;
   }
 }
 

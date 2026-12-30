@@ -1,7 +1,7 @@
-# Quánzì · 全字 — Final product review / kế hoạch hoàn thiện sau PR1–PR6
+# MíngQuán · 全字 — Final product review / kế hoạch hoàn thiện sau PR1–PR6
 
 **Ngày kiểm thử:** 29/12/2026 (giờ Việt Nam).  
-**Mốc chuẩn mới:** [Production Quánzì](https://quanzi-alpha.vercel.app/) · v0.3.0 (hiển thị trong Settings).  
+**Mốc chuẩn mới:** [Production MíngQuán](https://quanzi-alpha.vercel.app/) · v0.3.0 (hiển thị trong Settings).  
 **Tham chiếu hành vi:** [Zishu](https://zishu.vercel.app/), giao diện được quan sát trực tiếp cùng ngày.  
 **Repo đích duy nhất:** `daihaiantigravity-hub/quanzi`, không phải MyFiin.  
 **Đối tượng:** Codex triển khai theo từng PR trên repo hiện hữu, không khởi tạo lại dự án.
@@ -12,7 +12,7 @@ Production đã khác đáng kể localhost/M2 trong tài liệu cũ. HSK 3.0 v�
 
 - **Đã chứng minh:** 一 kéo ngược bị từ chối, viết thuận đi lần lượt Trace → Outline → Memory; Memory ẩn mẫu/ô vị trí; chốt đúng chuyển thẻ; một lỗi nét và một thẻ được ghi vào History, reload /history vẫn giữ. Tạo bộ riêng 4 mục (3 có nét + 1 thiếu nét) được; có màn chỉnh sửa; backup JSON hỏng bị từ chối.
 - **Lỗi đã tái hiện:** bắt đầu học từ Home xong một thẻ trong 13 thẻ, Home chỉ còn “Đã ôn hết hôm nay”, không còn CTA học mới trực tiếp dù còn 12 thẻ chưa học; từ Tra cứu → kết quả → Học → Quay lại bị về Sets thay vì giữ query; tiêu đề phiên từ Tra cứu sai ngữ cảnh; đổi English còn gần như toàn bộ Settings tiếng Việt; catalog tìm “bút” trống không có giải thích; menu thẻ có hành động trùng/không đúng thời điểm; importer known không phân biệt mục thiếu nét và mục đã biết rõ ràng.
-- **Khoảng trống quan sát:** luồng khởi đầu của Zishu chọn ngôn ngữ/hệ chữ, rồi bài hướng dẫn một chữ; Quánzì mở thẳng Home trong profile cloud mới quan sát. Zishu có nhóm bộ luyện viết theo cấp và chủ đề. Chưa thấy trong danh mục Quánzì đã mở. Zishu có Meaning Recall và Connected Strokes đặt trong Settings; Quánzì không thấy chúng trong Settings production. Không tự kết luận engine hoặc route không tồn tại.
+- **Khoảng trống quan sát:** luồng khởi đầu của Zishu chọn ngôn ngữ/hệ chữ, rồi bài hướng dẫn một chữ; MíngQuán mở thẳng Home trong profile cloud mới quan sát. Zishu có nhóm bộ luyện viết theo cấp và chủ đề. Chưa thấy trong danh mục MíngQuán đã mở. Zishu có Meaning Recall và Connected Strokes đặt trong Settings; MíngQuán không thấy chúng trong Settings production. Không tự kết luận engine hoặc route không tồn tại.
 - **Rủi ro chưa chứng minh:** terminal summary vẫn “Viết tiếp” (tái hiện trên localhost trước, chưa hoàn thành queue production); backup restore thực, review đến hạn theo thời gian, HSK phiên bản/nguồn, toàn bộ chữ, độ phủ phồn thể, cài PWA/offline cold-start, bút S Pen, hiệu năng, CRUD thư mục đầy đủ, tự chấm tự do, gợi ý và nối nét.
 
 ## 2. Deployment đã xác minh
@@ -48,6 +48,6 @@ Hai website chạy trên Chrome cloud desktop, ảnh gốc khoảng 1363×936. B
 
 ## 4. Phạm vi cuối
 
-Điều hướng duy nhất Home / Bộ chữ / Tiến độ; profile, setting, tìm kiếm, backup và help theo ngữ cảnh. Luyện viết, nhận mặt chữ và bút thuận là mục tiêu. Nhận diện flashcard riêng, màn luật bút thuận riêng, phòng thử, bảng kỹ thuật không phải đường chính. Giữ lại logic/component tốt, chỉ loại điểm vào thừa hoặc gom thông tin. Không làm thêm tài khoản, cloud sync, leaderboard, gamification, AI, marketplace. Không xây giao diện giống hệt Zishu; ảnh là chứng cứ hành vi, dùng hệ nhận diện riêng của Quánzì và responsive hợp lý.
+Điều hướng duy nhất Home / Bộ chữ / Tiến độ; profile, setting, tìm kiếm, backup và help theo ngữ cảnh. Luyện viết, nhận mặt chữ và bút thuận là mục tiêu. Nhận diện flashcard riêng, màn luật bút thuận riêng, phòng thử, bảng kỹ thuật không phải đường chính. Giữ lại logic/component tốt, chỉ loại điểm vào thừa hoặc gom thông tin. Không làm thêm tài khoản, cloud sync, leaderboard, gamification, AI, marketplace. Không xây giao diện giống hệt Zishu; ảnh là chứng cứ hành vi, dùng hệ nhận diện riêng của MíngQuán và responsive hợp lý.
 
 **Thứ tự:** PR7 ngữ cảnh + luồng học → PR8 library/catalog/custom/search → PR9 onboarding, mục tiêu, settings và tinh giản → PR10 kiểm định dữ liệu, PWA, phát hành. Không gộp mọi thứ vào một PR. Mã nguồn thực tế là nơi xác minh module, không tự tạo cấu trúc theo các tên minh họa.

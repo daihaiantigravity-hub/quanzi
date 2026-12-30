@@ -1,4 +1,4 @@
-# Dữ liệu, `quanzi-db`, SRS, Sao lưu & PWA (`Quánzì · 全字`)
+# Dữ liệu, `quanzi-db`, SRS, Sao lưu & PWA (`MíngQuán · 全字`)
 
 Tài liệu chuẩn hóa kỹ thuật dựa trên mã nguồn thực tế trong `d:\DEV\quanzi\src\database\`, `src\core\srs\`, `src\core\backup\`, `src\core\offline\`, `scripts\build-data-packs.mjs` và `public\sw.js`.
 

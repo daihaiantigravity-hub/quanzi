@@ -48,7 +48,7 @@ Mục tiêu: đưa ứng dụng từ trạng thái “nhiều trang phụ & ch�
 | `src/features/writing/components/EditDefinitionDialog.tsx` | Dialog `Sửa nghĩa riêng` khi chạm dòng nghĩa trong bài viết (`WRT-090`) |
 | `src/core/audio/tts.ts` | Hàm đọc chữ Hán bằng Web Speech API (`zh-CN` / `zh-TW`), tự fallback im lặng nếu máy không có voice |
 
-## 4. GIỮ NGUYÊN (Lõi giá trị & an toàn của Quánzì — không làm mất!)
+## 4. GIỮ NGUYÊN (Lõi giá trị & an toàn của MíngQuán — không làm mất!)
 
 - **PR1 Safety Core**: `src/core/session/writingContract.ts` (chặn chấm bảng trắng `selfCheck`, đồng bộ 1 selector `showOutlineLayer` ↔ nhãn nút, `generation` bỏ callback trễ, ẩn tuyệt đối đáp án ở `Memory` kể cả ô rỗng & `aria-label`).
 - **PR2 Persistence**: `src/database/db.ts` (`quanzi-db` v2) & `src/database/repositories/studyRepository.ts` (checkpoint `revision`, commit idempotent, conflict 2 tab, không xóa DB).

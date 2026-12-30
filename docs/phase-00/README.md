@@ -1,4 +1,4 @@
-# Quánzì 全字 · Phase 00
+#MíngQuán 明全 · Phase 00
 
 **Khảo sát ngày 29/12/2026** · [Zishu Web](https://zishu.vercel.app/) · phiên bản 1.4.1, Edge. Gói đặc tả để triển khai React, TypeScript, Vite, Tailwind CSS và SCSS Modules.
 
@@ -20,7 +20,7 @@ Giải nén vào thư mục gốc repository để có `docs/phase-00/README.md`
 - **Quan sát** — JPG nguyên bản từ trình duyệt. 79 ảnh 390 × 844 và 8 ảnh 1100 × 660. Mã đại diện một lần chụp, không đồng nghĩa 87 trang độc lập. Ảnh là tài liệu tham khảo, không đưa vào bundle ứng dụng.
 - **Hướng dẫn** — ảnh HELP ghi nhận nội dung trợ giúp. Tính năng được mô tả có thể phụ thuộc dữ liệu hoặc nền tảng.
 - **Công khai** — 4 WebP của [Zishu](https://zishu.app/) nằm trong kế hoạch cũ. Không tính là ảnh vừa thao tác.
-- **Đề xuất** — kiến trúc, route, công thức và tiêu chí của Quánzì. Mục chưa kiểm chứng được ghi rõ trong GAPS. Không có truy cập mã nguồn hay kho dữ liệu nội bộ Zishu.
+- **Đề xuất** — kiến trúc, route, công thức và tiêu chí của MíngQuán. Mục chưa kiểm chứng được ghi rõ trong GAPS. Không có truy cập mã nguồn hay kho dữ liệu nội bộ Zishu.
 
 ## Mốc giao diện
 

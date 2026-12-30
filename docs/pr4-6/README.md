@@ -1,4 +1,4 @@
-# Quánzì 全字 — Kế hoạch triển khai PR4–PR6
+#MíngQuán 明全 — Kế hoạch triển khai PR4–PR6
 
 **Bản 1.0 · 29/12/2026 · Đặc tả giao Codex, không phải biên bản nghiệm thu.**
 Mục tiêu: chuyển từ phòng thử M2 thành ứng dụng học viết chữ Hán local-first có thể sử dụng hằng ngày, quản lý dữ liệu an toàn và viết tốt bằng chuột, ngón tay và S Pen. Tiếp nối [QA gốc](QA.md) và bộ PR1–PR3; không tạo dự án mới.
@@ -7,7 +7,7 @@ Mục tiêu: chuyển từ phòng thử M2 thành ứng dụng học viết ch�
 
 | Tài liệu | Nội dung |
 |---|---|
-| [VISUAL.md](VISUAL.md) | Ảnh thực tế Quánzì trước sửa / Zishu và đặc tả thiết kế riêng |
+| [VISUAL.md](VISUAL.md) | Ảnh thực tế MíngQuán trước sửa / Zishu và đặc tả thiết kế riêng |
 | [PR4.md](PR4.md) | Lộ trình học, lịch ôn, mục tiêu, thống kê, các luồng và quy tắc nghiệp vụ |
 | [PR5.md](PR5.md) | Danh mục, từ điển, bộ tự tạo, thư mục, đánh dấu đã biết, backup |
 | [DATA-OFFLINE.md](DATA-OFFLINE.md) | Model, data pipeline, giấy phép, migration và PWA |
@@ -20,8 +20,8 @@ Giải nén **cả thư mục** vào `docs/pr4-6/` trong repo (giữ liên kết
 ## 2. Phạm vi và bằng chứng
 
 - Reference [Zishu](https://zishu.vercel.app/) — khảo sát UI trực tiếp 29/12/2026, Settings hiển thị v1.4.1, viewport chụp tham chiếu 390×844. Hồ sơ thử có một mục đã biết và bộ Demo hai thẻ. Quan sát menu/dialog, mở nhóm học và tra cứu, không thực hiện xóa hoặc restore. Có ảnh chứng minh; không đọc triển khai nội bộ.
-- Quánzì [M2](http://localhost:5173/session/demo?item=m2-%E4%B8%80&stage=trace) — lần mở lại vẫn ở M2 Demo (1/11). 39 ảnh trong bộ (30 ảnh Zishu chụp mới, 9 ảnh Quánzì baseline tái sử dụng từ lần QA PR1–3 ngày 29/12). Chưa có commit/source repo để kết luận tính năng nào đã merge. Không có ảnh của màn chưa thấy ở bản hiện tại; tài liệu ghi rõ “chưa có bằng chứng”, không dựng ảnh giả.
-- Các yếu tố SRS, thuật toán nhận diện, cách nhập liệu, hiệu năng, offline, nhận dạng chữ và số liệu phiên là **yêu cầu thiết kế của Quánzì**, không phải khẳng định thuật toán Zishu. Chưa chạy đồng hồ giả, restore, mạng offline production, S Pen thật hay benchmark. Các test ở đây là kế hoạch.
+- MíngQuán [M2](http://localhost:5173/session/demo?item=m2-%E4%B8%80&stage=trace) — lần mở lại vẫn ở M2 Demo (1/11). 39 ảnh trong bộ (30 ảnh Zishu chụp mới, 9 ảnh MíngQuán baseline tái sử dụng từ lần QA PR1–3 ngày 29/12). Chưa có commit/source repo để kết luận tính năng nào đã merge. Không có ảnh của màn chưa thấy ở bản hiện tại; tài liệu ghi rõ “chưa có bằng chứng”, không dựng ảnh giả.
+- Các yếu tố SRS, thuật toán nhận diện, cách nhập liệu, hiệu năng, offline, nhận dạng chữ và số liệu phiên là **yêu cầu thiết kế của MíngQuán**, không phải khẳng định thuật toán Zishu. Chưa chạy đồng hồ giả, restore, mạng offline production, S Pen thật hay benchmark. Các test ở đây là kế hoạch.
 - Dùng ảnh đối chiếu chức năng và khả năng sử dụng. Không sao chép nguyên giao diện, assets, chữ/logo hoặc CSS Zishu. Giữ tiếng Việt, nhận diện Toàn Tự, UI riêng, và các ưu điểm hiện có: Hán Việt, lưới Mễ/Điền, Pen Only, Vite/React/TypeScript + Tailwind/SCSS (xác minh package hiện tại trước). Không đổi framework, không thêm backend/account bắt buộc.
 
 ## 3. Thứ tự thực hiện và gate

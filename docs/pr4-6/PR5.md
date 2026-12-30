@@ -4,7 +4,7 @@ P1 · 9–15 ngày đề xuất, không gồm kiểm duyệt nội dung lớn. [
 
 ## 5.1. Phạm vi màn hình
 
-| ID | Baseline Quánzì | Behavior quan sát ở Zishu | Yêu cầu mới |
+| ID | Baseline MíngQuán | Behavior quan sát ở Zishu | Yêu cầu mới |
 |---|---|---|---|
 | C01 | Bộ chữ chỉ M2, banner hẹn Phase 06 | Built-in/Custom, HSK 1–6, mở nhóm, tìm thêm bộ | Catalog theo loại, version, trạng thái tải, tiến độ, bộ mở gần đây |
 | C02 | Chưa thấy tìm từ | Home Search Characters, lọc đã học, ni hao về 你好 và entry khác | Search local, query đa dạng, ranking, chọn luyện / thêm vào bộ, giữ truy vấn |
@@ -62,7 +62,7 @@ Mobile: CTA rõ “Tạo bộ”, secondary “Tạo thư mục”. Dialog deskt
 2. Remove: checkbox từng row/tất cả trong filter, tổng selected rõ; confirm “Xóa X thẻ khỏi bộ; tiến độ học và lịch sử vẫn được giữ”. Nếu bỏ hết, deck empty có CTA thêm. Không xóa toàn dictionary/cardProgress. Nếu item đang nằm trong session snapshot, session tiếp tục hoặc thông báo nhưng không làm mất checkpoint.
 3. Rename inline/dialog, validate như create; title update nhưng itemID/deckID không đổi; Cancel không ghi. Delete bộ: hiển thị tên/số card, confirm destructive, giữ mọi progress; recentDecks cleanup. Draft active có thể tiếp tục snapshot với nhãn “Bộ đã xóa”, không crash. Xóa folder không tự xóa tất cả nội dung: mặc định phải chuyển bộ/thư mục con ra parent, rõ số lượng; nếu hỗ trợ cascade, yêu cầu confirm rõ; ưu tiên không cascade.
 4. Tạo thư mục: tên + parent; breadcrumb/back; move bộ, move folder, không cho folder vào self/descendant (detect cycle bằng DFS hoặc ancestor check trong transaction); root không xóa. Folder rỗng CTA tạo bộ. Header menu rename/delete/move. Depth tối đa đề xuất 5; validate parent tồn tại và cùng namespace.
-5. Cover tùy chọn (ảnh của người dùng) không bắt buộc; local compress và validate image file type/size, không fetch external URL, max input 5 MB, output tối đa 512×512/<500KB, lưu blob có hash, backup có limite; fallback monogram Quánzì. Không lấy bìa của Zishu. Nếu chưa có upload blob thì chỉ chọn màu/monogram có thật, không mock nút ảnh.
+5. Cover tùy chọn (ảnh của người dùng) không bắt buộc; local compress và validate image file type/size, không fetch external URL, max input 5 MB, output tối đa 512×512/<500KB, lưu blob có hash, backup có limite; fallback monogram MíngQuán. Không lấy bìa của Zishu. Nếu chưa có upload blob thì chỉ chọn màu/monogram có thật, không mock nút ảnh.
 6. Nghiệm thu T58–63; keep Draft/Progress/History. Tất cả thao tác thất bại quota hoặc invalid không thay đổi dữ liệu, không toast thành công giả.
 
 ## 5.5. Đánh dấu đã biết hàng loạt (C04)

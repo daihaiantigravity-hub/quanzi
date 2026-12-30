@@ -1,18 +1,18 @@
 # Đối chiếu giao diện bằng ảnh gốc
 
-[Quay lại](README.md) · Chụp trên Edge với cấu hình 390 × 844 và ngang 1100 × 660. JPEG Quánzì thực tế 375 × 812, 375 × 844, 390 × 844 hoặc 1085 × 651. JPEG Zishu 390 × 844 hoặc 1100 × 660. Ảnh giữ nguyên, mở riêng để xem lớn. Không suy ra kích thước CSS bằng cách trừ hai ảnh. Khi nghiệm thu đo bằng DOM trên cùng viewport. Dữ liệu học của hai app khác nhau.
+[Quay lại](README.md) · Chụp trên Edge với cấu hình 390 × 844 và ngang 1100 × 660. JPEG MíngQuán thực tế 375 × 812, 375 × 844, 390 × 844 hoặc 1085 × 651. JPEG Zishu 390 × 844 hoặc 1100 × 660. Ảnh giữ nguyên, mở riêng để xem lớn. Không suy ra kích thước CSS bằng cách trừ hai ảnh. Khi nghiệm thu đo bằng DOM trên cùng viewport. Dữ liệu học của hai app khác nhau.
 
 ## V1 · Không lộ đáp án
 
-| Quánzì · Memory | Zishu · Endless |
+| MíngQuán · Memory | Zishu · Endless |
 |---|---|
 | ![Bảng nhớ](images/memory.jpg) | ![Ô trống](images/zmemory.jpg) |
 
-Cùng chữ 一, khác chế độ phiên. So sánh cách giấu đáp án. Quánzì đã ẩn phân tích nhưng ô phụ có vạch ngang giống đáp án, tab 一 tô đậm và dòng báo đang ẩn vẫn chiếm chỗ. Dùng ô rỗng, bỏ thanh thử khỏi bài thật. Giữ Hán Việt tùy chọn. Không đưa đồng hồ Endless vào Tutorial. Xem A2 và C2.
+Cùng chữ 一, khác chế độ phiên. So sánh cách giấu đáp án. MíngQuán đã ẩn phân tích nhưng ô phụ có vạch ngang giống đáp án, tab 一 tô đậm và dòng báo đang ẩn vẫn chiếm chỗ. Dùng ô rỗng, bỏ thanh thử khỏi bài thật. Giữ Hán Việt tùy chọn. Không đưa đồng hồ Endless vào Tutorial. Xem A2 và C2.
 
 ## V2 · Chờ và tự đối chiếu khi chưa viết
 
-| Quánzì trước khi bấm | Quánzì sau khi bấm Kiểm tra |
+| MíngQuán trước khi bấm | MíngQuán sau khi bấm Kiểm tra |
 |---|---|
 | ![Tự viết](images/self.jpg) | ![Bảng chưa viết có dấu tích](images/blank.jpg) |
 
@@ -20,7 +20,7 @@ Không có nét người dùng. Bảng bên phải có mẫu, dấu tích và n�
 
 ## V3 · Xác nhận một nét hợp lệ
 
-| Quánzì · Memory | Zishu · Endless |
+| MíngQuán · Memory | Zishu · Endless |
 |---|---|
 | ![Đúng một nét](images/grade.jpg) | ![Kết quả sau khi viết](images/zgrade.jpg) |
 
@@ -28,25 +28,25 @@ Giữ cặp nút Chưa đúng / Đúng và mẫu đen sau khi hoàn tất. Bỏ 
 
 ## V4 · Khổ ngang sau khi viết
 
-**Quánzì**
+**MíngQuán**
 
-![Quánzì ngang](images/wide.jpg)
+![MíngQuán ngang](images/wide.jpg)
 
 **Zishu**
 
 ![Zishu ngang](images/zwide.jpg)
 
-Cả hai đã chia trái/phải. Quánzì còn dải 11 mục và chẩn đoán dưới bảng, làm vùng viết lệch lên trên. Giữ bố cục hai cột, căn giữa theo chiều cao còn lại, giữ nút chấm ngay dưới công cụ. Không cắt mép lưới để vừa màn hình.
+Cả hai đã chia trái/phải. MíngQuán còn dải 11 mục và chẩn đoán dưới bảng, làm vùng viết lệch lên trên. Giữ bố cục hai cột, căn giữa theo chiều cao còn lại, giữ nút chấm ngay dưới công cụ. Không cắt mép lưới để vừa màn hình.
 
 ## V5 · Tổng kết và bằng chứng F5
 
-| Quánzì · Trace ban đầu | Quánzì · Tổng kết sau một lượt Memory |
+| MíngQuán · Trace ban đầu | MíngQuán · Tổng kết sau một lượt Memory |
 |---|---|
 | ![Trace](images/trace.jpg) | ![Tổng kết](images/summary.jpg) |
 
 Hai trạng thái khác nhau. Lần chụp tổng kết đã nhảy trực tiếp tới Memory trong M2, viết 一, chọn Đúng, tới 十 và quay lại. Vì vậy chỉ có một lượt, khác Q14 chạy đủ ba vòng.
 
-| Quánzì trước F5 | Quánzì sau F5 |
+| MíngQuán trước F5 | MíngQuán sau F5 |
 |---|---|
 | ![Một lượt](images/before.jpg) | ![Về không](images/after.jpg) |
 
@@ -54,7 +54,7 @@ Hai trạng thái khác nhau. Lần chụp tổng kết đã nhảy trực tiế
 
 ## V6 · Trang chủ
 
-| Quánzì | Zishu |
+| MíngQuán | Zishu |
 |---|---|
 | ![Home hiện tại](images/home.jpg) | ![Home tham khảo](images/zhome.jpg) |
 
@@ -62,7 +62,7 @@ Thay thông báo JSON, Phase và T14 bằng một hành động chính theo dữ
 
 ## V7 · Bộ chữ
 
-| Quánzì | Zishu |
+| MíngQuán | Zishu |
 |---|---|
 | ![Thẻ chữ đơn](images/sets.jpg) | ![Thẻ bộ chữ](images/zsets.jpg) |
 
@@ -70,7 +70,7 @@ Thay thông báo JSON, Phase và T14 bằng một hành động chính theo dữ
 
 ## V8 · Tiến độ
 
-| Quánzì | Zishu |
+| MíngQuán | Zishu |
 |---|---|
 | ![Số liệu trống](images/progress.jpg) | ![Tiến độ tham khảo](images/zprogress.jpg) |
 

@@ -1,7 +1,7 @@
 # PR6 — Tối ưu viết tay, nhận diện, bút thuận & chất lượng phát hành
 
 P2 · 8–14 ngày đề xuất, sau khi PR4–5 đạt gate. [Ảnh V11–V13](VISUAL.md) · [T73–T90](TESTS.md).
-Zishu Settings quan sát có Guided (neat font), Guided (my handwriting), From memory (self-check); leniency, meaning recall, auto-advance, Connected Strokes Off/Light/Everyday/Running script, cards per group, grid, stroke type/animation/width, language, Chinese Characters, radical analysis, haptic. Đây chỉ là danh sách UI quan sát; chưa chạy tất cả mode hoặc nối nét, không khẳng định Quánzì sẽ tương đương về thuật toán. Tập trung vào dạy bút thuận đúng và không hy sinh độ chính xác để nhận nét nhanh.
+Zishu Settings quan sát có Guided (neat font), Guided (my handwriting), From memory (self-check); leniency, meaning recall, auto-advance, Connected Strokes Off/Light/Everyday/Running script, cards per group, grid, stroke type/animation/width, language, Chinese Characters, radical analysis, haptic. Đây chỉ là danh sách UI quan sát; chưa chạy tất cả mode hoặc nối nét, không khẳng định MíngQuán sẽ tương đương về thuật toán. Tập trung vào dạy bút thuận đúng và không hy sinh độ chính xác để nhận nét nhanh.
 
 ## 6.1. Baseline đo trước / không tối ưu đoán mò
 
@@ -39,7 +39,7 @@ Report p50/p95/max, số mẫu, số lỗi, no data nếu không đo, không ch�
 | Guided mực tay | same geometric matcher, giữ đường người học sau accepted, rejected fading; nếu zoom normalized rescale | cùng logic, không tự sửa hình học user làm mất cảm giác |
 | Tự viết & tự đối chiếu | Memory blank + vẽ tự do; Kiểm tra chỉ active khi mực hợp lệ, so sánh sau viết; Không nhớ luôn có | tự chấm manual, PR1/4; không gán 0 lỗi hoặc auto-advance; reveal flow self-check sau mực khác Show All trước viết |
 
-Cài đặt tách nhóm **Luyện viết** (writing mode, dung sai 0..100 default 50, Pen Only, Connected Strokes, grid, auto-advance, meaning recall, phát âm, phản hồi), **Hiển thị** (theme, độ dày, hiệu ứng, stroke type), **Học tập** (hệ chữ, cards/group, timezone), **Dữ liệu** (PR5). Trên desktop panel/settings route; mobile full screen section, giữ nút back. Session settings chỉ subset safe ngay, full global settings có notice “Áp dụng phiên sau” cho script/group size. Theme sáng/tối/hệ thống, accent riêng Quánzì, contrast >=4.5:1 chữ thường; không đổi màu làm mất meaning. Design tokens SCSS variables/CSS custom props tích hợp Tailwind, không duplicate CSS. Hán Việt/cấu tạo chỉ hiện khi cho phép, show grid Mễ/Điền/off, hiệu ứng reduced motion override; stroke width chỉ thay render không đổi matcher. TTS: Web Speech API if available, chọn zh-CN/zh-TW theo script, chỉ tự phát khi user bật và user gesture/media policy cho phép, cancel on switch/unmount; voice thiếu/offline -> báo không khả dụng, không dịch vụ network bất ngờ; haptic feature detect, no-op rõ nếu unsupported. Settings persist qua F5, validate range; default safe. Không copy menu hình thức của Zishu hoặc mở tùy chọn chưa có triển khai.
+Cài đặt tách nhóm **Luyện viết** (writing mode, dung sai 0..100 default 50, Pen Only, Connected Strokes, grid, auto-advance, meaning recall, phát âm, phản hồi), **Hiển thị** (theme, độ dày, hiệu ứng, stroke type), **Học tập** (hệ chữ, cards/group, timezone), **Dữ liệu** (PR5). Trên desktop panel/settings route; mobile full screen section, giữ nút back. Session settings chỉ subset safe ngay, full global settings có notice “Áp dụng phiên sau” cho script/group size. Theme sáng/tối/hệ thống, accent riêng MíngQuán, contrast >=4.5:1 chữ thường; không đổi màu làm mất meaning. Design tokens SCSS variables/CSS custom props tích hợp Tailwind, không duplicate CSS. Hán Việt/cấu tạo chỉ hiện khi cho phép, show grid Mễ/Điền/off, hiệu ứng reduced motion override; stroke width chỉ thay render không đổi matcher. TTS: Web Speech API if available, chọn zh-CN/zh-TW theo script, chỉ tự phát khi user bật và user gesture/media policy cho phép, cancel on switch/unmount; voice thiếu/offline -> báo không khả dụng, không dịch vụ network bất ngờ; haptic feature detect, no-op rõ nếu unsupported. Settings persist qua F5, validate range; default safe. Không copy menu hình thức của Zishu hoặc mở tùy chọn chưa có triển khai.
 
 ### F6-A · Người dùng viết bằng S Pen
 
@@ -66,7 +66,7 @@ Không tự nhận mọi đường vẽ lẹm thành viết đúng. Hanzi Writer
 
 ## 6.4. Nhận diện mặt chữ & bút thuận (P6-04)
 
-Hai đặc tính khác nhau: matcher biết trước chữ cần viết, không phải OCR chữ bất kỳ. Quánzì cần luyện nhận diện chữ, không gắn nhãn “AI handwriting OCR” cho quiz. Đề xuất màn **Nhận diện** independent của SRS viết; không ép backend. Mục tiêu: người mới nhận ra chữ và nhớ cấu tạo.
+Hai đặc tính khác nhau: matcher biết trước chữ cần viết, không phải OCR chữ bất kỳ. MíngQuán cần luyện nhận diện chữ, không gắn nhãn “AI handwriting OCR” cho quiz. Đề xuất màn **Nhận diện** independent của SRS viết; không ép backend. Mục tiêu: người mới nhận ra chữ và nhớ cấu tạo.
 
 ### F6-B · Nhận diện mặt chữ
 

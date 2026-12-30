@@ -25,7 +25,7 @@ SET-115 → SET-117 → SET-119. WRT-126 học 那 trước. WRT-123 kiểm tra 
 
 ## F03 · Chọn thêm bộ
 
-SET-013 → kính lúp → SET-079 → cuộn SET-080…082 → X → SET-104. Ở màn rộng SET-103 có bốn cột. Việc bỏ chọn bộ chỉ nên đổi danh sách hiển thị trong Quánzì.
+SET-013 → kính lúp → SET-079 → cuộn SET-080…082 → X → SET-104. Ở màn rộng SET-103 có bốn cột. Việc bỏ chọn bộ chỉ nên đổi danh sách hiển thị trong MíngQuán.
 
 ## F04 · Tạo và học từ ghép
 

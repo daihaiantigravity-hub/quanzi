@@ -1,4 +1,4 @@
-# Quánzì 全字 — Kết quả triển khai PR4–PR6
+#MíngQuán 明全 — Kết quả triển khai PR4–PR6
 
 **Trạng thái kho mã**: `D:\DEV\quanzi` (chưa khởi tạo Git repository; không tự ý `git init`, push hay deploy).
 **Môi trường kiểm thử**: Windows · Node `v20.20.2` · Vitest `4.1.12` + `fake-indexeddb` · Vite `8.4.6` production preview (`http://localhost:4173/`) · Browser webview (`390×844` và `1100×660`, chuột).

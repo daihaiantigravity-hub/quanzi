@@ -1,6 +1,6 @@
-# Đặc tả 11 luồng thao tác đầu-cuối (`Quánzì · 全字`)
+# Đặc tả 11 luồng thao tác đầu-cuối (`MíngQuán · 全字`)
 
-Mọi luồng dưới đây đồng bộ với [SCREENS.md](SCREENS.md), [DIALOGS_MENUS.md](DIALOGS_MENUS.md), [SETTINGS.md](SETTINGS.md) và [DATA_AND_SRS.md](DATA_AND_SRS.md). Mục tiêu: **bấm mượt, dễ đoán như Zishu v1.4.1**, đồng thời giữ trọn hợp đồng an toàn dữ liệu và chấm điểm của Quánzì.
+Mọi luồng dưới đây đồng bộ với [SCREENS.md](SCREENS.md), [DIALOGS_MENUS.md](DIALOGS_MENUS.md), [SETTINGS.md](SETTINGS.md) và [DATA_AND_SRS.md](DATA_AND_SRS.md). Mục tiêu: **bấm mượt, dễ đoán như Zishu v1.4.1**, đồng thời giữ trọn hợp đồng an toàn dữ liệu và chấm điểm của MíngQuán.
 
 ---
 

@@ -1,6 +1,6 @@
 # Third-Party Notices & Data Sources
 
-Quánzì 全字 keeps static third-party dependencies, stroke data, and vocabulary packs clearly separated from user progress (`quanzi-db`).
+MíngQuán 全字 keeps static third-party dependencies, stroke data, and vocabulary packs clearly separated from user progress (`quanzi-db`).
 
 ## Bundled Runtime Libraries
 - **React / React DOM** — MIT License

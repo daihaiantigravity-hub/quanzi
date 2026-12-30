@@ -2,7 +2,7 @@
 
 Có thể dùng đoạn sau làm yêu cầu mở đầu khi đã đặt thư mục tại docs/phase-00.
 
-> Triển khai Quánzì 全字 theo docs/phase-00/README.md. Đọc HANDOFF, DELTA, DOMAIN, DESIGN, USER_FLOWS, ACCEPTANCE và GAPS. Kiểm tra mã nguồn và hướng dẫn repository trước khi sửa. Hoàn thành M1 và M2 trước. Dùng React TypeScript Vite, Tailwind v4 tách SCSS Modules. Mặc định UI tiếng Việt. Viết code chạy được, kiểm thử, build và báo kết quả theo ID. Không ghi đè dự án có sẵn. Dùng ảnh JPG để đối chiếu bố cục, không dùng ảnh làm giao diện. Chưa có dữ liệu hợp lệ thì báo thiếu thay vì tạo nghĩa giả. Không cài thống kê. Ghi rõ phần chưa kiểm thử trên thiết bị thật.
+> Triển khaiMíngQuán 明全 theo docs/phase-00/README.md. Đọc HANDOFF, DELTA, DOMAIN, DESIGN, USER_FLOWS, ACCEPTANCE và GAPS. Kiểm tra mã nguồn và hướng dẫn repository trước khi sửa. Hoàn thành M1 và M2 trước. Dùng React TypeScript Vite, Tailwind v4 tách SCSS Modules. Mặc định UI tiếng Việt. Viết code chạy được, kiểm thử, build và báo kết quả theo ID. Không ghi đè dự án có sẵn. Dùng ảnh JPG để đối chiếu bố cục, không dùng ảnh làm giao diện. Chưa có dữ liệu hợp lệ thì báo thiếu thay vì tạo nghĩa giả. Không cài thống kê. Ghi rõ phần chưa kiểm thử trên thiết bị thật.
 
 ## Thứ tự giao việc
 
@@ -21,7 +21,7 @@ Có thể dùng đoạn sau làm yêu cầu mở đầu khi đã đặt thư m�
 
 Sau M10, lập backlog riêng cho Phase 12 trong kế hoạch ban đầu về nhận diện, phân biệt chữ và bài bút thuận. M1–M10 là mã milestone, không ánh xạ theo số Phase.
 
-## Route gợi ý cho Quánzì
+## Route gợi ý cho MíngQuán
 
 /home, /sets, /sets/:id, /sets/:id/groups/:group, /sets/:id/edit, /search, /session/:id, /progress, /profile, /history, /backup, /known, /help, /settings. Root điều hướng theo trạng thái onboarding. Giữ dialog trong ngữ cảnh trang. Back đóng overlay trước và khôi phục bộ lọc, cuộn, focus. Đây là route thiết kế mới.
 

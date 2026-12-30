@@ -1,6 +1,6 @@
 export const zhCommon = {
   app: {
-    name: 'Quánzì',
+    name: 'MíngQuán',
     hanziName: '全字',
     tagline: '一笔一画，完整成字',
     subtitle: '保存在本机的汉字书写练习',
@@ -15,7 +15,7 @@ export const zhCommon = {
     openMenu: '打开菜单',
   },
   onboarding: {
-    title: '欢迎使用 Quánzì',
+    title: '欢迎使用 MíngQuán',
     desc: '选择语言和字形开始练习。无需账号，不上传数据。',
     language: '界面语言',
     script: '默认字形',

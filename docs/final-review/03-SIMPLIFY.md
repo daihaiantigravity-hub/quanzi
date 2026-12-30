@@ -1,6 +1,6 @@
 # 03 · Tinh giản thiết kế và phạm vi
 
-Mục tiêu: người học hiểu ngay việc tiếp theo là học hoặc ôn, vào bảng viết nhanh; chất lượng UX hơn số lượng route. Quánzì có nhận diện riêng, không lấy màu/font/icon/layout Zishu làm pixel-perfect spec. Dùng ảnh chỉ nhằm minh họa thứ bậc thông tin và flow.
+Mục tiêu: người học hiểu ngay việc tiếp theo là học hoặc ôn, vào bảng viết nhanh; chất lượng UX hơn số lượng route. MíngQuán có nhận diện riêng, không lấy màu/font/icon/layout Zishu làm pixel-perfect spec. Dùng ảnh chỉ nhằm minh họa thứ bậc thông tin và flow.
 
 ## Quyết định hiển thị
 
@@ -33,7 +33,7 @@ Mục tiêu: người học hiểu ngay việc tiếp theo là học hoặc ôn,
 
 ## Thiết kế đáp ứng & interaction
 
-- Nền giấy ấm, mực tối, một accent riêng Quánzì (giữ token hiện có hoặc chỉnh có lý do); contrast AA, viền nhẹ, text secondary đủ tương phản. Typography UI dễ đọc VI/EN/ZH, glyph chữ Hán được cấp quyền riêng. Không copy logo, màu tuyệt đối, icon hay assets Zishu.
+- Nền giấy ấm, mực tối, một accent riêng MíngQuán (giữ token hiện có hoặc chỉnh có lý do); contrast AA, viền nhẹ, text secondary đủ tương phản. Typography UI dễ đọc VI/EN/ZH, glyph chữ Hán được cấp quyền riêng. Không copy logo, màu tuyệt đối, icon hay assets Zishu.
 - Home/Settings/Progress khung tập trung 560–760px tùy screen; Sets, catalog, group dùng fluid container lớn hơn (ví dụ max 1280px). Auto-fit cột library min 180px desktop, mobile min 140; nhóm min 260px desktop, 1–2 mobile, card từ ghép min 120. Không hardcode số cột theo screenshot. Giữ gap 12–20/24, tablet responsive. Tránh một cột 51 nhóm khi có chỗ.
 - Desktop viết: board tối ưu 420–520px theo available viewport, panel cue bên phải theo flow, thông tin chính (pinyin, nghĩa) gần controls, tránh khoảng cách quá xa; dark/light contrasts. Mobile portrait: header → cue → board → controls → grade; tablet landscape hai cột; small heights thu gọn secondary. Target board ≥ min(350px, availableWidth minus padding) tại 390×844; ratio 1:1, tâm không nhảy quá 4px giữa stages/grade ở cùng viewport, không bắt buộc replicate exact kích thước Zishu. 
 - CSS dùng Tailwind + SCSS design tokens hiện tại. Board geometry tách khỏi layout; ResizeObserver, pointer transform DPR; canvas/surface not stretch. 100dvh safe areas, nav không che nội dung, sticky footer không che board. Page được scroll khi thiếu chiều cao, touch-action none chỉ drawing surface.

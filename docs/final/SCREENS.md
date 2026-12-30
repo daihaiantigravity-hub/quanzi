@@ -1,4 +1,4 @@
-# Đặc tả toàn bộ màn hình cuối cùng (`Quánzì · 全字`)
+# Đặc tả toàn bộ màn hình cuối cùng (`MíngQuán · 全字`)
 
 Mọi số đo ước lượng từ ảnh Zishu gốc tại `../phase-00/images/` (2 khổ tham chiếu `390×844` và `1100×660`). Màu mặc định giữ đúng chất **Giấy ngà `#F7F3E8` / Mực đen `#111111` / Viền mảnh `#D5D0C5`**. Không thêm chữ kỹ thuật hay badge debug.
 
@@ -7,7 +7,7 @@ Mọi số đo ước lượng từ ảnh Zishu gốc tại `../phase-00/images/
 ## 1. Khung điều hướng chung (`AppShell`, `PageShell`, `SessionShell`)
 
 - **`AppShell`** (dùng cho `/home`, `/sets`, `/progress`):
-  - Header cao `56px`: Trái là **Avatar tròn `40px`** (chữ cái đầu tên user, mặc định `Q` hoặc `U`, bấm mở **ProfileDrawer**) + tên **`Quánzì`**. Phải là **Nút lửa Streak pill** (`🔥 0`, chỉ hiện số thật khi đã đặt mục tiêu; bấm mở `StreakDialog`) + icon bánh răng **Cài đặt** (`/settings`).
+  - Header cao `56px`: Trái là **Avatar tròn `40px`** (chữ cái đầu tên user, mặc định `Q` hoặc `U`, bấm mở **ProfileDrawer**) + tên **`MíngQuán`**. Phải là **Nút lửa Streak pill** (`🔥 0`, chỉ hiện số thật khi đã đặt mục tiêu; bấm mở `StreakDialog`) + icon bánh răng **Cài đặt** (`/settings`).
   - Tab dưới cao `70px` gồm đúng 3 mục: **`Trang chủ`** · **`Bộ chữ`** · **`Tiến độ`**. Tab active có pill nền `#EAE6DC` quanh icon.
   - Khổ ngang `1100×660`: header & tab bar trải rộng, cột nội dung giữa `max-width: 640px`.
 - **`PageShell`** (dùng cho `/sets/:id/groups`, `/sets/:id/edit`, `/search`, `/profile`, `/history`, `/backup`, `/known`, `/help`, `/settings`):
@@ -20,10 +20,10 @@ Mọi số đo ước lượng từ ảnh Zishu gốc tại `../phase-00/images/
 ## 2. Onboarding (`/onboarding` — `ON-001..008`)
 
 - Chỉ hiển thị lần đầu khi chưa hoàn tất onboarding (và DB chưa có tiến độ học thật).
-- **Bước 1 — Chào mừng**: Logo `全` + tiêu đề `"Chào mừng đến với Quánzì"`, 2 nhóm chọn radio độc lập:
+- **Bước 1 — Chào mừng**: Logo `全` + tiêu đề `"Chào mừng đến với MíngQuán"`, 2 nhóm chọn radio độc lập:
   1. **Ngôn ngữ**: `Tiếng Việt` (mặc định) · `English` · `中文`.
   2. **Hệ chữ**: `Giản thể` (mặc định) · `Phồn thể`.
-  - Nút pill đen cố định đáy: **`Tiếp tục`**. *(Bỏ qua màn hỏi gửi thống kê ẩn danh `ON-002/003` vì Quánzì không có telemetry!)*
+  - Nút pill đen cố định đáy: **`Tiếp tục`**. *(Bỏ qua màn hỏi gửi thống kê ẩn danh `ON-002/003` vì MíngQuán không có telemetry!)*
 - **Bước 2 — Hướng dẫn viết chữ `一`**: Mở thẳng bàn viết `一` (`SessionShell` chế độ `tutorial`, không nút back ở góc trái hoặc back hỏi bỏ qua), chạy đủ 3 vòng `Tô nét` → `Theo khung` → `Ô trống`. Hoàn thành chuyển thẳng sang **`/sets`**.
 
 ---
@@ -121,7 +121,7 @@ Từ trên xuống dưới (chỉ giữ đúng 5 khối sạch, vừa 1 màn hì
 
 ## 10. Các trang mở từ Avatar Drawer
 
-1. **Hồ sơ (`/profile` — `NAV-066`)**: Avatar tròn lớn có badge camera (tùy chọn ảnh local nén ≤512px), ô `Tên`, nút pill đen **`Lưu hồ sơ`**, nút viền **`Hướng dẫn sử dụng Quánzì`**.
+1. **Hồ sơ (`/profile` — `NAV-066`)**: Avatar tròn lớn có badge camera (tùy chọn ảnh local nén ≤512px), ô `Tên`, nút pill đen **`Lưu hồ sơ`**, nút viền **`Hướng dẫn sử dụng MíngQuán`**.
 2. **Sao lưu dữ liệu (`/backup` — `NAV-058`)**: 2 khối **`Xuất dữ liệu`** (`Tải bản sao lưu` + link chữ `Sao chép dạng văn bản`) và **`Nhập dữ liệu`** (`Chọn tệp` + ô dán văn bản + `Nhập` có màn xem trước an toàn), cuối cùng là **`Vùng nguy hiểm`** (tách biệt, nhập `QUANZI` để xóa). Không dùng chữ `schemaVersion`.
 3. **Lịch sử luyện (`/history` — `NAV-057`)**: Trạng thái trống sạch (`Chưa có phiên luyện nào — Bắt đầu luyện viết để xem lịch sử tại đây`); khi có dữ liệu hiển thị danh sách ngày/chế độ/số thẻ/tỷ lệ/lỗi nét, bấm mở rộng xem 3 vòng.
 4. **Đánh dấu đã học (`/known` — `NAV-059..061`)**: Biểu tượng giữa màn hình, tiêu đề `Nhập chữ đã biết`, mô tả ngắn dễ hiểu, nút pill đen **`Nhập ▾`** mở popup (`Nhập văn bản` / `Nhập từ CSV/TSV`), dòng số lượng `X chữ/từ đã đánh dấu đã học`.

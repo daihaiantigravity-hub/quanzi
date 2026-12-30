@@ -166,7 +166,7 @@ export function ProfileDrawer({
                 </button>
               )}
               <a
-                href="mailto:feedback@quanzi.app?subject=Góp%20ý%20Quánzì"
+                href="mailto:feedback@quanzi.app?subject=Góp%20ý%20MíngQuán"
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={onClose}

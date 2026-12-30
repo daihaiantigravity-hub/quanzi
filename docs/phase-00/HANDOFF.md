@@ -1,12 +1,12 @@
-# Bàn giao cuối Phase 00 · Quánzì
+# Bàn giao cuối Phase 00 · MíngQuán
 
 ## Phạm vi đã xác nhận
 
-Đã khảo sát bản web 1.4.1 trên Edge với hai kích thước trình duyệt. 87 ảnh chụp là bằng chứng từng trạng thái, gồm cả dialog, trạng thái chờ và cuộn. 4 ảnh WebP chính thức bổ sung cho kế hoạch gốc. Đây là tài liệu phân tích. Chưa có mã ứng dụng hoặc kết quả chạy test Quánzì.
+Đã khảo sát bản web 1.4.1 trên Edge với hai kích thước trình duyệt. 87 ảnh chụp là bằng chứng từng trạng thái, gồm cả dialog, trạng thái chờ và cuộn. 4 ảnh WebP chính thức bổ sung cho kế hoạch gốc. Đây là tài liệu phân tích. Chưa có mã ứng dụng hoặc kết quả chạy test MíngQuán.
 
 ## Khi tài liệu khác nhau
 
-1. Giữ yêu cầu sản phẩm của người dùng. Áp dụng quyết định Quánzì dưới đây cho bản đầu.
+1. Giữ yêu cầu sản phẩm của người dùng. Áp dụng quyết định MíngQuán dưới đây cho bản đầu.
 2. Dùng [thay đổi sau khảo sát](DELTA.md), [nghiệp vụ](DOMAIN.md) và [kiểm thử](ACCEPTANCE.md) cho hành vi dự kiến. Ảnh mô tả Zishu, chỉ dùng để đối chiếu.
 3. [Kế hoạch ban đầu](Quanzi-Plan.md) là bản tham chiếu lịch sử. Mốc thực hiện theo [CODEX.md](CODEX.md). Nội dung [chưa kiểm chứng](GAPS.md) không được báo đã đạt.
 

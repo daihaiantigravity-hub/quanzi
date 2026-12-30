@@ -1,6 +1,6 @@
-# Kịch bản nghiệm thu Quánzì
+# Kịch bản nghiệm thu MíngQuán
 
-**A** có ảnh trực tiếp. **H** theo hướng dẫn. **Q** yêu cầu đề xuất. Chưa chạy test trên Quánzì. Dùng dữ liệu tại [DOMAIN](DOMAIN.md). Mỗi ca dùng database thử riêng.
+**A** có ảnh trực tiếp. **H** theo hướng dẫn. **Q** yêu cầu đề xuất. Chưa chạy test trên MíngQuán. Dùng dữ liệu tại [DOMAIN](DOMAIN.md). Mỗi ca dùng database thử riêng.
 
 | ID | Cơ sở | Thao tác | Kết quả cần đạt |
 |---|---|---|---|

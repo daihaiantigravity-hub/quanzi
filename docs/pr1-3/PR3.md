@@ -29,7 +29,7 @@ flowchart TD
  G -->|Không| H["Kết thúc theo điểm vào"]
 ```
 
-- Với từ 你好, mỗi vòng lần lượt viết 你 rồi 好. Đánh dấu ô hiện tại bằng viền, không lộ chữ chưa làm trong Memory. Đây là quy ước Quánzì cần xác nhận bằng test, không khẳng định Zishu có cùng thứ tự.
+- Với từ 你好, mỗi vòng lần lượt viết 你 rồi 好. Đánh dấu ô hiện tại bằng viền, không lộ chữ chưa làm trong Memory. Đây là quy ước MíngQuán cần xác nhận bằng test, không khẳng định Zishu có cùng thứ tự.
 - Guided Trace và Outline tự qua sau animation thành công, không hiện hai nút điểm. Memory Guided mặc định chờ xác nhận. Nếu tự chuyển bật, chỉ tự chốt khi engine hoàn tất, không có lộ toàn mẫu và chưa ghi lần nào. Self-check luôn chờ người dùng. Chỉ cho self-check tại Memory hoặc Practice trong luồng thật. M2 vẫn cho thử mọi kết hợp.
 - Chạm chấm đã qua cho phép quay lại và viết lại từ đầu vòng đó. Chấm tương lai bị khóa. Không xóa lỗi hoặc ghi thêm lượt chốt. Khi quay lại từ Settings giữ nguyên trạng thái, trừ đổi chế độ đã xác nhận ở A3.
 - Back trong bài thật chưa có thẻ đã chốt thì lưu nháp, về nơi mở. Đã có kết quả và đang ở thẻ tiếp theo thì mở Summary, có Viết tiếp / Hoàn tất. Không tính thẻ dở. Khi hoàn tất chủ động bỏ phần dở cần nói rõ trước khi bỏ. Back khi có dialog đóng lớp trên cùng.

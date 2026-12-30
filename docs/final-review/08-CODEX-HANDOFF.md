@@ -1,12 +1,12 @@
 # 08 · Codex handoff — đọc một lần, triển khai đúng thứ tự
 
-Copy prompt sau vào Codex cùng toàn bộ folder tài liệu. Đây là đầu bài thay cho phần UX/priority mâu thuẫn trong các PR1–PR6 cũ; không hủy các safety invariant đã có (SRS, no blank, no answer leak, data provenance, migration, local-first). Ảnh chỉ tham chiếu workflow, giữ visual identity Quánzì độc lập.
+Copy prompt sau vào Codex cùng toàn bộ folder tài liệu. Đây là đầu bài thay cho phần UX/priority mâu thuẫn trong các PR1–PR6 cũ; không hủy các safety invariant đã có (SRS, no blank, no answer leak, data provenance, migration, local-first). Ảnh chỉ tham chiếu workflow, giữ visual identity MíngQuán độc lập.
 
 ---
 
-Bạn đang làm repo **daihaiantigravity-hub/quanzi** — Quánzì 全字, Vite + stack hiện hữu Tailwind/SCSS, local-first PWA. Project Vercel **quanzi**, team **daihaiantigravity-3271**. Baseline production f89a70c (SHA đầy đủ README), https://quanzi-alpha.vercel.app; READY, đã QA browser. Tuyệt đối không làm trong MyFiin, không khởi tạo lại app, không chỉnh deployment production trước sign-off.
+Bạn đang làm repo **daihaiantigravity-hub/quanzi** —MíngQuán 明全, Vite + stack hiện hữu Tailwind/SCSS, local-first PWA. Project Vercel **quanzi**, team **daihaiantigravity-3271**. Baseline production f89a70c (SHA đầy đủ README), https://quanzi-alpha.vercel.app; READY, đã QA browser. Tuyệt đối không làm trong MyFiin, không khởi tạo lại app, không chỉnh deployment production trước sign-off.
 
-Mục tiêu: tối giản thao tác cho luyện viết / nhận mặt chữ / bút thuận, đạt hợp đồng hành vi trong 02. Không sao chép pixel-perfect Zishu; ảnh đính kèm là chứng cứ & tham chiếu thứ bậc/flow. Giữ nét riêng Quánzì và yếu tố tiếng Việt. Không thêm account, AI, dashboard hay route ngoài scope.
+Mục tiêu: tối giản thao tác cho luyện viết / nhận mặt chữ / bút thuận, đạt hợp đồng hành vi trong 02. Không sao chép pixel-perfect Zishu; ảnh đính kèm là chứng cứ & tham chiếu thứ bậc/flow. Giữ nét riêng MíngQuán và yếu tố tiếng Việt. Không thêm account, AI, dashboard hay route ngoài scope.
 
 **Bắt đầu**:
 1. Kiểm tra git remote/branch/HEAD, root, AGENTS.md và package scripts. Nếu repo không đúng, dừng thông báo. Repo hiện tại có thể mới hơn f89a70c; ghi SHA và chạy audit lại. Đọc README, 01–07. Lập bảng F → component/store/route/test trong repo thực, status tồn tại/chưa/tái hiện; không bịa tên file.

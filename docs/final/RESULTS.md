@@ -1,4 +1,4 @@
-# Báo cáo nghiệm thu cuối cùng — Quánzì · 全字 (`Phase A → D`)
+# Báo cáo nghiệm thu cuối cùng — MíngQuán · 全字 (`Phase A → D`)
 
 **Ngày kiểm tra**: 29/12/2026  
 **Môi trường**: Production build (`vite build`) phục vụ qua `http://localhost:4173/`  

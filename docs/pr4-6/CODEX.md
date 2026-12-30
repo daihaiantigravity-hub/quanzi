@@ -1,8 +1,8 @@
-# Prompt giao Codex — Quánzì PR4–PR6
+# Prompt giao Codex — MíngQuán PR4–PR6
 
 ## Chỉ dẫn thực thi
 
-> Đọc README.md, PR4.md, PR5.md, DATA-OFFLINE.md, PR6.md, VISUAL.md, TESTS.md và tài liệu PR1–PR3 của repo. Đây là kế hoạch thực hiện nối tiếp, không tạo app mới. Ảnh Zishu chỉ dùng so sánh chức năng và UX, hãy triển khai thiết kế riêng của Quánzì, không sao chép giao diện từng pixel hoặc assets. Giữ Vite, React/TS, Tailwind/SCSS và kiến trúc hiện tại; kiểm tra AGENTS.md, package.json, router/store/engine/test config, version DB và manifests trước sửa.
+> Đọc README.md, PR4.md, PR5.md, DATA-OFFLINE.md, PR6.md, VISUAL.md, TESTS.md và tài liệu PR1–PR3 của repo. Đây là kế hoạch thực hiện nối tiếp, không tạo app mới. Ảnh Zishu chỉ dùng so sánh chức năng và UX, hãy triển khai thiết kế riêng của MíngQuán, không sao chép giao diện từng pixel hoặc assets. Giữ Vite, React/TS, Tailwind/SCSS và kiến trúc hiện tại; kiểm tra AGENTS.md, package.json, router/store/engine/test config, version DB và manifests trước sửa.
 >
 > 1. Tạo baseline từ commit hiện tại, mapping T01–T30 & T31–90 và issue IDs P4/P5/P6 vào file thật. Chạy test PR1–3, typecheck/lint/build hiện có; dùng profile QA riêng. Nếu P0 xuất hiện, sửa trước PR4. Không xóa dữ liệu thật hoặc mock progress để qua test.
 > 2. PR4: tạo clock/SRS pure reducer, idempotent transaction, stable identities, migration, queue, Home/Deck/Group/Session/Summary/Progress/Goal/History. Viết test fail trước, fake clock and multi-tab, lỗi 3 lần -> phạt một lần -> relearn. Không tự thay policy nếu mơ hồ; ghi DEC riêng với tác động. Mỗi task P4-01..05 xong chạy tests gate.

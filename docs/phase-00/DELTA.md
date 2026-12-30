@@ -11,6 +11,6 @@
 | PRO-01…07 | HOME-015, NAV-057 | History ở drawer. Lịch, đồ thị và chi tiết phiên là đề xuất. Phân biệt Learned với Cards Studied. |
 | CFG-01…09 | CFG-035, 036, 043, NAV-056 | Settings là một danh sách cuộn với picker, sao lưu ở drawer. Quản lý gói offline là phần bổ sung. |
 | Hệ chữ | CFG-042 | UI nói giữ tiến độ. Cần tách tiến độ nghĩa với kỹ năng viết từng dạng. |
-| Nền tảng | CFG-045, 047 | Zishu ghi Flutter và ba nguồn dữ liệu. React, Dexie, Hanzi Writer là lựa chọn của Quánzì. |
+| Nền tảng | CFG-045, 047 | Zishu ghi Flutter và ba nguồn dữ liệu. React, Dexie, Hanzi Writer là lựa chọn của MíngQuán. |
 
-Ưu tiên bằng chứng trực tiếp cho giao diện tham chiếu. Giữ yêu cầu của Quánzì về tiếng Việt, bút thuận và local-first. Không coi đề xuất cũ là chức năng Zishu đã xác minh.
+Ưu tiên bằng chứng trực tiếp cho giao diện tham chiếu. Giữ yêu cầu của MíngQuán về tiếng Việt, bút thuận và local-first. Không coi đề xuất cũ là chức năng Zishu đã xác minh.

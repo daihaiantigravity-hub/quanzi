@@ -11,7 +11,7 @@
 ## Trạng thái quan sát
 
 - Zishu hiển thị tiêu đề HSK 1, ba chấm vòng học, Pinyin/nghĩa trên bảng viết, bảng vuông gần toàn chiều ngang điện thoại, công cụ Erase/Next Step/Show All gần đáy. Menu ba chấm trong vòng học có “I already know this”.
-- Quanzi ban đầu hiện “Quánzì” thay tên bộ, kèm dòng Hán Việt rỗng và một ô chữ đơn ở trên bảng. Các phần này đã được chỉnh. Bố cục điện thoại được giãn dọc để bảng và công cụ xuống gần vị trí nguồn hơn; ở 390 × 844 bảng bắt đầu y≈226, khớp với Zishu.
+- Quanzi ban đầu hiện “MíngQuán” thay tên bộ, kèm dòng Hán Việt rỗng và một ô chữ đơn ở trên bảng. Các phần này đã được chỉnh. Bố cục điện thoại được giãn dọc để bảng và công cụ xuống gần vị trí nguồn hơn; ở 390 × 844 bảng bắt đầu y≈226, khớp với Zishu.
 - Đã kiểm tra local ở 390 × 844 và 1100 × 660 sau sửa; menu, bảng viết và công cụ vẫn hiển thị. Lint, typecheck, 47 bài test và build đạt.
 
 ## Còn khác

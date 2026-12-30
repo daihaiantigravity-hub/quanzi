@@ -118,7 +118,7 @@ Tên, phiên bản, Powered by Flutter và chỉ báo chờ.
 
 **Danh sách giấy phép** · Chờ tải
 
-Danh sách gói và số giấy phép, có CC-CEDICT. Quánzì cần liệt kê đúng phụ thuộc thực dùng.
+Danh sách gói và số giấy phép, có CC-CEDICT. MíngQuán cần liệt kê đúng phụ thuộc thực dùng.
 
 ![CFG-045 · Danh sách giấy phép](images/CFG-045.jpg)
 

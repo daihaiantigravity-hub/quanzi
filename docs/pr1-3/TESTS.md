@@ -40,5 +40,5 @@
 1. Ghi commit, trình duyệt, kích thước CSS, DPR, zoom, font, theme, seed, trạng thái trước. Đợi font và glyph sẵn sàng. Không cố định tọa độ từ ảnh.
 2. Đọc bounding box bảng ở từng trạng thái. Tâm bằng x + width/2 và y + height/2. Với T24 lấy max trừ min từng trục, đo cả scrollY. Kiểm tra header không đè vùng Pinyin. Kiểm tra lại khi feedback dài nhất.
 3. Kéo bằng tọa độ tương đối qua đường trung vị của fixture. Đảo thứ tự điểm cho nét ngược. Không gọi thẳng hàm chấm để thay cho E2E. Dùng unit riêng cho callback đến muộn.
-4. Chụp trước/sau tại V1–V8 bằng cùng cấu hình. So với ảnh Quánzì trước sửa, dùng Zishu để đối chiếu bố cục. Không yêu cầu trùng từng pixel giữa hai ứng dụng.
+4. Chụp trước/sau tại V1–V8 bằng cùng cấu hình. So với ảnh MíngQuán trước sửa, dùng Zishu để đối chiếu bố cục. Không yêu cầu trùng từng pixel giữa hai ứng dụng.
 5. Báo cáo từng ID với kết quả mong đợi, thực tế, ảnh/log và bước tái hiện. P0 thất bại không merge. Test thiết bị chưa có phải ghi Blocked, không gắn nhãn hỗ trợ S Pen đã xác minh.

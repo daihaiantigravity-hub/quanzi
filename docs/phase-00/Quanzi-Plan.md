@@ -1,4 +1,4 @@
-# Quánzì · 全字 — Kế hoạch phát triển
+# MíngQuán · 全字 — Kế hoạch phát triển
 
 **Toàn Tự · Từng nét, trọn chữ**
 
@@ -8,7 +8,7 @@
 
 [Ứng dụng](https://zishu.vercel.app/) · [Giới thiệu và ảnh giao diện chính thức](https://zishu.app/)
 
-Zishu công bố ba vòng luyện viết, kiểm tra hướng và thứ tự nét, ôn tập ngắt quãng, mục tiêu, luyện không giới hạn, kiểm tra nhớ nghĩa, viết nối nét, bộ HSK, tra cứu và sao lưu. Chưa xác minh toàn bộ màn hình nội bộ hoặc mã nguồn. Các route, thuật toán chi tiết và cấu trúc dữ liệu dưới đây là đề xuất cho Quánzì.
+Zishu công bố ba vòng luyện viết, kiểm tra hướng và thứ tự nét, ôn tập ngắt quãng, mục tiêu, luyện không giới hạn, kiểm tra nhớ nghĩa, viết nối nét, bộ HSK, tra cứu và sao lưu. Chưa xác minh toàn bộ màn hình nội bộ hoặc mã nguồn. Các route, thuật toán chi tiết và cấu trúc dữ liệu dưới đây là đề xuất cho MíngQuán.
 
 ### Trang chủ và tìm kiếm
 
@@ -32,7 +32,7 @@ Giữ nền giấy ngà, mực đen, viền mảnh, bo góc nhẹ và khoảng t
 
 | Thuộc tính | Lựa chọn |
 |---|---|
-| Tên | Quánzì · 全字 · Toàn Tự |
+| Tên | MíngQuán · 全字 · Toàn Tự |
 | Repository và package | `quanzi` |
 | Người dùng | Người Việt học tiếng Trung |
 | Thiết bị | Tablet và S Pen, điện thoại, desktop |
@@ -111,7 +111,7 @@ UI gọi hooks và dịch vụ nghiệp vụ. Repository quản lý truy vấn I
 
 ```mermaid
 flowchart TD
-  A["Quánzì"] --> B["Trang chủ"]
+  A["MíngQuán"] --> B["Trang chủ"]
   A --> C["Bộ chữ"]
   A --> D["Tiến độ"]
   A --> E["Cài đặt"]
@@ -147,7 +147,7 @@ flowchart TD
 | HOM-04 | Luyện tập không giới hạn | /practice |
 | HOM-05 | Bộ chữ gần đây | /recent |
 
-Hiển thị avatar, tên Quánzì, chuỗi ngày học, lời chào theo giờ, nút ôn hôm nay, vòng tiến độ, luyện tự do, tìm kiếm và bộ chữ gần đây.
+Hiển thị avatar, tên MíngQuán, chuỗi ngày học, lời chào theo giờ, nút ôn hôm nay, vòng tiến độ, luyện tự do, tìm kiếm và bộ chữ gần đây.
 
 ### 6.3. Bộ chữ
 

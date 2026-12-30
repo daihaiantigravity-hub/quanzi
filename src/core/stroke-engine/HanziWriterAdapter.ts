@@ -35,6 +35,8 @@ export class HanziWriterAdapter implements StrokeEngine {
   private lastQuizOptions: StrokeQuizOptions | null = null
   private destroyed = false
   private generation = 0
+  private loopGeneration = 0
+  private loopTimerId: ReturnType<typeof setTimeout> | null = null
 
   constructor(container: HTMLElement, size: number, colors: EngineThemeColors) {
     this.container = container
@@ -62,7 +64,7 @@ export class HanziWriterAdapter implements StrokeEngine {
       showOutline: false,
       showCharacter: false,
       strokeAnimationSpeed: 1.15,
-      strokeHighlightSpeed: 1.6,
+      strokeHighlightSpeed: 0.4,
       delayBetweenStrokes: 260,
       strokeFadeDuration: 220,
       drawingFadeDuration: writingMode === 'guidedInk' ? 60 : 280,
@@ -120,9 +122,40 @@ export class HanziWriterAdapter implements StrokeEngine {
     if (this.destroyed || gen !== this.generation) return
   }
 
+  /**
+   * Repeatedly highlights a stroke index as a guide while quiz is active.
+   * Uses highlightStroke (safe during quiz) with a pause between repeats.
+   * Delay param controls pause between highlight cycles (default 900ms).
+   */
+  animateStrokeLoop(strokeIndex: number, delayMs = 1400): void {
+    if (!this.writer || this.destroyed) return
+    this.stopLoopAnimation()
+    this.loopGeneration += 1
+    const loopGen = this.loopGeneration
+    const schedule = () => {
+      if (this.destroyed || loopGen !== this.loopGeneration || !this.writer) return
+      void this.writer.highlightStroke(strokeIndex)
+      this.loopTimerId = setTimeout(() => {
+        if (this.destroyed || loopGen !== this.loopGeneration) return
+        schedule()
+      }, delayMs)
+    }
+    schedule()
+  }
+
+  /** Stops any ongoing loop animation (animateStrokeLoop) without resetting the quiz. */
+  stopLoopAnimation(): void {
+    this.loopGeneration += 1
+    if (this.loopTimerId !== null) {
+      clearTimeout(this.loopTimerId)
+      this.loopTimerId = null
+    }
+  }
+
   startQuiz(options: StrokeQuizOptions): void {
     if (this.destroyed) return
     const gen = ++this.generation
+    this.loopGeneration += 1  // stop any pending loop animation
     this.lastQuizOptions = options
     this.activeColors = options.colors
     this.currentStrokeIndex = 0
@@ -240,7 +273,7 @@ export class HanziWriterAdapter implements StrokeEngine {
     if (!this.writer || this.destroyed) return
     this.hintsUsed += 1
     const idx = strokeIndex ?? this.currentStrokeIndex
-    void this.writer.highlightStroke(idx)
+    this.animateStrokeLoop(idx)
   }
 
   /** Resizes renderer without incrementing generation or clearing completed strokes (T09 / T14). */
@@ -282,6 +315,7 @@ export class HanziWriterAdapter implements StrokeEngine {
   destroy(): void {
     this.destroyed = true
     this.generation += 1
+    this.stopLoopAnimation()
     if (this.writer) {
       this.writer.cancelQuiz()
       this.writer = null

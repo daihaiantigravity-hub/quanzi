@@ -1,15 +1,15 @@
-# Zishu vs Quánzì — Feature Comparison
+# Zishu vs MíngQuán — Feature Comparison
 
 **Date**: December 30, 2024  
 **Zishu version**: Live at https://zishu.vercel.app  
-**Quánzì version**: Local build at http://localhost:4173  
+**MíngQuán version**: Local build at http://localhost:4173  
 **Test viewport**: 390×844 (mobile)
 
 ---
 
 ## ✅ Parity Achieved
 
-| Feature | Zishu | Quánzì | Status |
+| Feature | Zishu | MíngQuán | Status |
 |---------|-------|--------|--------|
 | **Onboarding** | Language + Script selection | Language + Script selection | ✅ Match |
 | **Home CTA** | "Start learning: HSK 1" | "Bắt đầu ngay" | ✅ Equivalent |
@@ -29,7 +29,7 @@
 
 ## ⚠️ Structural Differences (Intentional)
 
-| Feature | Zishu | Quánzì | Reason |
+| Feature | Zishu | MíngQuán | Reason |
 |---------|-------|--------|--------|
 | **Default Language** | English | Vietnamese | Per `AGENTS.md` requirement |
 | **Default Script** | Simplified | Simplified | ✅ Same |
@@ -40,11 +40,11 @@
 
 ---
 
-## ❌ Missing Features in Quánzì (Identified from Zishu)
+## ❌ Missing Features in MíngQuán (Identified from Zishu)
 
 ### High Priority (UX Core)
 
-| Feature | Zishu Behavior | Quánzì Status | Action |
+| Feature | Zishu Behavior | MíngQuán Status | Action |
 |---------|----------------|---------------|--------|
 | **Progress Tab** | Shows goal gauge (0% of 100), date range, stats (Learned/Study Time/Streak), Today's Progress (Learn 0/4, Review), Most Missed | ❌ Missing | Implement Progress page with goal gauge, stats cards, review stats |
 | **Avatar Drawer Content** | Profile edit ("U User Tap to edit profile"), Data Backup, Practice History, Mark as Learned, Help, Install App, Give Feedback | ⚠️ Partial (only Profile/Backup/History/Known chars) | Add Help, Install App prompts, Give Feedback links |
@@ -56,7 +56,7 @@
 
 ### Medium Priority (Polish)
 
-| Feature | Zishu Behavior | Quánzì Status | Action |
+| Feature | Zishu Behavior | MíngQuán Status | Action |
 |---------|----------------|---------------|--------|
 | **Settings: Writing Mode** | "Guided (neat font)" with description "Stroke-by-stroke checking; each stroke turns into neat font" | ⚠️ Has "Chế độ nét" but different modes | Verify alignment with Zishu's 3 modes (Guided/Outline/Memory) |
 | **Settings: Meaning Recall** | Toggle with description "Hide meanings during tests..." | ❌ Missing | Add Meaning Recall toggle |
@@ -64,11 +64,11 @@
 | **Settings: Connected Strokes** | Dropdown "Everyday" (likely 草书/连笔 styles) | ❌ Missing | Add Connected Strokes picker |
 | **Settings: Cards Per Group** | Slider "10" with description "Sets are split into groups of this size" | ❌ Missing | Add Cards Per Group slider |
 | **Settings: Show Grid** | Toggle (checked by default) | ⚠️ Has "Hiển thị đường kẻ" toggle | ✅ Likely equivalent |
-| **Settings: Stroke Appearance Section** | Exists (not fully explored) | ❌ Not verified | Check if Quánzì's "Kiểu nét" covers this |
+| **Settings: Stroke Appearance Section** | Exists (not fully explored) | ❌ Not verified | Check if MíngQuán's "Kiểu nét" covers this |
 
 ### Low Priority (Nice-to-Have)
 
-| Feature | Zishu Behavior | Quánzì Status | Action |
+| Feature | Zishu Behavior | MíngQuán Status | Action |
 |---------|----------------|---------------|--------|
 | **Theme Picker** | "Theme Duotone" button | ⚠️ Has "Giao diện" section but only theme presets | Verify if theme picker exists |
 | **Background Color Picker** | "Rice Paper" button (opens color picker) | ⚠️ Only preset themes | Add custom background color picker |
@@ -140,8 +140,8 @@
 
 ## 📸 Screenshots Reference
 
-- `qa/home-390.png` — Quánzì Home
-- `qa/sets-390.png` — Quánzì Sets
+- `qa/home-390.png` — MíngQuán Home
+- `qa/sets-390.png` — MíngQuán Sets
 - `qa/zishu-tutorial-390.png` — Zishu Tutorial (stroke 一)
 - `qa/zishu-tutorial-outline.png` — Zishu Tutorial (Outline mode)
 - `qa/zishu-tutorial-showall.png` — Zishu Tutorial (Show All)

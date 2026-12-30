@@ -1,4 +1,4 @@
-# Quánzì 全字 · Kế hoạch triển khai PR1–PR3
+#MíngQuán 明全 · Kế hoạch triển khai PR1–PR3
 
 **Mục tiêu bàn giao** — Người mới mở ứng dụng, viết 一 đủ ba vòng, tới Bộ chữ, xem một kết quả thật và mở lại sau F5. Phòng thử M2 vẫn dùng được và không làm thay đổi tiến độ học.
 
@@ -12,7 +12,7 @@
 
 ## Nguyên tắc
 
-- Đây là đặc tả sửa, chưa phải kết quả đã sửa. Qxx thuộc báo cáo gốc. Ảnh chụp mới từ [localhost](http://localhost:5173/session/demo?item=m2-%E4%B8%80&stage=trace) và [Zishu](https://zishu.vercel.app/). Các mục tiêu, ngưỡng và cơ chế lưu dưới đây là đề xuất cho Quánzì.
+- Đây là đặc tả sửa, chưa phải kết quả đã sửa. Qxx thuộc báo cáo gốc. Ảnh chụp mới từ [localhost](http://localhost:5173/session/demo?item=m2-%E4%B8%80&stage=trace) và [Zishu](https://zishu.vercel.app/). Các mục tiêu, ngưỡng và cơ chế lưu dưới đây là đề xuất cho MíngQuán.
 - Nếu có khác biệt, yêu cầu mới của chủ dự án ưu tiên trước, sau đó PR1–3 và TESTS, rồi QA và Phase 00. Không suy ra thuật toán Zishu từ ảnh.
 - Thứ tự merge PR1 → PR2 → PR3. PR1 tạo hợp đồng kết quả thuần và nơi nhận kết quả giả trong test. PR2 cài lưu thật, kiểm thử bằng fixture. PR3 nối phiên học thật vào giao diện. Không dùng dữ liệu M2 làm tiến độ thật để qua test.
 - Chưa bao gồm toàn bộ HSK, SRS, tra cứu, nhập/xuất, mục tiêu nâng cao, cài PWA hoặc nối nét. Chỉ hiện chức năng đã chạy được. Không xóa hoặc thay thế repository.

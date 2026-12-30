@@ -1,4 +1,4 @@
-# Đặc tả giao diện Quánzì
+# Đặc tả giao diện MíngQuán
 
 Số đo ước lượng từ ảnh trình duyệt, không phải CSS gốc. Dùng ảnh tại [danh mục](SCREEN_INVENTORY.md) làm chuẩn bố cục.
 

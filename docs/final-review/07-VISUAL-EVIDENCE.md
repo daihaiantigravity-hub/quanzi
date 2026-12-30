@@ -1,14 +1,14 @@
 # 07 · Ảnh đối chiếu trực tiếp và vấn đề cụ thể
 
-Ảnh chụp từ hai trang public ngày 29/12/2026 trên browser cloud desktop, giữ nguyên hình gốc (xấp xỉ 1363×936). `p*` = Quánzì production; `z*` = Zishu. Một vài ảnh UI thay đổi trong lúc load được giữ để chứng minh trạng thái, không coi transition frame là layout cuối. Thông tin locale VI vs EN và data khác nhau là chủ ý; ảnh nhằm đối chiếu **chức năng và mức tập trung**, không làm bản thiết kế sao chép. Ảnh localhost cũ không còn trong phiên workspace mới; không giả ảnh.
+Ảnh chụp từ hai trang public ngày 29/12/2026 trên browser cloud desktop, giữ nguyên hình gốc (xấp xỉ 1363×936). `p*` = MíngQuán production; `z*` = Zishu. Một vài ảnh UI thay đổi trong lúc load được giữ để chứng minh trạng thái, không coi transition frame là layout cuối. Thông tin locale VI vs EN và data khác nhau là chủ ý; ảnh nhằm đối chiếu **chức năng và mức tập trung**, không làm bản thiết kế sao chép. Ảnh localhost cũ không còn trong phiên workspace mới; không giả ảnh.
 
 ## 1. Trang chủ — F01/F05
 
-| Quánzì sau học 一 | Zishu sau tutorial |
+| MíngQuán sau học 一 | Zishu sau tutorial |
 |---|---|
 | ![Q home after](images/p18-home-after.jpg) | ![Z home](images/z19-home-settled.jpg) |
 
-**Khác biệt:** cả hai có Endless, Search, goal. Zishu vẫn có Start learning; Quánzì bỏ CTA học dù còn 12 thẻ mới. Không ép mặc định goal 100. Ưu tiên nút học/ôn đúng trạng thái. 
+**Khác biệt:** cả hai có Endless, Search, goal. Zishu vẫn có Start learning; MíngQuán bỏ CTA học dù còn 12 thẻ mới. Không ép mặc định goal 100. Ưu tiên nút học/ôn đúng trạng thái. 
 - [Q lần đầu](images/p01-home.jpg), [menu hồ sơ](images/p02-profile.jpg)
 - [Z chọn ngôn ngữ/hệ chữ](images/z02-first.jpg) → [hỏi counts](images/z03-onboarding.jpg) → [Trace tutorial](images/z04-welcome-next.jpg) → [Outline](images/z06-tutorial-next.jpg) → [Memory](images/z07-tutorial-memory.jpg) → [Sets](images/z08-after-tutorial.jpg). Chỉ thêm onboarding tối giản và tutorial; không telemetry.
 
@@ -54,7 +54,7 @@ Q board square, 3 vòng vận hành 一; giữ engine. Q badge nét, Hán Việt
 | ![Q word](images/p22-search-learn.jpg) | ![Z word](images/z24-search-session-settled.jpg) |
 | ![Q menu](images/p23-card-menu.jpg) | ![Z menu](images/z26-menu-settled.jpg) |
 
-Q tiêu đề Cơ bản không đúng origin; Z Search Results. Q nhiều options ngay Trace; chỉ hiển thị action phù hợp. Dùng component Quánzì riêng.
+Q tiêu đề Cơ bản không đúng origin; Z Search Results. Q nhiều options ngay Trace; chỉ hiển thị action phù hợp. Dùng component MíngQuán riêng.
 - [Q hoàn tất Memory, hiện grade](images/p16-memory-complete.jpg)
 - [Q pause khi đã làm 1/13](images/p17-pause-summary.jpg): 100% verdict và 1 lỗi nét; hai số khác mục đích. Viết tiếp đúng cho pause, không dùng terminal. 
 - [Q Trace vừa accepted](images/p13-outline.jpg) là frame chuyển vòng, không phải Outline settled.
@@ -72,7 +72,7 @@ Q exact match tốt nhưng count 11.475 hiển thị như kết quả; Z thêm m
 
 ## 5. Bộ cá nhân — F18/F19/F20
 
-| Màn | Ảnh Quánzì hiện tại | Nhận xét |
+| Màn | Ảnh MíngQuán hiện tại | Nhận xét |
 |---|---|---|
 | Empty | [p27](images/p27-custom.jpg) | CTA + FAB; có thể giữ một CTA chính |
 | Tạo mới | [p28](images/p28-create-menu.jpg) | menu folder/set |

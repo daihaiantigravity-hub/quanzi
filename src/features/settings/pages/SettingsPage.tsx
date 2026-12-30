@@ -505,7 +505,7 @@ export function SettingsPage() {
         maxWidthClass="max-w-[380px]"
       >
         <div className="space-y-2.5 text-[13.5px] leading-relaxed text-[var(--qz-text-secondary)]">
-          <p>Ứng dụng Quánzì sử dụng các thư viện và bộ dữ liệu mã nguồn mở theo giấy phép MIT, Apache 2.0, Arphic Public License (dữ liệu nét chữ) và CC BY-SA 4.0 (nghĩa CC-CEDICT).</p>
+          <p>Ứng dụng MíngQuán sử dụng các thư viện và bộ dữ liệu mã nguồn mở theo giấy phép MIT, Apache 2.0, Arphic Public License (dữ liệu nét chữ) và CC BY-SA 4.0 (nghĩa CC-CEDICT).</p>
         </div>
       </Modal>
     </PageShell>

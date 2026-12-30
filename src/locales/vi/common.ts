@@ -1,6 +1,6 @@
 export const viCommon = {
   app: {
-    name: 'Quánzì',
+    name: 'MíngQuán',
     hanziName: '全字',
     tagline: 'Từng nét, trọn chữ',
     subtitle: 'Luyện viết chữ Hán ngay trên thiết bị của bạn',
@@ -15,7 +15,7 @@ export const viCommon = {
     openMenu: 'Mở menu hồ sơ',
   },
   onboarding: {
-    title: 'Chào mừng đến với Quánzì',
+    title: 'Chào mừng đến với MíngQuán',
     desc: 'Chọn ngôn ngữ và hệ chữ để bắt đầu viết chữ đầu tiên. Không cần tài khoản, không gửi dữ liệu ra ngoài.',
     language: 'Ngôn ngữ giao diện',
     script: 'Hệ chữ mặc định',

@@ -1,18 +1,18 @@
 # Đối chiếu giao diện & luồng thao tác
 
-**Nguồn ảnh:** Zishu được chụp trong lượt khảo sát 29/12/2026 (390×844, UI English, v1.4.1 hiện tại Settings); ảnh Quánzì từ QA PR1–3 cùng ngày, viewport ghi trong QA (một số screenshot bị trừ bề rộng scrollbar). Đây là ảnh thực tế, không phải mockup kết quả sau sửa. Desktop/tablet chưa chạy đầy đủ trong lượt này. Không dùng ảnh làm mẫu pixel-perfect hoặc assets triển khai. Nếu mở Quánzì ở commit mới, Codex cần chụp lại cùng trạng thái để xác nhận delta.
+**Nguồn ảnh:** Zishu được chụp trong lượt khảo sát 29/12/2026 (390×844, UI English, v1.4.1 hiện tại Settings); ảnh MíngQuán từ QA PR1–3 cùng ngày, viewport ghi trong QA (một số screenshot bị trừ bề rộng scrollbar). Đây là ảnh thực tế, không phải mockup kết quả sau sửa. Desktop/tablet chưa chạy đầy đủ trong lượt này. Không dùng ảnh làm mẫu pixel-perfect hoặc assets triển khai. Nếu mở MíngQuán ở commit mới, Codex cần chụp lại cùng trạng thái để xác nhận delta.
 
-## Quy tắc chung cho thiết kế Quánzì
+## Quy tắc chung cho thiết kế MíngQuán
 
-Quánzì có thể dùng tinh thần tập trung vào chữ, tối giản và ít distraction, với nhận diện riêng: giữ logo 全/Quánzì của dự án, chủ đạo trắng / xám ấm sáng, mực than, accent ngọc trầm riêng (đề xuất #176B60, text #202B29, nền #F7F8F5, line #DDE5DF; kiểm contrast), trạng thái sai #B42318 có text. Tiếng Việt, Hán Việt có nguồn. Typography đề xuất font UI sans hiện có + font CJK local hợp phép, không copy font/logo/bìa của reference; 8/12/16/24/32 spacing, radius 12 hoặc theo token hiện tại. Tối giản thông tin phụ, không badge Phase/Debug trên màn thật. Tạo layout riêng của Quánzì bằng component chung; không đo và sao chép toàn bộ hình dáng, màu, vị trí Zishu.
+MíngQuán có thể dùng tinh thần tập trung vào chữ, tối giản và ít distraction, với nhận diện riêng: giữ logo 全/MíngQuán của dự án, chủ đạo trắng / xám ấm sáng, mực than, accent ngọc trầm riêng (đề xuất #176B60, text #202B29, nền #F7F8F5, line #DDE5DF; kiểm contrast), trạng thái sai #B42318 có text. Tiếng Việt, Hán Việt có nguồn. Typography đề xuất font UI sans hiện có + font CJK local hợp phép, không copy font/logo/bìa của reference; 8/12/16/24/32 spacing, radius 12 hoặc theo token hiện tại. Tối giản thông tin phụ, không badge Phase/Debug trên màn thật. Tạo layout riêng của MíngQuán bằng component chung; không đo và sao chép toàn bộ hình dáng, màu, vị trí Zishu.
 
 Mobile: bottom nav 3 mục có label; desktop với điều hướng gọn dạng thanh trái và content max-width phù hợp, không kéo full bề rộng chữ. Settings section page, dialogs có keyboard, focus restore, safe area; nút chính có nhãn. Session là ngoại lệ: board lớn, bỏ navigation chính; giữ layout PR3. Nguyên tắc text hierarchy: một page title, count / state rõ, CTA cụ thể; empty/loading/error riêng. Nhấn vào mục nào thì phải có flow thực.
 
-Các ảnh trong bảng phía dưới liên kết tới file độ phân giải gốc. Ảnh Zishu chỉ chứng minh hành vi thấy được; “đề xuất” là target Quánzì, không phải UI của Zishu.
+Các ảnh trong bảng phía dưới liên kết tới file độ phân giải gốc. Ảnh Zishu chỉ chứng minh hành vi thấy được; “đề xuất” là target MíngQuán, không phải UI của Zishu.
 
 ## V01 · Home — PR4 (L01)
 
-| Quánzì baseline | Zishu hôm nay |
+| MíngQuán baseline | Zishu hôm nay |
 |---|---|
 | ![Q Home M2](images/q-baseline-home.jpg) | ![Z Home](images/z46-home.jpg) |
 
@@ -24,7 +24,7 @@ Các ảnh trong bảng phía dưới liên kết tới file độ phân giải 
 
 ## V02 · Deck preview → group → learn — PR4/5 (L02, C01)
 
-| Quánzì baseline (chưa có bằng chứng nhóm thật) | Zishu danh mục |
+| MíngQuán baseline (chưa có bằng chứng nhóm thật) | Zishu danh mục |
 |---|---|
 | ![Q bộ chữ M2](images/q-baseline-sets.jpg) | ![Z Built-in](images/z46-back2.jpg) |
 
@@ -32,7 +32,7 @@ Các ảnh trong bảng phía dưới liên kết tới file độ phân giải 
 |---|---|---|
 | ![HSK1 preview](images/z46-preview.jpg) | ![Groups list](images/z46-back1.jpg) | ![Group one](images/z46-group-current.jpg) |
 
-**Quan sát:** Preview HSK1 ghi 300 cards và “2025 syllabus”, nút Learn group 1 / View All / Practice; Group 1 có 10 cards, 一 nền khác vì đã học. Learning Mode mở 9 thẻ, Practice All nút khác, Next Group. Đây là số của profile QA, không phải tổng dữ liệu Quánzì.
+**Quan sát:** Preview HSK1 ghi 300 cards và “2025 syllabus”, nút Learn group 1 / View All / Practice; Group 1 có 10 cards, 一 nền khác vì đã học. Learning Mode mở 9 thẻ, Practice All nút khác, Next Group. Đây là số của profile QA, không phải tổng dữ liệu MíngQuán.
 - Target: header deck + source/version, tiến độ bằng x/y & progress bar nhỏ, nút “Học tiếp”. Preview card và list nhóm có trạng thái, gắn nhãn “Còn 9 thẻ mới”, Learn 9 / Practice 10.
 - Card grid khác biệt: typography chữ ưu tiên, pinyin/meaning dưới, marker text học/đã biết/thiếu nét; không dùng bìa chữ calligraphy cỡ lớn như reference. Giữ Back + breadcrumb desktop; group end CTA.
 - Group đã hết new → CTA Luyện, không mở session rỗng. Pack chưa tải hoặc thiếu glyph nêu lý do.
@@ -40,11 +40,11 @@ Các ảnh trong bảng phía dưới liên kết tới file độ phân giải 
 
 ## V03 · Bài học thật & action đã biết — PR4/6 (L03/04/06)
 
-| Quánzì baseline Trace | Zishu Learn vào thẻ mới thứ nhất (1/9) | Zishu menu |
+| MíngQuán baseline Trace | Zishu Learn vào thẻ mới thứ nhất (1/9) | Zishu menu |
 |---|---|---|
 | ![Q Trace](images/q-baseline-trace.jpg) | ![Z Learn 1/9](images/z46-learn-entry.jpg) | ![Z I already know this](images/z46-learning-menu.jpg) |
 
-| Quánzì Memory / self-check baseline | Quánzì summary baseline |
+| MíngQuán Memory / self-check baseline | MíngQuán summary baseline |
 |---|---|
 | ![Q tự chấm](images/q-baseline-self.jpg) | ![Q summary](images/q-baseline-summary.jpg) |
 
@@ -59,7 +59,7 @@ Các ảnh trong bảng phía dưới liên kết tới file độ phân giải 
 
 ## V04 · Progress, mục tiêu, lịch sử — PR4 (L05)
 
-| Quánzì baseline | Zishu Progress |
+| MíngQuán baseline | Zishu Progress |
 |---|---|
 | ![Q Progress](images/q-baseline-progress.jpg) | ![Z Progress](images/z46-progress.jpg) |
 
@@ -78,11 +78,11 @@ Các ảnh trong bảng phía dưới liên kết tới file độ phân giải 
 |---|---|
 | ![Q chưa có catalog HSK](images/q-baseline-sets.jpg) | ![Z thêm catalog](images/z46-search.jpg) |
 
-Quan sát reference hiện “Search additional sets to add...” với dấu chọn; đây **không phải tra từ**. Quánzì phân biệt “Tìm bộ” với “Tra chữ/từ”. Màn thư viện có filter HSK mới/cũ/chủ đề/viết tay, source và download state. Dùng CTA thêm/pin bộ, hiển thị status gói; không hardcode 300/197/... từ ảnh. T49–52. 
+Quan sát reference hiện “Search additional sets to add...” với dấu chọn; đây **không phải tra từ**. MíngQuán phân biệt “Tìm bộ” với “Tra chữ/từ”. Màn thư viện có filter HSK mới/cũ/chủ đề/viết tay, source và download state. Dùng CTA thêm/pin bộ, hiển thị status gói; không hardcode 300/197/... từ ảnh. T49–52. 
 
 ## V06 · Custom / tạo / menu — PR5 (C03)
 
-Quánzì baseline V02 chỉ thấy thông báo thư viện cá nhân để sau; không có ảnh giao diện Custom hiện tại. Không gán kết luận về code chưa khảo sát.
+MíngQuán baseline V02 chỉ thấy thông báo thư viện cá nhân để sau; không có ảnh giao diện Custom hiện tại. Không gán kết luận về code chưa khảo sát.
 
 | Z Custom | Z Create menu | Z Create Custom Set |
 |---|---|---|
@@ -123,7 +123,7 @@ Q chưa có bằng chứng màn import known. Thiết kế Settings/Progress lin
 ![Z Data Backup](images/z46-backup.jpg)
 
 Q chưa có ảnh màn Backup. Z có Export Download/Copy text, Import file/paste, Danger Zone. Không xác minh hành vi restore/delete.
-- Layout Quánzì tách 2 khối “Sao lưu” và “Khôi phục”; reset ở cuối khu riêng, lock khi restore in progress. Thêm preview và confirmation, version/time/current/import counts, dependency packs, warning thay thế; không sao chép dialog reference.
+- Layout MíngQuán tách 2 khối “Sao lưu” và “Khôi phục”; reset ở cuối khu riêng, lock khi restore in progress. Thêm preview và confirmation, version/time/current/import counts, dependency packs, warning thay thế; không sao chép dialog reference.
 - Nghiệm thu corrupt/future schema/rollback/roundtrip và no data deletion (T66–68). Không chụp ảnh dữ liệu cá nhân.
 
 ## V10 · Offline và cài đặt (PR5 C06)
@@ -132,7 +132,7 @@ Q chưa có ảnh màn Backup. Z có Export Download/Copy text, Import file/past
 |---|---|
 | ![Q local JSON](images/q-baseline-home.jpg) | ![Z Install Zishu](images/z46-back3.jpg) |
 
-Không có bằng chứng thử offline thực trong hai ảnh. Quánzì cần màn tải gói riêng quản lý capacity, versions, progress, failed/cancel, missing/installed, cài app khi hỗ trợ; test production (T69–72). Không gắn label “offline” với chỉ số 10 JSON. 
+Không có bằng chứng thử offline thực trong hai ảnh. MíngQuán cần màn tải gói riêng quản lý capacity, versions, progress, failed/cancel, missing/installed, cài app khi hỗ trợ; test production (T69–72). Không gắn label “offline” với chỉ số 10 JSON. 
 
 ## V11 · Cài đặt, writing modes — PR6
 
@@ -152,11 +152,11 @@ Từ ảnh Q và QA có 3 mode, leniency, Pen Only, grid, Hán Việt; chưa xá
 
 ## V13 · Nhận diện / quy tắc bút thuận / desktop — PR6
 
-| Quánzì wider baseline |
+| MíngQuán wider baseline |
 |---|
 | ![Q landscape demo](images/q-baseline-wide.jpg) |
 
-Q đang demo hướng/nét thứ tự, có cấu tạo; không thấy một luồng nhận diện mặt chữ độc lập hoặc bài học quy tắc đầy đủ. Không có ảnh tương ứng đã khảo sát của Zishu; đây là **bổ sung nguyên bản của Quánzì**, không tuyên bố Zishu có các màn này.
+Q đang demo hướng/nét thứ tự, có cấu tạo; không thấy một luồng nhận diện mặt chữ độc lập hoặc bài học quy tắc đầy đủ. Không có ảnh tương ứng đã khảo sát của Zishu; đây là **bổ sung nguyên bản của MíngQuán**, không tuyên bố Zishu có các màn này.
 - Màn nhận diện: prompt chữ lớn hoặc pinyin/nghĩa, 2–4 lựa chọn rõ, phản hồi sau chọn, luyện lại & CTA luyện viết; riêng biệt với SRS.
 - Màn bút thuận: chữ + animation board, số nét, play/pause/step/speed, nội dung quy tắc + ví dụ có nguồn. Desktop hai vùng; mobile board trên controls, không tràn.
 - Không làm bố cục như reference; giữ identity. T85–90.

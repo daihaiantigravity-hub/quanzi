@@ -24,7 +24,7 @@ import {
 import { DEFAULT_STUDY_TIMEZONE } from '../../../core/srs/studyCalendar'
 import { STAGE_ORDER, type CharacterStrokeData } from '../../../core/stroke-engine/strokeEngine.types'
 import { getStudyItemById, STUDY_SETS } from '../../../data/basicSet'
-import { loadFullLexicon } from '../../../data/hskCatalog'
+import { loadFullLexicon, loadHskCatalog, type HskCatalogSetMeta } from '../../../data/hskCatalog'
 import { M2_CHAR_MAP } from '../../../data/m2Characters'
 import { studyRepository } from '../../../database/repositories/studyRepository'
 import type {
@@ -107,6 +107,7 @@ export function StudySessionPage() {
   const [staleConflict, setStaleConflict] = useState(false)
   const [pendingCommit, setPendingCommit] = useState<PendingCommit | null>(null)
   const [editDefOpen, setEditDefOpen] = useState(false)
+  const [hskSetMeta, setHskSetMeta] = useState<HskCatalogSetMeta | null>(null)
   const [customMeaningMap, setCustomMeaningMap] = useState<Map<string, string>>(new Map())
 
   useEffect(() => {
@@ -250,6 +251,11 @@ export function StudySessionPage() {
         }
         if (cancelled) return
         applyHydrated(sess, draft, attempts, customs)
+        void loadHskCatalog().then((catalog) => {
+          if (cancelled || !catalog) return
+          const meta = catalog.sets.find((s) => s.id === sess.setId)
+          if (meta) setHskSetMeta(meta)
+        })
       } catch {
         if (!cancelled) setLoadState('error')
       }
@@ -816,11 +822,13 @@ export function StudySessionPage() {
     review: `Ôn tập (${Math.min(session.cursorIndex + 1, session.queue.length)}/${session.queue.length})`,
     endless: `Luyện tự do (${committedAttempts.length + 1}/∞)`,
   }
-  const setLabel = i18n.language === 'en' ? studySet?.titleEn : studySet?.titleVi
+  const setLabel = i18n.language === 'en'
+    ? (studySet?.titleEn ?? hskSetMeta?.titleEn)
+    : (studySet?.titleVi ?? hskSetMeta?.titleVi)
   const headerTitle = isRelearnCard
     ? 'Học lại'
     : (modeHeaderMap[session.mode] ??
-      `${setLabel ?? 'Quánzì'} (${Math.min(session.cursorIndex + 1, session.queue.length)}/${session.queue.length})`)
+      `${setLabel ?? 'MíngQuán'} (${Math.min(session.cursorIndex + 1, session.queue.length)}/${session.queue.length})`)
   const showComponents =
     prefs.showComponents && !display.hideAnswerInChrome && Boolean(glyphEntry?.components?.length)
   const allowedModes = getAllowedWritingModes(

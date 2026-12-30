@@ -1,4 +1,4 @@
-# Master Prompt cho Codex — Triển khai Quánzì bản cuối (Zishu-Parity + Safety Core)
+# Master Prompt cho Codex — Triển khai MíngQuán bản cuối (Zishu-Parity + Safety Core)
 
 Hãy dán toàn bộ nội dung trong khung bên dưới vào Codex khi làm việc tại repo **`d:\DEV\quanzi`**.
 

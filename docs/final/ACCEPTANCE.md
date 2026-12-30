@@ -10,7 +10,7 @@ Kết quả chỉ được đánh dấu **Pass** khi đã kiểm chứng trực 
 |---|---|---|
 | Z01 | Mở lần đầu → Onboarding | DB sạch mở `/` chuyển sang `/onboarding`; chọn ngôn ngữ/hệ chữ → vào thẳng tutorial `一` 3 vòng → xong sang `/sets` (không có màn telemetry). |
 | Z02 | Mở lại sau onboarding | Tải lại `/` vào thẳng `/home`. |
-| Z03 | Header `AppShell` | Trái: Avatar tròn mở `ProfileDrawer` + `Quánzì`. Phải: pill `🔥 X` mở `StreakDialog` + icon Cài đặt. |
+| Z03 | Header `AppShell` | Trái: Avatar tròn mở `ProfileDrawer` + `MíngQuán`. Phải: pill `🔥 X` mở `StreakDialog` + icon Cài đặt. |
 | Z04 | Thanh tab dưới | Đúng 3 tab `Trang chủ` · `Bộ chữ` · `Tiến độ`; tab đang mở có pill nền sáng quanh icon; không tràn ở `390×844`. |
 | Z05 | Trang chủ tối giản | Chỉ 5 khối chuẩn: CTA động (+ `Tôi đã biết một số chữ` khi mới) · `GoalRingCard` · `Luyện tự do` · `Tra cứu chữ` · `Bộ gần đây` (chỉ khi có lịch sử). |
 | Z06 | Gỡ tính năng thừa khỏi `/home` | Không còn lưới `Nhận diện`, `Bút thuận`, link `Phòng thử`, `Gói ngoại tuyến`, `Sao lưu`, `Khai báo đã biết` ở cuối trang, hay dòng lưu trình duyệt. |
@@ -46,7 +46,7 @@ Kết quả chỉ được đánh dấu **Pass** khi đã kiểm chứng trực 
 
 ---
 
-## Phần B — Lõi an toàn & Dữ liệu của Quánzì (`S01–S15`)
+## Phần B — Lõi an toàn & Dữ liệu của MíngQuán (`S01–S15`)
 
 | Mã | Hạng mục kiểm tra | Tiêu chí đạt |
 |---|---|---|

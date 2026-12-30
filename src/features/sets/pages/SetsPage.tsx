@@ -475,109 +475,105 @@ export function SetsPage() {
 
             <div className={styles.catalogScroll}>
               {filteredHskSets.length > 0 && (
-                <div className={styles.hskSection}>
-                  <div className={styles.setGrid}>
-                    {filteredHskSets.map((set) => {
-                      const title =
-                        i18n.language === 'en' ? set.titleEn : set.titleVi
-                      const checked = isSetVisible(set.id)
-                      const hskLearnedCount = [...knownIds].filter(
-                        (id) =>
-                          id.startsWith(`${set.id}-`) ||
-                          id.startsWith(`hsk-${set.id}-`),
-                      ).length
-                      const hskPercent =
-                        set.count > 0
-                          ? Math.round((hskLearnedCount / set.count) * 100)
-                          : 0
-                      return (
-                        <button
-                          key={set.id}
-                          type="button"
-                          onClick={() =>
-                            pickerMode
-                              ? void toggleBuiltinVisibility(set.id)
-                              : void openHskPreview(set)
-                          }
-                          className={styles.setCard}
-                        >
-                          {pickerMode && (
-                            <span
-                              className={cn(
-                                'absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full border',
-                                checked
-                                  ? 'border-[var(--qz-primary)] bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]'
-                                  : 'border-[var(--qz-border-strong)] bg-[var(--qz-surface)]',
-                              )}
-                            >
-                              {checked && <Check size={14} />}
-                            </span>
-                          )}
-                          <div className={styles.glyph}>
-                            <HanziCover
-                              character={
-                                HSK_NUMERALS[set.levelTag] ?? set.coverChar
-                              }
-                            />
-                          </div>
-                          <div className={styles.cardFooter}>
-                            <div className={styles.cardTitle}>
-                              <span>{title}</span>
-                            </div>
-                            <div className="qz-tabular text-[12px] text-[var(--qz-text-secondary)]">
-                              {t('sets.cardsCount', { count: set.count })}
-                              {loaded && hskPercent > 0 && ` · ${hskPercent}%`}
-                            </div>
-                            <div
-                              className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--qz-surface-muted)]"
-                              aria-hidden="true"
-                            >
-                              <div
-                                className="h-full rounded-full bg-[var(--qz-primary)]"
-                                style={{ width: `${hskPercent}%` }}
-                              />
-                            </div>
-                          </div>
-                        </button>
-                      )
-                    })}
-                  </div>
-                  <div className={styles.standardHeader}>
-                    <h2 className="text-[16px] font-semibold text-[var(--qz-text)]">
-                      {hskStandard === 'hsk3' ? 'HSK 3.0' : 'HSK 2.0'}
-                    </h2>
-                    <div className="inline-flex rounded-full border border-[var(--qz-border)] bg-[var(--qz-surface)] p-0.5 text-[12px]">
-                      <button
-                        type="button"
-                        onClick={() => setHskStandard('hsk3')}
-                        className={cn(
-                          'cursor-pointer rounded-full px-2.5 py-1 font-medium',
-                          hskStandard === 'hsk3'
-                            ? 'bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]'
-                            : 'text-[var(--qz-text-secondary)]',
-                        )}
-                      >
-                        HSK 3.0
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setHskStandard('hsk2')}
-                        className={cn(
-                          'cursor-pointer rounded-full px-2.5 py-1 font-medium',
-                          hskStandard === 'hsk2'
-                            ? 'bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]'
-                            : 'text-[var(--qz-text-secondary)]',
-                        )}
-                      >
-                        HSK 2.0
-                      </button>
-                    </div>
+                <div className={styles.standardHeader}>
+                  <h2 className="text-[16px] font-semibold text-[var(--qz-text)]">
+                    {hskStandard === 'hsk3' ? 'HSK 3.0' : 'HSK 2.0'}
+                  </h2>
+                  <div className="inline-flex rounded-full border border-[var(--qz-border)] bg-[var(--qz-surface)] p-0.5 text-[12px]">
+                    <button
+                      type="button"
+                      onClick={() => setHskStandard('hsk3')}
+                      className={cn(
+                        'cursor-pointer rounded-full px-2.5 py-1 font-medium',
+                        hskStandard === 'hsk3'
+                          ? 'bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]'
+                          : 'text-[var(--qz-text-secondary)]',
+                      )}
+                    >
+                      HSK 3.0
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHskStandard('hsk2')}
+                      className={cn(
+                        'cursor-pointer rounded-full px-2.5 py-1 font-medium',
+                        hskStandard === 'hsk2'
+                          ? 'bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]'
+                          : 'text-[var(--qz-text-secondary)]',
+                      )}
+                    >
+                      HSK 2.0
+                    </button>
                   </div>
                 </div>
               )}
 
-              {filteredBasicSets.length > 0 && (
-                <div className={cn(styles.setGrid, styles.basicGrid)}>
+              {(filteredHskSets.length > 0 || filteredBasicSets.length > 0) && (
+                <div className={styles.setGrid}>
+                  {filteredHskSets.map((set) => {
+                    const title =
+                      i18n.language === 'en' ? set.titleEn : set.titleVi
+                    const checked = isSetVisible(set.id)
+                    const hskLearnedCount = [...knownIds].filter(
+                      (id) =>
+                        id.startsWith(`${set.id}-`) ||
+                        id.startsWith(`hsk-${set.id}-`),
+                    ).length
+                    const hskPercent =
+                      set.count > 0
+                        ? Math.round((hskLearnedCount / set.count) * 100)
+                        : 0
+                    return (
+                      <button
+                        key={set.id}
+                        type="button"
+                        onClick={() =>
+                          pickerMode
+                            ? void toggleBuiltinVisibility(set.id)
+                            : void openHskPreview(set)
+                        }
+                        className={styles.setCard}
+                      >
+                        {pickerMode && (
+                          <span
+                            className={cn(
+                              'absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full border',
+                              checked
+                                ? 'border-[var(--qz-primary)] bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]'
+                                : 'border-[var(--qz-border-strong)] bg-[var(--qz-surface)]',
+                            )}
+                          >
+                            {checked && <Check size={14} />}
+                          </span>
+                        )}
+                        <div className={styles.glyph}>
+                          <HanziCover
+                            character={
+                              HSK_NUMERALS[set.levelTag] ?? set.coverChar
+                            }
+                          />
+                        </div>
+                        <div className={styles.cardFooter}>
+                          <div className={styles.cardTitle}>
+                            <span>{title}</span>
+                          </div>
+                          <div className="qz-tabular text-[12px] text-[var(--qz-text-secondary)]">
+                            {t('sets.cardsCount', { count: set.count })}
+                            {loaded && hskPercent > 0 && ` · ${hskPercent}%`}
+                          </div>
+                          <div
+                            className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--qz-surface-muted)]"
+                            aria-hidden="true"
+                          >
+                            <div
+                              className="h-full rounded-full bg-[var(--qz-primary)]"
+                              style={{ width: `${hskPercent}%` }}
+                            />
+                          </div>
+                        </div>
+                      </button>
+                    )
+                  })}
                   {filteredBasicSets.map((set) => {
                     const total = set.items.length
                     const learned = set.items.filter((i) =>
@@ -588,7 +584,6 @@ export function SetsPage() {
                     const title =
                       i18n.language === 'en' ? set.titleEn : set.titleVi
                     const checked = isSetVisible(set.id)
-
                     return (
                       <button
                         key={set.id}

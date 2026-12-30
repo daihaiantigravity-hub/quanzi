@@ -1,4 +1,4 @@
-# Quánzì · Kiểm thử M2 và kế hoạch sửa sau Phase 00
+# MíngQuán · Kiểm thử M2 và kế hoạch sửa sau Phase 00
 
 **Quyết định đề xuất** — Giữ M2 làm phòng thử. Trước khi mở rộng HSK, hoàn thành một luồng học thật từ mở ứng dụng tới học 一, ôn lại, đóng trình duyệt và quay lại. Hiện có thể viết đủ ba vòng, nhưng chưa thể tin cậy tiến độ qua lần tải lại.
 
@@ -38,7 +38,7 @@ Các tọa độ chỉ dùng để đối chiếu lần chạy. Khi tự động
 
 ## 3. Sửa các điểm tài liệu cũ chưa quy định rõ
 
-| Vấn đề | Quyết định đề xuất cho Quánzì | Căn cứ |
+| Vấn đề | Quyết định đề xuất cho MíngQuán | Căn cứ |
 |---|---|---|
 | M2 và ứng dụng thật dùng chung điểm vào | Giữ /session/demo cho QA. Tutorial một thẻ riêng, xong đi Bộ chữ. Không đưa điểm demo vào tiến độ thật | Q11–12, ON-004, SET-013 |
 | Trace và Practice đều hỏi điểm | Tutorial/Learn tự sang Outline sau Trace, sang Memory sau Outline khi đúng. Chỉ chốt kết quả học ở cuối Memory. Practice và Endless có thể hỏi lại điểm | WRT-108 là Endless, không phải bằng chứng cần chấm tay mỗi vòng học |
@@ -55,7 +55,7 @@ Ví dụ Q14 có thể đúng 100% theo xác nhận, vẫn có lỗi nét. Với
 
 ## 4. Bảng đối chiếu phạm vi
 
-| Khu vực | Zishu | Quánzì cần làm |
+| Khu vực | Zishu | MíngQuán cần làm |
 |---|---|---|
 | Home | HOME-014/055, ôn đến hạn, mục tiêu, Endless, tra cứu, gần đây | Thay phòng thử ở Home bằng việc cần làm hôm nay. Giữ nút mở phòng thử trong công cụ phát triển |
 | Sets | Lần mở lại thấy HSK 1–6 có 300, 197, 491, 990, 1579, 1777 thẻ. SET-079/080/082 có HSK 7–9, luyện viết, chủ đề và bộ cũ | Thêm danh mục chọn bộ và nhóm. Số lượng là dữ liệu đối chiếu, không hardcode. Nút tìm bộ khác tra từ |
@@ -97,7 +97,7 @@ Thực hiện từng PR theo thứ tự. Tên module dưới đây mô tả trá
 ### PR4 · Học và ôn trọn luồng — P1
 
 - Dùng bộ thử có dữ liệu được kiểm duyệt trước khi nhập kho lớn. Home → Sets → nhóm → học → tổng kết → Progress → ôn đến hạn. Chốt cách xử lý “đã biết”, bỏ qua, gợi ý và học lại.
-- Dùng đồng hồ giả trong test cho 1/3/7/14/30/60 ngày và mốc 04:00 địa phương. Chỉ Learn/Review chốt Memory mới thay SRS. Không tăng nhiều lần một ngày. Quy tắc này của Quánzì, chưa xác minh thuật toán nội bộ Zishu.
+- Dùng đồng hồ giả trong test cho 1/3/7/14/30/60 ngày và mốc 04:00 địa phương. Chỉ Learn/Review chốt Memory mới thay SRS. Không tăng nhiều lần một ngày. Quy tắc này của MíngQuán, chưa xác minh thuật toán nội bộ Zishu.
 - Thử sai từ ba lần tại Memory, giảm tối đa hai bậc một lần rồi học lại, không phạt kép. Phân biệt lỗi toàn vòng và lỗi liên tiếp của cùng nét.
 
 ### PR5 · Hoàn thiện thư viện và bảo toàn dữ liệu — P1
