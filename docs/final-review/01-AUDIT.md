@@ -1,0 +1,45 @@
+# 01 · QA audit — production f89a70c
+
+Ưu tiên P0 mất dữ liệu/không học được/gian lệch SRS; P1 luồng chính bị cản hoặc sai; P2 tinh chỉnh. Các ID F liên kết với kế hoạch và test. Ảnh trong [07](07-VISUAL-EVIDENCE.md). Không hiểu số thẻ khác nhau là bug nếu hai bộ chuẩn khác nhau.
+
+| ID | Mức / trạng thái | Quan sát trên production | Zishu / yêu cầu sửa |
+|---|---|---|---|
+| F01 | P1 FAIL | Home từ đầu “Bắt đầu học: Cơ bản”, sau học đúng 一 rồi dừng 1/13 chỉ “Đã ôn hết hôm nay”; còn 12 thẻ chưa học. | Zishu sau tutorial vẫn Start learning HSK 1. Tách CTA học mới và trạng thái review. Giữ nút học mới khi còn item trong set đang học. |
+| F02 | P1 FAIL | /dictionary?q=ni+hao → hàng 你好 → dialog → Học → /study/learn-*; tiêu đề Cơ bản (1/1); back chưa viết về /sets, mất query; về Home sau đó hiện Tiếp tục học của phiên search. | Zishu tap hàng vào Search Results + Trace, Back giữ ni hao. Lưu origin, query, scroll, onlyLearned; không làm search ad hoc thay đích học theo bộ. |
+| F03 | P2 GAP | Dialog từ điển bắt thêm click Học dù hành động chính là luyện. Có nút Đóng hai nơi. | Zishu click row trực tiếp. Mặc định row → học/luyện; xem chi tiết tùy chọn qua phụ trợ, chỉ giữ nếu có nhu cầu (audio/định nghĩa). |
+| F04 | P1 FAIL | English được chọn nhưng chỉ back ARIA là Back; title Cài đặt và hầu hết nhãn tiếng Việt. | Localize toàn UI, error, ARIA, date; nếu chưa hoàn thiện không quảng cáo ngôn ngữ đó. Giữ nghĩa tiếng Việt riêng với UI language. |
+| F05 | P1 GAP | Home vào thẳng ở lần mở cloud; không thấy chọn hệ chữ / hướng dẫn tương tác một chữ độc lập. | Zishu onboarding ngôn ngữ/giản-phồn → hỏi counts → viết 一 ba bước → Sets. Quánzì thêm onboarding bỏ qua được / chạy lại Help; không thêm telemetry chỉ để giống tham chiếu. |
+| F06 | P1 GAP | Chọn bộ hiển thị có tìm, HSK 3.0/2.0; chưa thấy bộ handwriting/chủ đề; gõ bút → vùng trắng, không kết quả. | Zishu catalog có HSK 1–2/3/4/5/6/7–9 Handwriting, Numbers/School Terms/Food/Time/People. Thêm bộ độc lập có nguồn, hiển thị no-match rõ. |
+| F07 | P1 OPEN | 506/750/953/972/1059/1123/5606 cards trong HSK 3.0. Zishu HSK1 300, mô tả syllabus 2025, HSK2 197... | Xác định syllabus/cumulative vs incremental/chữ vs từ, nguồn và quyền. Không đổi số sang Zishu chỉ để khớp ảnh. Verify HSK 2.0 actual dataset. |
+| F08 | P2 GAP | Ở desktop >1300px Sets và nhóm vẫn 1 cột trên khung ~600px; nhóm 51 hàng scroll dài; một card Cơ bản chiếm riêng hàng, các thẻ HSK bên dưới. | Zishu có grid sáu bộ, ba cột nhóm; cải thiện available space bằng grid responsive của Quánzì, không copy layout từng pixel. |
+| F09 | P1 PASS | Chờ HSK tải: ban đầu chỉ Cơ bản, sau hiện HSK 3.0. /dictionary từ 22 lên 11.475 mục; kết quả ni hao ra 你好. | Kho mở rộng đã hiện, nhưng F10 loading. Không dùng 22 là độ phủ cuối. |
+| F10 | P1 FAIL | Khi đang nạp catalog, khung trông như đã hoàn thành chỉ có 1 bộ; dictionary số 22 rồi 11.475, search một kết quả nhưng header ghi 11.475 mục. | Tách loading/ready/error và số kết quả vs kích thước corpus; không render bộ rỗng giả hoặc số 0 giả. |
+| F11 | P1 PASS | Click HSK1 → preview 506 cards, progress, chips, Học nhóm 1, Xem tất cả, Luyện tập. View All → 51 nhóm → Nhóm 1 hiện pinyin+nghĩa, Learn 10/Practice All/Next Group. | Giữ. Verify pin, options, group-size hiệu lực và back restore. |
+| F12 | P0 PASS (fixture 一) | Trace kéo phải→trái bị từ chối 0/1; kéo thuận qua Trace rồi Outline rồi Memory; dot khóa vòng chưa qua; Memory blank + chip blank, không bộ thủ. | Giữ engine, không thay để tối ưu UI. Test thêm hàng chục glyph và all input modes. |
+| F13 | P1 GAP/DEC | Trace có chip lộ chữ ngay từ đầu (hợp lệ Trace), Nét 0/1 badge, bộ thủ render nhiều dòng, Ẩn mẫu thay vì showroom; menu gồm Xem lại thứ tự nét, Viết lại vòng này, Đã biết, Không nhớ ngay ở Trace. | Zishu chỉ “I already know this” ở menu Search Results Trace, có Erase / Next Step / Show All. Giảm chrome, giữ Hán Việt & bộ thủ tùy chọn; chỉ hiện action theo stage; hint/reveal rõ nghĩa. |
+| F14 | P0 OPEN | Memory hoàn thành 一 có Chưa đúng/Đúng; đúng auto chuyển 十. Self-check trống và double commit chưa thử production; local M2 từng có bypass. | Cấm commit khi trống, đang ghi, hint/grade không hợp lệ. R01–R10 hồi quy. |
+| F15 | P1 PASS/OPEN | Pause tại thẻ thứ hai sau chốt 一: summary 1 hoàn thành, 1 lượt, 1 đúng, 1 lỗi nét, 100%, Viết tiếp/Hoàn tất. Hoàn tất về Home. | Pause hợp lý; terminal completion phải không có Viết tiếp. LOCAL từng tái hiện terminal resume dead-end, production chưa xác minh. |
+| F16 | P0 PASS | /history có 一 Học mới · Đúng · 1 lỗi nét; F5 giữ; Progress 1 học, 46s, Today Học 1 và ôn hết. | Persist đơn case tốt. Chưa kiểm tra transaction, khôi phục bản nháp, review, concurrent tabs hoặc migration. |
+| F17 | P1 DEC/OPEN | 100% là tỷ lệ xác nhận đúng, lỗi nét 1. Most Missed chưa hiện sau 1 thử; streak 0 khi chưa mục tiêu. | Không coi lỗi. Phân biệt verdict/ink, ngày học/goal; Most Missed ngưỡng dữ liệu, tránh fake. Đặt mục tiêu và test clock. |
+| F18 | P1 PASS | Custom empty có Tạo bộ đầu tiên + FAB Tạo mới → lựa chọn thư mục/bộ. Tạo QA 2912 từ 你好, 一, 一, 世界, 龘, abc: 3 hợp lệ, trùng 1, thiếu nét 1; lưu 4, 1 đã học, 2 học được, glyph thiếu nét có nhãn. | Giữ chức năng. Đừng bỏ validation chỉ để ít chữ; hiển thị token invalid bị loại. Kiểm tra click item thiếu nét và Practice All không kẹt. |
+| F19 | P1 FAIL | Sau tạo bộ riêng → Sửa → back → back về /sets tab Library thay vì Bộ của tôi; ngay lần hiển thị đầu count 0 khi store chưa hydrate. | Giữ tab, thư mục, scroll. Load skeleton. Không kết luận dữ liệu bộ mất. |
+| F20 | P1 OPEN | /sets/deck-*/edit có Thêm, Xóa (4), Theo từ/Từng chữ, Đổi tên bộ. | Verify thao tác thêm/xóa chọn, rename, cover, move folder, delete confirm, restore. Không xóa lịch sử học khi bỏ khỏi deck. |
+| F21 | P1 PASS/GAP | Settings có theme/nền/nhấn/đảo, mode, tolerance, group size, auto-pronounce, auto-advance, Pen Only, Pinyin, nghĩa, Hán Việt, bộ thủ, mực/lưới/haptic, locale/script/data/license. Không thấy Meaning Recall hay Connected Strokes, Stroke Animation. | Zishu có Meaning Recall (ẩn nghĩa trước test, reveal để tự xác nhận), Connected Strokes, Stroke Animation. Meaning Recall thuộc writing test, không tạo màn nhận diện riêng. Nối nét/animation chỉ expose khi đã test. |
+| F22 | P1 FAIL | Settings mở từ Progress, Back về Home. | Back phải quay origin (Progress, Home, Sets, writing). |
+| F23 | P1 PASS | Known page sạch, “Nhập” menu văn bản/CSV TSV, text dialog. | Giữ. |
+| F24 | P1 FAIL/OPEN | Known dán 一, 十, 十, 龘, abc → 3 mục hợp lệ/lọc 1 trùng; include 龘 thiếu nét không phân loại, 一 đã học vẫn nằm trong tổng 3, abc bỏ mà không nói. Chưa commit. | Preview “mới 1 / đã biết 1 / thiếu nét 1 / trùng 1 / bỏ qua abc”; không downgrade SRS mục đã học, missing phải được báo rõ và không đưa vào draw queue. Có policy import known thiếu nét trong data doc. |
+| F25 | P0 PASS/OPEN | Backup file/text, paste, check; {bad → JSON không hợp lệ hoặc bị hỏng; reset disabled khi chưa nhập QUANZI. | Giữ guard. Test restore thật trên disposable profile, không reset user, transaction, nguồn data/backup tương thích. Đưa reset ra cuối Advanced. |
+| F26 | P1 OPEN | Settings “Dữ liệu ngoại tuyến Đã sẵn sàng”, chưa thử network off/hard reopen. | Không xem READY là offline proof. Test install/cache theo gói; honest label. |
+| F27 | P2 DEC | Settings nhóm nhiều hàng, viết có nhãn kỹ thuật? production không còn flag/corpus/source path trên trang chính; Home không còn Nhận diện/Bút thuận/demo. | Giữ sự tinh gọn mới. LOCAL từng có chẩn đoán và 4 tile — không mở lại. |
+| F28 | P1 OPEN | Home “Luyện tự do Luyện 1 mục đã học”, chưa test phiên Endless production. | Chỉ learned, cho exit, không thay SRS trừ review có chủ đích. |
+| F29 | P1 OPEN | Help nói ngày học 04:00, gợi ý sau 3 lỗi nét, sửa nghĩa bằng tap nghĩa. | Đọc UI help không chứng minh logic. Test thực hiện per-nét, custom meaning, clock. |
+| F30 | P1 OPEN | Truy cập root /home, /sets, /sets/hsk3-1, /study/learn-*, /dictionary?q=..., /sets/deck-*/edit, /progress, /settings, /known, /backup, /history, /help via UI OK; reload /history OK. | Reload trực tiếp từng route, invalid IDs, unknown route, indexed storage not ready. /profile thấy link nhưng chưa mở. |
+| F31 | P1 OPEN | Desktop p001–p045; local 390×844 trước triển khai có UI chật. | Tablet S Pen/phone landscape, keyboard/accessibility, zoom, resize, pointer cancel. Không gọi mobile PASS do desktop. |
+| F32 | P2 OPEN | Streak chip 0, goal dialog Theo hạn/Theo ngày có số 10 & ngày 2027-01-12 thực tế trình bày 01/12/2027 (locale browser). | Ngày Hiển thị vi-VN hoặc ngày viết chữ rõ ràng, đúng timezone, đặt ngày/hạn nhất quán; không sửa nếu browser picker hợp lệ nhưng label phải rõ. |
+
+### Nhóm sửa chính
+- P0 giữ bảo toàn dữ liệu, chặn session/commit lỗi: F12, F14–16, F25–26 (hồi quy bắt buộc).
+- P1 sản phẩm: F01–02, F04–06, F07, F10, F19, F21–24, F28–31.
+- P2 tối ưu: F03, F08, F13, F17, F27, F32.
+
+**Không chấm tỷ lệ tương đồng tổng thể bằng một phần trăm chủ quan.** Chỉ báo pass/fail từng test. Một screenshot không đủ chứng minh toàn bộ chức năng. HSK và CC-CEDICT chỉ được coi có đúng phiên bản và độ phủ khi manifest/nguồn có evidence.
