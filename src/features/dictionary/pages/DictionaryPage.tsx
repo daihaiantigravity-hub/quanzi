@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { PageShell } from '../../../components/layout/PageShell'
 import { Card } from '../../../components/ui/Card'
 import { searchLexicon } from '../../../core/dictionary/searchEngine'
-import { BASIC_SET, isItemDataAvailable } from '../../../data/basicSet'
+import { isItemDataAvailable } from '../../../data/basicSet'
 import { compactToLexiconEntry, loadFullLexicon } from '../../../data/hskCatalog'
 import {
   lexiconToCardId,
@@ -207,17 +207,9 @@ export function DictionaryPage() {
         runnable={selectedItem ? isItemDataAvailable(selectedItem) : false}
         customMeaning={selectedEntry ? overrideMap.get(selectedEntry.entryId) : undefined}
         onClose={() => setSelectedEntry(null)}
-        onStart={async (item, mode) => {
+        onStart={async (item, _mode) => {
           setSelectedEntry(null)
-          const sessionId = `${mode}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
-          await studyRepository.createSession({
-            sessionId,
-            mode: mode === 'learn' ? 'learn' : 'practice',
-            setId: BASIC_SET.id,
-            queue: [item.id],
-            script,
-          })
-          navigate(`/study/${sessionId}`)
+          navigate(`/session/${item.id}`)
         }}
       />
     </PageShell>

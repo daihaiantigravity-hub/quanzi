@@ -17,6 +17,7 @@ import { SetsPage } from '../features/sets/pages/SetsPage'
 import { SettingsPage } from '../features/settings/pages/SettingsPage'
 import { StudySessionPage } from '../features/study/pages/StudySessionPage'
 import { WritingDemoPage } from '../features/writing/pages/WritingDemoPage'
+import { WritingSessionPage } from '../features/writing/pages/WritingSessionPage'
 
 export const router = createBrowserRouter([
   { path: '/', element: <Navigate to="/home" replace /> },
@@ -39,6 +40,6 @@ export const router = createBrowserRouter([
   { path: '/settings', element: <SettingsPage /> },
   { path: '/study/:id', element: <StudySessionPage /> },
   { path: '/session/demo', element: <WritingDemoPage /> },
-  { path: '/session/:id', element: <StudySessionPage /> },
+  { path: '/session/:itemId', element: <WritingSessionPage /> },
   { path: '*', element: <Navigate to="/home" replace /> },
 ])

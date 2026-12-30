@@ -312,9 +312,9 @@ export function SetDetailPage() {
         isLearned={previewItem ? knownIds.has(previewItem.id) : false}
         runnable={previewItem ? isItemDataAvailable(previewItem) : false}
         onClose={() => setPreviewItem(null)}
-        onStart={(item, mode) => {
+        onStart={(item, _mode) => {
           setPreviewItem(null)
-          void launchSession(mode, [item.id])
+          navigate(`/session/${item.id}`)
         }}
       />
     </PageShell>
