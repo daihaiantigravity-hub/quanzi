@@ -58,7 +58,7 @@ export function HomePage() {
     ])
       .then(([latest, allAttempts, allProgress, allGoals, allLedgers, allCustom]) => {
         if (cancelled) return
-        setActiveSession(latest ?? null)
+        setActiveSession(latest && latest.status !== 'finished' && !latest.sessionId.startsWith('search-') ? latest : null)
         setAttempts(allAttempts)
         setProgress(allProgress)
         setGoals(allGoals)
@@ -133,7 +133,7 @@ export function HomePage() {
         queue,
         script,
       })
-      navigate(`/study/${sessionId}`)
+      navigate(`/study/${sessionId}`, { state: { from: '/home' } })
     } finally {
       setIsStarting(false)
     }
@@ -154,15 +154,13 @@ export function HomePage() {
     void launchSession(mode, queue)
   }
 
-  const handleEndless = () => {
-    const pool = Array.from(learnedIds).filter((id) => {
+  const pool = Array.from(learnedIds).filter((id) => {
       const item = getStudyItemById(id, customEntries)
       return item ? isItemDataAvailable(item) : false
     })
+  const handleEndless = () => {
     if (pool.length > 0) {
       void launchSession('endless', pool)
-    } else {
-      handleStartMain()
     }
   }
 
@@ -183,7 +181,7 @@ export function HomePage() {
           </Card>
         ) : activeSession ? (
           <Link
-            to={`/study/${activeSession.sessionId}`}
+            to={`/study/${activeSession.sessionId}`} state={{ from: '/home' }}
             className="flex min-h-[60px] w-full items-center justify-center gap-2 rounded-full bg-[var(--qz-primary)] px-6 py-4 text-[16px] font-semibold text-[var(--qz-primary-contrast)] no-underline transition-opacity hover:opacity-92"
           >
             <span>{t('home.continueLearning')}</span>
@@ -204,28 +202,46 @@ export function HomePage() {
             <span>Ôn tập hôm nay ({reviewQueue.totalRunnable} thẻ)</span>
             <ArrowRight size={18} />
           </button>
-        ) : !hasRealHistory ? (
-          <div className="space-y-2.5 text-center">
-            <button
-              type="button"
-              disabled={isStarting}
-              onClick={handleStartMain}
-              className="flex min-h-[60px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--qz-primary)] px-6 py-4 text-[16px] font-semibold text-[var(--qz-primary-contrast)] transition-opacity hover:opacity-92 disabled:opacity-50"
-            >
-              <span>Bắt đầu học: Cơ bản</span>
-              <ArrowRight size={18} />
-            </button>
-            <Link
-              to="/known"
-              className="inline-block text-[13.5px] font-medium text-[var(--qz-text-secondary)] underline underline-offset-4 hover:text-[var(--qz-text)]"
-            >
-              Tôi đã biết một số chữ
-            </Link>
-          </div>
         ) : (
-          <div className="flex items-center justify-center gap-2 rounded-[18px] border border-[var(--qz-border)] bg-[var(--qz-surface)] px-5 py-4 text-[15px] font-medium text-[var(--qz-text)]">
-            <CheckCircle2 size={18} className="text-[var(--qz-success)]" />
-            <span>Đã ôn hết hôm nay</span>
+          <div className="space-y-2.5 text-center">
+            {hasUnlearned ? (
+              <button
+                type="button"
+                disabled={isStarting}
+                onClick={handleStartMain}
+                className="flex min-h-[60px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--qz-primary)] px-6 py-4 text-[16px] font-semibold text-[var(--qz-primary-contrast)] transition-opacity hover:opacity-92 disabled:opacity-50"
+              >
+                <span>
+                  {i18n.language === 'en'
+                    ? hasRealHistory ? 'Continue learning' : 'Start learning'
+                    : hasRealHistory ? 'Học tiếp' : 'Bắt đầu học'}
+                  {': '}
+                  {i18n.language === 'en' ? BASIC_SET.titleEn : BASIC_SET.titleVi}
+                </span>
+                <ArrowRight size={18} />
+              </button>
+            ) : (
+              <Link
+                to="/sets"
+                className="flex min-h-[60px] w-full items-center justify-center gap-2 rounded-full bg-[var(--qz-primary)] px-6 py-4 text-[16px] font-semibold text-[var(--qz-primary-contrast)] no-underline transition-opacity hover:opacity-92"
+              >
+                <span>{i18n.language === 'en' ? 'Choose a set' : 'Chọn bộ chữ'}</span>
+                <ArrowRight size={18} />
+              </Link>
+            )}
+            {hasRealHistory ? (
+              <p className="flex items-center justify-center gap-1.5 text-[13.5px] text-[var(--qz-text-secondary)]">
+                <CheckCircle2 size={16} className="text-[var(--qz-success)]" />
+                <span>{i18n.language === 'en' ? 'Reviews complete for today' : 'Đã ôn hết hôm nay'}</span>
+              </p>
+            ) : (
+              <Link
+                to="/known"
+                className="inline-block text-[13.5px] font-medium text-[var(--qz-text-secondary)] underline underline-offset-4 hover:text-[var(--qz-text)]"
+              >
+                {i18n.language === 'en' ? 'I already know some characters' : 'Tôi đã biết một số chữ'}
+              </Link>
+            )}
           </div>
         )}
 
@@ -266,7 +282,7 @@ export function HomePage() {
         {loadState === 'ready' && (
           <button
             type="button"
-            disabled={isStarting}
+            disabled={isStarting || pool.length === 0}
             onClick={handleEndless}
             className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-[20px] bg-[var(--qz-primary)] px-5 py-5 text-left text-[var(--qz-primary-contrast)] transition-opacity hover:opacity-92 disabled:opacity-50"
           >

@@ -1,7 +1,7 @@
 import { AlertCircle, Check, HelpCircle, Play, RotateCcw } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { SessionShell } from '../../../components/layout/SessionShell'
 import { Button } from '../../../components/ui/Button'
 import { Card } from '../../../components/ui/Card'
@@ -70,6 +70,10 @@ export function StudySessionPage() {
   const { id: sessionId } = useParams<{ id: string }>()
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
+  const location = useLocation()
+  const fromSearch = sessionId?.startsWith('search-') === true
+  const returnTo = fromSearch ? '/dictionary' + location.search
+    : location.state?.from === '/home' ? '/home' : null
   const prefs = useWritingDemoStore()
   const boardRef = useRef<WritingBoardHandle | null>(null)
 
@@ -197,6 +201,7 @@ export function StudySessionPage() {
       setSaveError(null)
       setPendingCommit(null)
       setLoadState('ready')
+      setSummaryOpen(sess.status === 'finished')
     },
     [prefs.writingMode],
   )
@@ -763,16 +768,27 @@ export function StudySessionPage() {
       setSummaryOpen(true)
       return
     }
+    if (returnTo) {
+      if (fromSearch && session && session.status !== 'finished') {
+        void studyRepository.finishSession(session.sessionId).then(
+          () => navigate(returnTo, { replace: true }),
+          () => setSaveError(t('writing.status.saveError')),
+        )
+      } else {
+        navigate(returnTo, { replace: true })
+      }
+      return
+    }
     navigate(session?.mode === 'tutorial' || session?.mode === 'review' || session?.mode === 'endless' ? '/home' : '/sets')
-  }, [committedAttempts.length, summaryOpen, navigate, session?.mode])
+  }, [committedAttempts.length, summaryOpen, navigate, session, fromSearch, returnTo, t])
 
   const handleFinishSession = useCallback(async () => {
     if (session && session.status !== 'finished') {
       await studyRepository.finishSession(session.sessionId)
     }
     setSummaryOpen(false)
-    navigate(session?.mode === 'tutorial' ? '/sets' : '/home')
-  }, [session, navigate])
+    navigate(returnTo ?? (session?.mode === 'tutorial' ? '/sets' : '/home'), { replace: true })
+  }, [session, navigate, returnTo])
 
   const handleStrokeDataLoaded = useCallback((_data: CharacterStrokeData) => {
     // Verified locally
@@ -817,7 +833,9 @@ export function StudySessionPage() {
     endless: `Luyện tự do (${committedAttempts.length + 1}/∞)`,
   }
   const setLabel = i18n.language === 'en' ? studySet?.titleEn : studySet?.titleVi
-  const headerTitle = isRelearnCard
+  const headerTitle = fromSearch
+    ? (i18n.language === 'en' ? 'Search results' : 'Kết quả tra cứu')
+    : isRelearnCard
     ? 'Học lại'
     : (modeHeaderMap[session.mode] ??
       `${setLabel ?? 'Quánzì'} (${Math.min(session.cursorIndex + 1, session.queue.length)}/${session.queue.length})`)
@@ -1129,7 +1147,7 @@ export function StudySessionPage() {
         totalMistakes={summaryStats.totalMistakes}
         totalDurationMs={summaryStats.totalDurationMs}
         hasUnfinishedCard={session.cursorIndex < session.queue.length && session.mode !== 'endless'}
-        onClose={() => setSummaryOpen(false)}
+        onClose={() => session.status === 'finished' ? void handleFinishSession() : setSummaryOpen(false)}
         onDone={() => void handleFinishSession()}
       />
     </SessionShell>
