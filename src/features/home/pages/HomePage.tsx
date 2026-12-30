@@ -2,6 +2,7 @@ import {
   ArrowRight,
   CheckCircle2,
   ChevronRight,
+  GraduationCap,
   Infinity as InfinityIcon,
   Search,
 } from 'lucide-react'
@@ -12,9 +13,20 @@ import { AppShell } from '../../../components/layout/AppShell'
 import { Button } from '../../../components/ui/Button'
 import { Card } from '../../../components/ui/Card'
 import { computeEffectiveGoalProgress } from '../../../core/srs/goalsAndStats'
-import { DEFAULT_REVIEW_BATCH_LIMIT, selectReviewQueue } from '../../../core/srs/srsEngine'
-import { DEFAULT_STUDY_TIMEZONE, getStudyDay } from '../../../core/srs/studyCalendar'
-import { BASIC_SET, buildSessionQueue, getStudyItemById, isItemDataAvailable } from '../../../data/basicSet'
+import {
+  DEFAULT_REVIEW_BATCH_LIMIT,
+  selectReviewQueue,
+} from '../../../core/srs/srsEngine'
+import {
+  DEFAULT_STUDY_TIMEZONE,
+  getStudyDay,
+} from '../../../core/srs/studyCalendar'
+import {
+  BASIC_SET,
+  buildSessionQueue,
+  getStudyItemById,
+  isItemDataAvailable,
+} from '../../../data/basicSet'
 import { studyRepository } from '../../../database/repositories/studyRepository'
 import type {
   CommittedAttemptRecord,
@@ -26,6 +38,7 @@ import type {
 } from '../../../types/domain.types'
 import { useWritingDemoStore } from '../../writing/stores/writingDemo.store'
 import { GoalRingCard } from '../components/GoalRingCard'
+import styles from './HomePage.module.scss'
 
 function makeSessionId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
@@ -36,7 +49,9 @@ export function HomePage() {
   const navigate = useNavigate()
   const script = useWritingDemoStore((s) => s.scriptSystem)
 
-  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>(
+    'loading',
+  )
   const [snapshotNowMs, setSnapshotNowMs] = useState(0)
   const [activeSession, setActiveSession] = useState<SessionRecord | null>(null)
   const [attempts, setAttempts] = useState<CommittedAttemptRecord[]>([])
@@ -56,17 +71,26 @@ export function HomePage() {
       studyRepository.listDayLedgers(),
       studyRepository.listCustomEntries(),
     ])
-      .then(([latest, allAttempts, allProgress, allGoals, allLedgers, allCustom]) => {
-        if (cancelled) return
-        setActiveSession(latest ?? null)
-        setAttempts(allAttempts)
-        setProgress(allProgress)
-        setGoals(allGoals)
-        setLedgers(allLedgers)
-        setCustomEntries(allCustom)
-        setSnapshotNowMs(Date.now())
-        setLoadState('ready')
-      })
+      .then(
+        ([
+          latest,
+          allAttempts,
+          allProgress,
+          allGoals,
+          allLedgers,
+          allCustom,
+        ]) => {
+          if (cancelled) return
+          setActiveSession(latest ?? null)
+          setAttempts(allAttempts)
+          setProgress(allProgress)
+          setGoals(allGoals)
+          setLedgers(allLedgers)
+          setCustomEntries(allCustom)
+          setSnapshotNowMs(Date.now())
+          setLoadState('ready')
+        },
+      )
       .catch(() => {
         if (!cancelled) setLoadState('error')
       })
@@ -76,7 +100,10 @@ export function HomePage() {
   }, [])
 
   const todayStudyDay = useMemo(
-    () => (snapshotNowMs > 0 ? getStudyDay(snapshotNowMs, DEFAULT_STUDY_TIMEZONE) : ''),
+    () =>
+      snapshotNowMs > 0
+        ? getStudyDay(snapshotNowMs, DEFAULT_STUDY_TIMEZONE)
+        : '',
     [snapshotNowMs],
   )
   const learnedIds = useMemo(
@@ -102,7 +129,10 @@ export function HomePage() {
     [progress, customEntries, snapshotNowMs],
   )
   const activeGoal = useMemo(
-    () => (todayStudyDay ? goals.find((g) => g.effectiveDay <= todayStudyDay) : undefined),
+    () =>
+      todayStudyDay
+        ? goals.find((g) => g.effectiveDay <= todayStudyDay)
+        : undefined,
     [goals, todayStudyDay],
   )
   const goalProgress = useMemo(() => {
@@ -120,8 +150,13 @@ export function HomePage() {
 
   const hasUnlearned = BASIC_SET.items.some((item) => !learnedIds.has(item.id))
   const hasRealHistory = attempts.length > 0 || learnedIds.size > 0
+  const showRecentBasicSet =
+    hasRealHistory || activeSession?.setId === BASIC_SET.id
 
-  const launchSession = async (mode: 'learn' | 'practice' | 'review' | 'endless', queue: string[]) => {
+  const launchSession = async (
+    mode: 'learn' | 'practice' | 'review' | 'endless',
+    queue: string[],
+  ) => {
     if (isStarting || queue.length === 0) return
     setIsStarting(true)
     try {
@@ -167,8 +202,8 @@ export function HomePage() {
   }
 
   return (
-    <AppShell>
-      <div className="space-y-4 pt-1">
+    <AppShell variant="home">
+      <div className={styles.stack}>
         {/* 1. Dynamic primary CTA */}
         {loadState === 'loading' ? (
           <Card className="py-8 text-center text-[14px] text-[var(--qz-text-secondary)]">
@@ -176,7 +211,9 @@ export function HomePage() {
           </Card>
         ) : loadState === 'error' ? (
           <Card className="space-y-2 py-5 text-center">
-            <p className="text-[14px] text-[var(--qz-error)]">{t('progress.error')}</p>
+            <p className="text-[14px] text-[var(--qz-error)]">
+              {t('progress.error')}
+            </p>
             <Button size="sm" onClick={() => window.location.reload()}>
               {t('progress.retry')}
             </Button>
@@ -184,7 +221,7 @@ export function HomePage() {
         ) : activeSession ? (
           <Link
             to={`/study/${activeSession.sessionId}`}
-            className="flex min-h-[60px] w-full items-center justify-center gap-2 rounded-full bg-[var(--qz-primary)] px-6 py-4 text-[16px] font-semibold text-[var(--qz-primary-contrast)] no-underline transition-opacity hover:opacity-92"
+            className={styles.primaryAction}
           >
             <span>{t('home.continueLearning')}</span>
             <ArrowRight size={18} />
@@ -199,68 +236,94 @@ export function HomePage() {
                 reviewQueue.runnableBatch.map((r) => r.itemId),
               )
             }
-            className="flex min-h-[60px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--qz-primary)] px-6 py-4 text-[16px] font-semibold text-[var(--qz-primary-contrast)] transition-opacity hover:opacity-92 disabled:opacity-50"
+            className={styles.primaryAction}
           >
             <span>Ôn tập hôm nay ({reviewQueue.totalRunnable} thẻ)</span>
             <ArrowRight size={18} />
           </button>
         ) : !hasRealHistory ? (
-          <div className="space-y-2.5 text-center">
+          <div className={styles.firstStart}>
             <button
               type="button"
               disabled={isStarting}
               onClick={handleStartMain}
-              className="flex min-h-[60px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--qz-primary)] px-6 py-4 text-[16px] font-semibold text-[var(--qz-primary-contrast)] transition-opacity hover:opacity-92 disabled:opacity-50"
+              className={styles.primaryAction}
             >
+              <GraduationCap size={18} aria-hidden="true" />
               <span>Bắt đầu học: Cơ bản</span>
-              <ArrowRight size={18} />
             </button>
-            <Link
-              to="/known"
-              className="inline-block text-[13.5px] font-medium text-[var(--qz-text-secondary)] underline underline-offset-4 hover:text-[var(--qz-text)]"
-            >
+            <Link to="/known" className={styles.knownLink}>
               Tôi đã biết một số chữ
             </Link>
           </div>
         ) : (
-          <div className="flex items-center justify-center gap-2 rounded-[18px] border border-[var(--qz-border)] bg-[var(--qz-surface)] px-5 py-4 text-[15px] font-medium text-[var(--qz-text)]">
-            <CheckCircle2 size={18} className="text-[var(--qz-success)]" />
+          <div className={styles.caughtUp}>
+            <CheckCircle2 size={22} aria-hidden="true" />
             <span>Đã ôn hết hôm nay</span>
           </div>
         )}
 
         {/* 2. Goal Ring Card */}
-        {loadState === 'ready' && (() => {
-          const todayLearned = ledgers.find((l) => l.studyDay === todayStudyDay)?.learnedNewCount ?? 0
-          const percent =
-            activeGoal?.mode === 'byDate' && goalProgress.targetAdditional
-              ? Math.round((goalProgress.actualSinceEffective / goalProgress.targetAdditional) * 100)
-              : goalProgress.dailyQuota > 0
-                ? Math.round((todayLearned / goalProgress.dailyQuota) * 100)
-                : 0
-          const onTrack =
-            goalProgress.expectedCumulative === null
-              ? todayLearned >= goalProgress.dailyQuota
-              : goalProgress.actualSinceEffective >= goalProgress.expectedCumulative
-          return (
-            <GoalRingCard
-              hasGoal={Boolean(activeGoal)}
-              percent={percent}
-              targetLabel={
-                activeGoal?.mode === 'byDate' && goalProgress.targetAdditional
-                  ? `${goalProgress.targetAdditional}`
-                  : `${goalProgress.dailyQuota}/ngày`
-              }
-              subtitle={
-                activeGoal?.deadlineDate
-                  ? `chữ & từ đến ${activeGoal.deadlineDate}`
-                  : `Hôm nay: ${todayLearned}/${goalProgress.dailyQuota} chữ mới`
-              }
-              paceLabel={`${goalProgress.dailyQuota} chữ/ngày`}
-              onTrack={onTrack}
-            />
-          )
-        })()}
+        {loadState === 'ready' &&
+          (() => {
+            const todayLearned =
+              ledgers.find((l) => l.studyDay === todayStudyDay)
+                ?.learnedNewCount ?? 0
+            const percent =
+              activeGoal?.mode === 'byDate' && goalProgress.targetAdditional
+                ? Math.round(
+                    (goalProgress.actualSinceEffective /
+                      goalProgress.targetAdditional) *
+                      100,
+                  )
+                : goalProgress.dailyQuota > 0
+                  ? Math.round((todayLearned / goalProgress.dailyQuota) * 100)
+                  : 0
+            const onTrack =
+              goalProgress.expectedCumulative === null
+                ? todayLearned >= goalProgress.dailyQuota
+                : goalProgress.actualSinceEffective >=
+                  goalProgress.expectedCumulative
+            return (
+              <div className={styles.goalBlock}>
+                <GoalRingCard
+                  hasGoal={Boolean(activeGoal)}
+                  percent={percent}
+                  targetLabel={
+                    activeGoal?.mode === 'byDate' &&
+                    goalProgress.targetAdditional
+                      ? `${goalProgress.targetAdditional}`
+                      : `${goalProgress.dailyQuota}`
+                  }
+                  targetDescription={
+                    activeGoal?.mode === 'byDate'
+                      ? 'chữ và từ trước'
+                      : 'chữ và từ mỗi ngày'
+                  }
+                  targetDate={
+                    activeGoal?.deadlineDate
+                      ? new Intl.DateTimeFormat(
+                          i18n.language === 'vi'
+                            ? 'vi-VN'
+                            : i18n.language === 'zh'
+                              ? 'zh-CN'
+                              : 'en-US',
+                          { month: 'long', day: 'numeric' },
+                        ).format(
+                          new Date(`${activeGoal.deadlineDate}T12:00:00`),
+                        )
+                      : undefined
+                  }
+                  paceLabel={
+                    activeGoal?.mode === 'byDate'
+                      ? `${goalProgress.dailyQuota} mỗi ngày`
+                      : `Hôm nay: ${todayLearned}/${goalProgress.dailyQuota}`
+                  }
+                  onTrack={onTrack}
+                />
+              </div>
+            )
+          })()}
 
         {/* 3. Endless Practice full-width dark card */}
         {loadState === 'ready' && (
@@ -268,22 +331,26 @@ export function HomePage() {
             type="button"
             disabled={isStarting}
             onClick={handleEndless}
-            className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-[20px] bg-[var(--qz-primary)] px-5 py-5 text-left text-[var(--qz-primary-contrast)] transition-opacity hover:opacity-92 disabled:opacity-50"
+            className={`${styles.actionCard} ${styles.endlessCard}`}
           >
-            <div className="flex items-center gap-3.5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-white/15">
-                <InfinityIcon size={22} />
+            <div className={styles.actionCopy}>
+              <span className={styles.actionIcon}>
+                <InfinityIcon size={28} aria-hidden="true" />
               </span>
               <div>
-                <div className="text-[16.5px] font-semibold">Luyện tự do</div>
-                <div className="mt-0.5 text-[13px] opacity-80">
+                <div className={styles.actionTitle}>Luyện tự do</div>
+                <div className={styles.actionSubtitle}>
                   {learnedIds.size > 0
                     ? `Luyện ${learnedIds.size} mục đã học`
                     : 'Học chữ đầu tiên để mở'}
                 </div>
               </div>
             </div>
-            <ChevronRight size={20} className="shrink-0 opacity-80" />
+            <ChevronRight
+              size={26}
+              className={styles.chevron}
+              aria-hidden="true"
+            />
           </button>
         )}
 
@@ -291,48 +358,54 @@ export function HomePage() {
         {loadState === 'ready' && (
           <Link
             to="/dictionary"
-            className="flex items-center justify-between gap-3 rounded-[20px] border border-[var(--qz-border)] bg-[var(--qz-surface)] px-5 py-4 text-[var(--qz-text)] no-underline transition-colors hover:bg-[var(--qz-surface-muted)]"
+            className={`${styles.actionCard} ${styles.searchCard}`}
           >
-            <div className="flex items-center gap-3.5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[var(--qz-surface-muted)] text-[var(--qz-text)]">
-                <Search size={20} />
+            <div className={styles.actionCopy}>
+              <span className={styles.actionIcon}>
+                <Search size={25} aria-hidden="true" />
               </span>
               <div>
-                <div className="text-[16px] font-semibold">Tra cứu chữ</div>
-                <div className="mt-0.5 text-[13px] text-[var(--qz-text-secondary)]">
+                <div className={styles.actionTitle}>Tra cứu chữ</div>
+                <div className={styles.actionSubtitle}>
                   Tìm theo Pinyin, chữ Hán hoặc nghĩa
                 </div>
               </div>
             </div>
-            <ChevronRight size={20} className="shrink-0 text-[var(--qz-text-secondary)]" />
+            <ChevronRight
+              size={26}
+              className={styles.chevron}
+              aria-hidden="true"
+            />
           </Link>
         )}
 
-        {/* 5. Recent Sets (only when real history exists) */}
-        {loadState === 'ready' && hasRealHistory && (
-          <section className="space-y-2 pt-2">
-            <h2 className="text-[15.5px] font-bold tracking-tight">{t('home.recentSets')}</h2>
-            <Link
-              to={`/sets/${BASIC_SET.id}`}
-              className="flex items-center justify-between gap-3 rounded-[18px] border border-[var(--qz-border)] bg-[var(--qz-surface)] p-4 no-underline transition-colors hover:bg-[var(--qz-surface-muted)]"
-            >
-              <div className="flex items-center gap-3.5">
-                <span className="qz-hanzi-serif flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] bg-[var(--qz-surface-muted)] text-[26px] font-semibold text-[var(--qz-text)]">
+        {/* 5. Recent Sets */}
+        {loadState === 'ready' && showRecentBasicSet && (
+          <section className={styles.recent}>
+            <h2>{t('home.recentSets')}</h2>
+            <Link to={`/sets/${BASIC_SET.id}`} className={styles.recentCard}>
+              <div className={styles.recentCopy}>
+                <span className={`${styles.recentHanzi} qz-hanzi-serif`}>
                   {BASIC_SET.coverChar}
                 </span>
                 <div>
-                  <div className="text-[15px] font-semibold text-[var(--qz-text)]">
-                    {i18n.language === 'en' ? BASIC_SET.titleEn : BASIC_SET.titleVi}
+                  <div className={styles.recentTitle}>
+                    {i18n.language === 'en'
+                      ? BASIC_SET.titleEn
+                      : BASIC_SET.titleVi}
                   </div>
-                  <div className="whitespace-nowrap text-[12.5px] text-[var(--qz-text-secondary)]">
-                    {t('sets.learnedProgress', {
-                      learned: BASIC_SET.items.filter((i) => learnedIds.has(i.id)).length,
-                      total: BASIC_SET.items.length,
-                    })}
+                  <div className={styles.recentSubtitle}>
+                    {i18n.language === 'en'
+                      ? `${BASIC_SET.items.length} cards`
+                      : `${BASIC_SET.items.length} thẻ`}
                   </div>
                 </div>
               </div>
-              <ChevronRight size={18} className="shrink-0 text-[var(--qz-text-secondary)]" />
+              <ChevronRight
+                size={26}
+                className={styles.chevron}
+                aria-hidden="true"
+              />
             </Link>
           </section>
         )}

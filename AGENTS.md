@@ -12,3 +12,4 @@
 - Ảnh trong `docs/phase-00/images/` chỉ dùng để đối chiếu thiết kế, không import hoặc copy vào bundle ứng dụng.
 - Không cài telemetry hay đòi đăng nhập/tạo hồ sơ khi mở ứng dụng lần đầu.
 - Mặc định UI tiếng Việt, hệ chữ Giản thể, theme Rice Paper (`#F7F3E8` / `#111111`).
+- Khi tiếp tục tái tạo hoặc đối chiếu giao diện Zishu, dùng quy trình tại `.agents/skills/clone-website/SKILL.md` trong chính repo Quanzi. Giữ ứng dụng Vite hiện có; repo template Next.js nằm riêng ngoài Quanzi.

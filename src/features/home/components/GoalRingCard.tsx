@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom'
-import { Card } from '../../../components/ui/Card'
+import styles from './GoalRingCard.module.scss'
 
 export interface GoalRingCardProps {
   hasGoal: boolean
   percent: number
   targetLabel: string
-  subtitle: string
+  targetDescription: string
+  targetDate?: string
   paceLabel: string
   onTrack?: boolean
 }
@@ -14,75 +15,82 @@ export function GoalRingCard({
   hasGoal,
   percent,
   targetLabel,
-  subtitle,
+  targetDescription,
+  targetDate,
   paceLabel,
   onTrack = true,
 }: GoalRingCardProps) {
   const clamped = Math.max(0, Math.min(100, Math.round(percent)))
-  const radius = 28
+  const radius = 68
   const circumference = 2 * Math.PI * radius
   const dashOffset = circumference - (clamped / 100) * circumference
 
   return (
-    <Link to="/progress" className="block no-underline">
-      <Card className="flex items-center justify-between gap-4 transition-colors hover:bg-[var(--qz-surface-muted)]">
-        <div className="min-w-0 space-y-1">
-          {hasGoal ? (
-            <>
-              <div className="qz-tabular text-[26px] font-bold leading-none text-[var(--qz-text)]">
-                {targetLabel}
-              </div>
-              <div className="text-[13px] text-[var(--qz-text-secondary)]">{subtitle}</div>
-              <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[12px]">
-                <span className="text-[var(--qz-text-secondary)]">{paceLabel}</span>
-                <span className="rounded-full bg-[var(--qz-surface-muted)] px-2 py-0.5 font-medium text-[var(--qz-text)]">
-                  {onTrack ? 'đúng tiến độ' : 'cần cố gắng'}
-                </span>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="text-[15.5px] font-semibold text-[var(--qz-text)]">
-                Chưa đặt mục tiêu
-              </div>
-              <div className="text-[13px] text-[var(--qz-text-secondary)]">
-                Chạm để thiết lập nhịp học mỗi ngày
-              </div>
-            </>
-          )}
-        </div>
+    <Link to="/progress" className={styles.card}>
+      <div className={styles.copy}>
+        {hasGoal ? (
+          <>
+            <strong className={styles.target}>{targetLabel}</strong>
+            <span className={styles.description}>{targetDescription}</span>
+            {targetDate && (
+              <strong className={styles.date}>{targetDate}</strong>
+            )}
+            <span className={styles.pace}>{paceLabel}</span>
+          </>
+        ) : (
+          <>
+            <strong className={styles.unsetTitle}>Chưa đặt mục tiêu</strong>
+            <span className={styles.description}>
+              Chạm để thiết lập nhịp học mỗi ngày
+            </span>
+          </>
+        )}
+      </div>
 
-        <div className="relative flex h-[72px] w-[72px] shrink-0 items-center justify-center">
-          <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
+      <div
+        className={styles.ring}
+        aria-label={
+          hasGoal ? `Đã đạt ${clamped}% mục tiêu` : 'Chưa có mục tiêu'
+        }
+      >
+        <svg viewBox="0 0 152 152" aria-hidden="true">
+          <circle
+            cx="76"
+            cy="76"
+            r={radius}
+            fill="none"
+            stroke="var(--qz-grid)"
+            strokeWidth="7"
+          />
+          {hasGoal && clamped > 0 && (
             <circle
-              cx="36"
-              cy="36"
-              r={radius}
-              fill="none"
-              stroke="var(--qz-surface-muted)"
-              strokeWidth="6"
-            />
-            <circle
-              cx="36"
-              cy="36"
+              cx="76"
+              cy="76"
               r={radius}
               fill="none"
               stroke="var(--qz-primary)"
-              strokeWidth="6"
+              strokeWidth="7"
               strokeLinecap="round"
               strokeDasharray={circumference}
               strokeDashoffset={dashOffset}
-              transform="rotate(-90 36 36)"
+              transform="rotate(-90 76 76)"
             />
-          </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center leading-tight">
-            <span className="qz-tabular text-[15px] font-bold text-[var(--qz-text)]">
-              {hasGoal ? `${clamped}%` : '—'}
+          )}
+        </svg>
+        <div className={styles.ringContent}>
+          <strong className={styles.percent}>
+            {hasGoal ? `${clamped}%` : '—'}
+          </strong>
+          <span className={styles.there}>
+            {hasGoal ? 'đã đạt' : 'mục tiêu'}
+          </span>
+          {hasGoal && (
+            <span className={styles.status}>
+              {onTrack ? 'đúng tiến độ' : 'cần cố gắng'}
             </span>
-            <span className="text-[10px] text-[var(--qz-text-secondary)]">đạt</span>
-          </div>
+          )}
         </div>
-      </Card>
+      </div>
     </Link>
   )
 }

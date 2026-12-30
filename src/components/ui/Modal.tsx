@@ -6,7 +6,7 @@ import { registerOverlay } from './overlayStack'
 export interface ModalProps {
   open: boolean
   onClose: () => void
-  title?: string
+  title?: ReactNode
   showCloseButton?: boolean
   maxWidthClass?: string
   children: ReactNode
@@ -41,7 +41,10 @@ export function Modal({
 
     // Focus container gently without stealing focus from an explicit input inside
     requestAnimationFrame(() => {
-      if (dialogRef.current && !dialogRef.current.contains(document.activeElement)) {
+      if (
+        dialogRef.current &&
+        !dialogRef.current.contains(document.activeElement)
+      ) {
         dialogRef.current.focus()
       }
     })
@@ -75,7 +78,10 @@ export function Modal({
         {(title || headerRight || showCloseButton) && (
           <div className="mb-3 flex items-center justify-between gap-2">
             {title && (
-              <h2 id={titleId} className="truncate text-[18px] font-semibold tracking-tight">
+              <h2
+                id={titleId}
+                className="truncate text-[18px] font-semibold tracking-tight"
+              >
                 {title}
               </h2>
             )}

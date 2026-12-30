@@ -1,4 +1,4 @@
-@use '../../styles/mixins' as *;
+@use "../../styles/mixins" as *;
 
 .shell {
   min-height: 100dvh;
@@ -103,6 +103,48 @@
   }
 }
 
+.homeHeader {
+  position: relative;
+
+  .avatar {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+.homeMain {
+  width: calc(100% - 32px);
+  max-width: var(--qz-home-col);
+  padding: 16px 0 calc(var(--qz-tabbar-h) + 28px);
+}
+
+.setsHeader {
+  flex-shrink: 0;
+
+  @include tablet-landscape {
+    padding: 0 16px;
+  }
+}
+
+.setsShell {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.setsMain {
+  flex: none;
+  width: 100%;
+  max-width: none;
+  height: calc(100dvh - var(--qz-header-h) - var(--qz-tabbar-h));
+  min-height: 0;
+  padding: 16px 16px 0;
+  overflow: hidden;
+
+  @include tablet-landscape {
+    padding: 16px 16px 0;
+  }
+}
+
 .tabBar {
   position: fixed;
   left: 0;
@@ -116,6 +158,14 @@
   align-items: center;
   justify-content: space-around;
   z-index: 30;
+}
+
+.homeTabBar {
+  border-top: 0;
+
+  .tabLinkActive .tabIconWrap {
+    background-color: var(--qz-border);
+  }
 }
 
 .tabLink {

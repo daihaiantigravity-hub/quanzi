@@ -6,13 +6,15 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 32px;
+  transform: translateY(8px);
 
   @include tablet-landscape {
     display: grid;
     grid-template-columns: minmax(340px, 470px) minmax(300px, 1fr);
     align-items: center;
     gap: 40px;
+    transform: translateY(18px);
   }
 }
 
@@ -39,6 +41,12 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
+}
+
+@media (max-width: 767px) {
+  .sideCol {
+    margin-top: 28px;
+  }
 }
 
 .infoDesktop {

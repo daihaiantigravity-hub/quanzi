@@ -23,6 +23,7 @@
     "dexie-react-hooks": "^4.4.0",
     "hanzi-writer": "^3.7.3",
     "i18next": "^26.7.2",
+    "konsta": "^5.6.0",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

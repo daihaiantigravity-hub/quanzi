@@ -15,10 +15,12 @@ import { useNavigate } from 'react-router-dom'
 import { AppShell } from '../../../components/layout/AppShell'
 import { BottomSheet } from '../../../components/ui/BottomSheet'
 import { Button } from '../../../components/ui/Button'
-import { Card } from '../../../components/ui/Card'
 import { Modal } from '../../../components/ui/Modal'
 import { usePreferencesStore } from '../../../core/preferences/preferencesStore'
-import { parseCustomText, type TokenizeMode } from '../../../core/sets/customTextParser'
+import {
+  parseCustomText,
+  type TokenizeMode,
+} from '../../../core/sets/customTextParser'
 import { STUDY_SETS } from '../../../data/basicSet'
 import {
   compactToPracticeItem,
@@ -36,9 +38,23 @@ import type {
   ItemProgressRecord,
 } from '../../../types/domain.types'
 import { cn } from '../../../utils/cn'
+import { HanziCover } from '../components/HanziCover'
 import { ConfirmDialog } from '../../writing/components/ConfirmDialog/ConfirmDialog'
 import { useWritingDemoStore } from '../../writing/stores/writingDemo.store'
-import { SetPreviewModal, type SetPreviewChip } from '../components/SetPreviewModal'
+import {
+  SetPreviewModal,
+  type SetPreviewChip,
+} from '../components/SetPreviewModal'
+import styles from './SetsPage.module.scss'
+
+const HSK_NUMERALS: Record<string, string> = {
+  n1: '一',
+  n2: '二',
+  n3: '三',
+  n4: '四',
+  n5: '五',
+  n6: '六',
+}
 
 function makeId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
@@ -66,7 +82,9 @@ export function SetsPage() {
   const [progress, setProgress] = useState<ItemProgressRecord[]>([])
   const [customDecks, setCustomDecks] = useState<CustomDeckRecord[]>([])
   const [folders, setFolders] = useState<FolderRecord[]>([])
-  const [memberCounts, setMemberCounts] = useState<Record<string, { total: number; known: number }>>({})
+  const [memberCounts, setMemberCounts] = useState<
+    Record<string, { total: number; known: number }>
+  >({})
   const [hskSets, setHskSets] = useState<HskCatalogSetMeta[]>([])
   const [hskStandard, setHskStandard] = useState<'hsk3' | 'hsk2'>('hsk3')
   const [loaded, setLoaded] = useState(false)
@@ -79,9 +97,14 @@ export function SetsPage() {
   const [preview, setPreview] = useState<PreviewState | null>(null)
   const [confirmMarkAllPreview, setConfirmMarkAllPreview] = useState(false)
   const [createSheetOpen, setCreateSheetOpen] = useState(false)
-  const [deckMenuTarget, setDeckMenuTarget] = useState<CustomDeckRecord | null>(null)
-  const [confirmDeleteTarget, setConfirmDeleteTarget] = useState<CustomDeckRecord | null>(null)
-  const [renameTarget, setRenameTarget] = useState<CustomDeckRecord | null>(null)
+  const [deckMenuTarget, setDeckMenuTarget] = useState<CustomDeckRecord | null>(
+    null,
+  )
+  const [confirmDeleteTarget, setConfirmDeleteTarget] =
+    useState<CustomDeckRecord | null>(null)
+  const [renameTarget, setRenameTarget] = useState<CustomDeckRecord | null>(
+    null,
+  )
   const [renameDraft, setRenameDraft] = useState('')
 
   // Folder / Create Set dialogs
@@ -203,7 +226,8 @@ export function SetsPage() {
       id: set.id,
       kind: 'builtin',
       title: i18n.language === 'en' ? set.titleEn : set.titleVi,
-      description: i18n.language === 'en' ? set.descriptionEn : set.descriptionVi,
+      description:
+        i18n.language === 'en' ? set.descriptionEn : set.descriptionVi,
       totalCount: set.items.length,
       learnedCount: learned,
       chips: set.items.slice(0, 10).map((i) => ({
@@ -297,7 +321,9 @@ export function SetsPage() {
       setShowFolderModal(false)
       await reload()
     } catch (err) {
-      setFolderError(err instanceof Error ? err.message : 'Không tạo được thư mục.')
+      setFolderError(
+        err instanceof Error ? err.message : 'Không tạo được thư mục.',
+      )
     }
   }
 
@@ -306,14 +332,23 @@ export function SetsPage() {
     setSaveError(null)
     const now = Date.now()
     const deckId = makeId('deck')
-    const allTokens = [...parsedPreview.validTokens, ...parsedPreview.missingStrokeTokens]
+    const allTokens = [
+      ...parsedPreview.validTokens,
+      ...parsedPreview.missingStrokeTokens,
+    ]
     const cardIds: string[] = []
     const customEntries: CustomEntryRecord[] = []
 
     for (const tok of allTokens) {
-      const lex = STARTER_LEXICON.find((e) => e.simplified === tok.text || e.traditional === tok.text)
+      const lex = STARTER_LEXICON.find(
+        (e) => e.simplified === tok.text || e.traditional === tok.text,
+      )
       if (lex) {
-        cardIds.push(lex.simplified === tok.text ? `basic-${lex.simplified}` : `trad-${lex.traditional}`)
+        cardIds.push(
+          lex.simplified === tok.text
+            ? `basic-${lex.simplified}`
+            : `trad-${lex.traditional}`,
+        )
       } else {
         const customId = `custom-${tok.text}`
         cardIds.push(customId)
@@ -350,7 +385,9 @@ export function SetsPage() {
       await reload()
       navigate(`/sets/${deckId}`)
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : 'Không tạo được bộ chữ.')
+      setSaveError(
+        err instanceof Error ? err.message : 'Không tạo được bộ chữ.',
+      )
     }
   }
 
@@ -370,18 +407,27 @@ export function SetsPage() {
   const currentDecks = customDecks.filter((d) => d.parentId === activeFolderId)
   const activeFolder = folders.find((f) => f.folderId === activeFolderId)
   const qLower = pickerQuery.trim().toLowerCase()
+  const matchesQuery = (set: { titleVi: string; titleEn: string }) =>
+    !qLower ||
+    set.titleVi.toLowerCase().includes(qLower) ||
+    set.titleEn.toLowerCase().includes(qLower)
+  const filteredBasicSets = STUDY_SETS.filter(
+    (set) => (pickerMode || isSetVisible(set.id)) && matchesQuery(set),
+  )
+  const filteredHskSets = allStandardHsk.filter(
+    (set) => (pickerMode || isSetVisible(set.id)) && matchesQuery(set),
+  )
 
   return (
-    <AppShell>
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-[24px] font-bold tracking-tight">{t('sets.title')}</h1>
-          <div className="inline-flex rounded-full border border-[var(--qz-border)] bg-[var(--qz-surface)] p-0.5">
+    <AppShell variant="sets">
+      <div className={styles.page}>
+        <div className={styles.pageHeader}>
+          <h1>{t('sets.title')}</h1>
+          <div className={styles.tabs}>
             <button
               type="button"
               onClick={() => {
                 setTab('builtin')
-                setPickerMode(false)
               }}
               className={cn(
                 'min-h-[36px] cursor-pointer rounded-full px-3.5 text-[13px] font-medium transition-colors',
@@ -396,7 +442,6 @@ export function SetsPage() {
               type="button"
               onClick={() => {
                 setTab('custom')
-                setPickerMode(false)
               }}
               className={cn(
                 'min-h-[36px] cursor-pointer rounded-full px-3.5 text-[13px] font-medium transition-colors',
@@ -411,120 +456,40 @@ export function SetsPage() {
         </div>
 
         {tab === 'builtin' ? (
-          <div className="space-y-5 pb-16">
+          <div className={styles.builtin}>
             {pickerMode && (
-              <div className="relative flex items-center">
-                <Search size={16} className="pointer-events-none absolute left-3.5 text-[var(--qz-text-secondary)]" />
+              <div className={styles.searchBox}>
+                <Search
+                  size={16}
+                  className="pointer-events-none absolute left-3.5 text-[var(--qz-text-secondary)]"
+                />
                 <input
                   type="text"
                   value={pickerQuery}
                   onChange={(e) => setPickerQuery(e.target.value)}
                   placeholder="Tìm bộ chữ để hiển thị..."
-                  className="w-full rounded-full border border-[var(--qz-border)] bg-[var(--qz-surface)] py-2.5 pl-10 pr-4 text-[14px]"
+                  className={styles.searchInput}
                 />
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-              {STUDY_SETS.filter((s) => (pickerMode ? true : isSetVisible(s.id)))
-                .filter((s) => !qLower || s.titleVi.toLowerCase().includes(qLower) || s.titleEn.toLowerCase().includes(qLower))
-                .map((set) => {
-                  const total = set.items.length
-                  const learned = set.items.filter((i) => knownIds.has(i.id)).length
-                  const percent = total > 0 ? Math.round((learned / total) * 100) : 0
-                  const title = i18n.language === 'en' ? set.titleEn : set.titleVi
-                  const checked = isSetVisible(set.id)
-
-                  return (
-                    <button
-                      key={set.id}
-                      type="button"
-                      onClick={() =>
-                        pickerMode
-                          ? void toggleBuiltinVisibility(set.id)
-                          : openBuiltinPreview(set.id)
-                      }
-                      className="relative flex cursor-pointer flex-col justify-between rounded-[18px] border border-[var(--qz-border)] bg-[var(--qz-surface)] p-4 text-center transition-colors hover:border-[var(--qz-border-strong)] hover:bg-[var(--qz-surface-muted)]"
-                    >
-                      {pickerMode && (
-                        <span
-                          className={cn(
-                            'absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full border',
-                            checked
-                              ? 'border-[var(--qz-primary)] bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]'
-                              : 'border-[var(--qz-border-strong)] bg-[var(--qz-surface)]',
-                          )}
-                        >
-                          {checked && <Check size={14} />}
-                        </span>
-                      )}
-                      <div className="qz-hanzi-serif my-5 text-[52px] font-normal leading-none text-[var(--qz-text)]">
-                        {set.coverChar}
-                      </div>
-                      <div className="space-y-1.5">
-                        <div className="flex items-center justify-center gap-1 text-[15px] font-semibold text-[var(--qz-text)]">
-                          <span>{title}</span>
-                          {!pickerMode && <ArrowRight size={14} className="text-[var(--qz-text-secondary)]" />}
-                        </div>
-                        <div className="qz-tabular text-[12px] text-[var(--qz-text-secondary)]">
-                          {t('sets.cardsCount', { count: total })}
-                          {loaded && percent > 0 && ` · ${percent}%`}
-                        </div>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--qz-surface-muted)]" aria-hidden="true">
-                          <div className="h-full rounded-full bg-[var(--qz-primary)] transition-all" style={{ width: `${percent}%` }} />
-                        </div>
-                      </div>
-                    </button>
-                  )
-                })}
-            </div>
-
-            {hskSets.length > 0 && (
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-[16px] font-semibold text-[var(--qz-text)]">
-                    {hskStandard === 'hsk3' ? 'HSK 3.0' : 'HSK 2.0'}
-                  </h2>
-                  <div className="inline-flex rounded-full border border-[var(--qz-border)] bg-[var(--qz-surface)] p-0.5 text-[12px]">
-                    <button
-                      type="button"
-                      onClick={() => setHskStandard('hsk3')}
-                      className={cn(
-                        'cursor-pointer rounded-full px-2.5 py-1 font-medium',
-                        hskStandard === 'hsk3'
-                          ? 'bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]'
-                          : 'text-[var(--qz-text-secondary)]',
-                      )}
-                    >
-                      HSK 3.0
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setHskStandard('hsk2')}
-                      className={cn(
-                        'cursor-pointer rounded-full px-2.5 py-1 font-medium',
-                        hskStandard === 'hsk2'
-                          ? 'bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]'
-                          : 'text-[var(--qz-text-secondary)]',
-                      )}
-                    >
-                      HSK 2.0
-                    </button>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                  {allStandardHsk
-                    .filter((s) => (pickerMode ? true : isSetVisible(s.id)))
-                    .filter((s) => !qLower || s.titleVi.toLowerCase().includes(qLower) || s.titleEn.toLowerCase().includes(qLower))
-                    .map((set) => {
-                      const title = i18n.language === 'en' ? set.titleEn : set.titleVi
+            <div className={styles.catalogScroll}>
+              {filteredHskSets.length > 0 && (
+                <div className={styles.hskSection}>
+                  <div className={styles.setGrid}>
+                    {filteredHskSets.map((set) => {
+                      const title =
+                        i18n.language === 'en' ? set.titleEn : set.titleVi
                       const checked = isSetVisible(set.id)
-                      // HSK sets: count known items matching this set's prefix
-                      const hskLearnedCount = [...knownIds].filter((id) =>
-                        id.startsWith(`${set.id}-`) || id.startsWith(`hsk-${set.id}-`)
+                      const hskLearnedCount = [...knownIds].filter(
+                        (id) =>
+                          id.startsWith(`${set.id}-`) ||
+                          id.startsWith(`hsk-${set.id}-`),
                       ).length
-                      const hskPercent = set.count > 0 ? Math.round((hskLearnedCount / set.count) * 100) : 0
+                      const hskPercent =
+                        set.count > 0
+                          ? Math.round((hskLearnedCount / set.count) * 100)
+                          : 0
                       return (
                         <button
                           key={set.id}
@@ -534,7 +499,7 @@ export function SetsPage() {
                               ? void toggleBuiltinVisibility(set.id)
                               : void openHskPreview(set)
                           }
-                          className="relative flex cursor-pointer flex-col justify-between rounded-[18px] border border-[var(--qz-border)] bg-[var(--qz-surface)] p-4 text-center transition-colors hover:border-[var(--qz-border-strong)] hover:bg-[var(--qz-surface-muted)]"
+                          className={styles.setCard}
                         >
                           {pickerMode && (
                             <span
@@ -548,28 +513,146 @@ export function SetsPage() {
                               {checked && <Check size={14} />}
                             </span>
                           )}
-                          <div className="qz-hanzi-serif my-5 text-[52px] font-normal leading-none text-[var(--qz-text)]">
-                            {set.coverChar}
+                          <div className={styles.glyph}>
+                            <HanziCover
+                              character={
+                                HSK_NUMERALS[set.levelTag] ?? set.coverChar
+                              }
+                            />
                           </div>
-                          <div className="space-y-1.5">
-                            <div className="flex items-center justify-center gap-1 text-[15px] font-semibold text-[var(--qz-text)]">
+                          <div className={styles.cardFooter}>
+                            <div className={styles.cardTitle}>
                               <span>{title}</span>
-                              {!pickerMode && <ArrowRight size={14} className="text-[var(--qz-text-secondary)]" />}
                             </div>
                             <div className="qz-tabular text-[12px] text-[var(--qz-text-secondary)]">
                               {t('sets.cardsCount', { count: set.count })}
                               {loaded && hskPercent > 0 && ` · ${hskPercent}%`}
                             </div>
-                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--qz-surface-muted)]" aria-hidden="true">
-                              <div className="h-full rounded-full bg-[var(--qz-primary)]" style={{ width: `${hskPercent}%` }} />
+                            <div
+                              className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--qz-surface-muted)]"
+                              aria-hidden="true"
+                            >
+                              <div
+                                className="h-full rounded-full bg-[var(--qz-primary)]"
+                                style={{ width: `${hskPercent}%` }}
+                              />
                             </div>
                           </div>
                         </button>
                       )
                     })}
+                  </div>
+                  <div className={styles.standardHeader}>
+                    <h2 className="text-[16px] font-semibold text-[var(--qz-text)]">
+                      {hskStandard === 'hsk3' ? 'HSK 3.0' : 'HSK 2.0'}
+                    </h2>
+                    <div className="inline-flex rounded-full border border-[var(--qz-border)] bg-[var(--qz-surface)] p-0.5 text-[12px]">
+                      <button
+                        type="button"
+                        onClick={() => setHskStandard('hsk3')}
+                        className={cn(
+                          'cursor-pointer rounded-full px-2.5 py-1 font-medium',
+                          hskStandard === 'hsk3'
+                            ? 'bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]'
+                            : 'text-[var(--qz-text-secondary)]',
+                        )}
+                      >
+                        HSK 3.0
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setHskStandard('hsk2')}
+                        className={cn(
+                          'cursor-pointer rounded-full px-2.5 py-1 font-medium',
+                          hskStandard === 'hsk2'
+                            ? 'bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]'
+                            : 'text-[var(--qz-text-secondary)]',
+                        )}
+                      >
+                        HSK 2.0
+                      </button>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+
+              {filteredBasicSets.length > 0 && (
+                <div className={cn(styles.setGrid, styles.basicGrid)}>
+                  {filteredBasicSets.map((set) => {
+                    const total = set.items.length
+                    const learned = set.items.filter((i) =>
+                      knownIds.has(i.id),
+                    ).length
+                    const percent =
+                      total > 0 ? Math.round((learned / total) * 100) : 0
+                    const title =
+                      i18n.language === 'en' ? set.titleEn : set.titleVi
+                    const checked = isSetVisible(set.id)
+
+                    return (
+                      <button
+                        key={set.id}
+                        type="button"
+                        onClick={() =>
+                          pickerMode
+                            ? void toggleBuiltinVisibility(set.id)
+                            : openBuiltinPreview(set.id)
+                        }
+                        className={styles.setCard}
+                      >
+                        {pickerMode && (
+                          <span
+                            className={cn(
+                              'absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full border',
+                              checked
+                                ? 'border-[var(--qz-primary)] bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]'
+                                : 'border-[var(--qz-border-strong)] bg-[var(--qz-surface)]',
+                            )}
+                          >
+                            {checked && <Check size={14} />}
+                          </span>
+                        )}
+                        <div className={styles.glyph}>
+                          <HanziCover character={set.coverChar} />
+                        </div>
+                        <div className={styles.cardFooter}>
+                          <div className={styles.cardTitle}>
+                            <span>{title}</span>
+                            {!pickerMode && (
+                              <ArrowRight
+                                size={14}
+                                className="text-[var(--qz-text-secondary)]"
+                              />
+                            )}
+                          </div>
+                          <div className="qz-tabular text-[12px] text-[var(--qz-text-secondary)]">
+                            {t('sets.cardsCount', { count: total })}
+                            {loaded && percent > 0 && ` · ${percent}%`}
+                          </div>
+                          <div
+                            className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--qz-surface-muted)]"
+                            aria-hidden="true"
+                          >
+                            <div
+                              className="h-full rounded-full bg-[var(--qz-primary)] transition-all"
+                              style={{ width: `${percent}%` }}
+                            />
+                          </div>
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+
+              {pickerMode &&
+                filteredBasicSets.length === 0 &&
+                filteredHskSets.length === 0 && (
+                  <p className={styles.noResults}>
+                    Không tìm thấy bộ chữ phù hợp.
+                  </p>
+                )}
+            </div>
 
             {/* FAB Search / Set picker toggle */}
             <button
@@ -585,7 +668,7 @@ export function SetsPage() {
             </button>
           </div>
         ) : (
-          <div className="space-y-3 pb-16">
+          <div className={styles.customBody}>
             {activeFolder && (
               <button
                 type="button"
@@ -597,16 +680,22 @@ export function SetsPage() {
             )}
 
             {currentFolders.length === 0 && currentDecks.length === 0 ? (
-              <Card className="flex flex-col items-center gap-3 py-12 text-center">
+              <div className={styles.emptyState}>
                 <Folder size={32} className="text-[var(--qz-text-secondary)]" />
-                <div className="text-[16px] font-semibold">Chưa có bộ cá nhân</div>
+                <div className="text-[16px] font-semibold">
+                  Chưa có bộ cá nhân
+                </div>
                 <p className="max-w-[250px] text-[13.5px] text-[var(--qz-text-secondary)]">
                   Tạo bộ chữ riêng từ danh sách từ vựng bạn đang học.
                 </p>
-                <Button variant="primary" className="rounded-full" onClick={() => setShowCreateSet(true)}>
+                <Button
+                  variant="primary"
+                  className="rounded-full"
+                  onClick={() => setShowCreateSet(true)}
+                >
                   Tạo bộ đầu tiên
                 </Button>
-              </Card>
+              </div>
             ) : (
               <div className="space-y-2.5">
                 {currentFolders.map((f) => (
@@ -619,7 +708,10 @@ export function SetsPage() {
                       onClick={() => setActiveFolderId(f.folderId)}
                       className="flex flex-1 cursor-pointer items-center gap-3 text-left"
                     >
-                      <Folder size={20} className="text-[var(--qz-text-secondary)]" />
+                      <Folder
+                        size={20}
+                        className="text-[var(--qz-text-secondary)]"
+                      />
                       <span className="font-semibold">{f.name}</span>
                     </button>
                     <button
@@ -631,15 +723,24 @@ export function SetsPage() {
                       }}
                       className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--qz-surface-muted)]"
                     >
-                      <Trash2 size={15} className="text-[var(--qz-text-secondary)]" />
+                      <Trash2
+                        size={15}
+                        className="text-[var(--qz-text-secondary)]"
+                      />
                     </button>
                   </div>
                 ))}
 
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <div className={styles.setGrid}>
                   {currentDecks.map((d) => {
-                    const stats = memberCounts[d.deckId] ?? { total: 0, known: 0 }
-                    const pct = stats.total > 0 ? Math.round((stats.known / stats.total) * 100) : 0
+                    const stats = memberCounts[d.deckId] ?? {
+                      total: 0,
+                      known: 0,
+                    }
+                    const pct =
+                      stats.total > 0
+                        ? Math.round((stats.known / stats.total) * 100)
+                        : 0
                     return (
                       <div
                         key={d.deckId}
@@ -713,7 +814,11 @@ export function SetsPage() {
       />
 
       {/* Custom Create Menu Bottom Sheet (D08) */}
-      <BottomSheet open={createSheetOpen} onClose={() => setCreateSheetOpen(false)} title="Tạo mới">
+      <BottomSheet
+        open={createSheetOpen}
+        onClose={() => setCreateSheetOpen(false)}
+        title="Tạo mới"
+      >
         <div className="space-y-1">
           <button
             type="button"
@@ -775,7 +880,9 @@ export function SetsPage() {
             type="button"
             onClick={async () => {
               if (!deckMenuTarget) return
-              const members = await studyRepository.listDeckMemberships(deckMenuTarget.deckId)
+              const members = await studyRepository.listDeckMemberships(
+                deckMenuTarget.deckId,
+              )
               await studyRepository.declareKnownBatch({
                 itemIds: members.map((m) => m.cardId),
                 script,
@@ -824,12 +931,24 @@ export function SetsPage() {
             maxLength={80}
             className="w-full rounded-[12px] border border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] px-3 py-2.5 text-[14px]"
           />
-          {folderError && <p className="text-[12.5px] text-[var(--qz-error)]">{folderError}</p>}
+          {folderError && (
+            <p className="text-[12.5px] text-[var(--qz-error)]">
+              {folderError}
+            </p>
+          )}
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" size="sm" onClick={() => setShowFolderModal(false)}>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setShowFolderModal(false)}
+            >
               Hủy
             </Button>
-            <Button variant="primary" size="sm" onClick={() => void handleCreateFolder()}>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => void handleCreateFolder()}
+            >
               Tạo thư mục
             </Button>
           </div>
@@ -853,10 +972,18 @@ export function SetsPage() {
             className="w-full rounded-[12px] border border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] px-3 py-2.5 text-[14px]"
           />
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" size="sm" onClick={() => setRenameTarget(null)}>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setRenameTarget(null)}
+            >
               Hủy
             </Button>
-            <Button variant="primary" size="sm" onClick={() => void handleRenameDeck()}>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => void handleRenameDeck()}
+            >
               Lưu
             </Button>
           </div>
@@ -912,7 +1039,9 @@ export function SetsPage() {
           </div>
 
           <div className="space-y-1">
-            <label className="text-[13px] font-medium">Dùng dấu phẩy cho từ ghép.</label>
+            <label className="text-[13px] font-medium">
+              Dùng dấu phẩy cho từ ghép.
+            </label>
             <textarea
               rows={4}
               value={setRawText}
@@ -929,14 +1058,17 @@ export function SetsPage() {
               ) : (
                 <>
                   <div>
-                    <strong>Hợp lệ:</strong> {parsedPreview.validTokens.length} thẻ
+                    <strong>Hợp lệ:</strong> {parsedPreview.validTokens.length}{' '}
+                    thẻ
                   </div>
                   <div>
-                    <strong>Trùng (đã lọc):</strong> {parsedPreview.duplicateCount}
+                    <strong>Trùng (đã lọc):</strong>{' '}
+                    {parsedPreview.duplicateCount}
                   </div>
                   {parsedPreview.missingStrokeTokens.length > 0 && (
                     <div className="text-[var(--qz-warning)]">
-                      <strong>Thiếu nét:</strong> {parsedPreview.missingStrokeTokens.length} mục
+                      <strong>Thiếu nét:</strong>{' '}
+                      {parsedPreview.missingStrokeTokens.length} mục
                     </div>
                   )}
                 </>
@@ -944,10 +1076,16 @@ export function SetsPage() {
             </div>
           )}
 
-          {saveError && <p className="text-[12.5px] text-[var(--qz-error)]">{saveError}</p>}
+          {saveError && (
+            <p className="text-[12.5px] text-[var(--qz-error)]">{saveError}</p>
+          )}
 
           <div className="flex justify-end gap-2 pt-1">
-            <Button variant="secondary" size="sm" onClick={() => setShowCreateSet(false)}>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setShowCreateSet(false)}
+            >
               Hủy
             </Button>
             <Button
@@ -972,7 +1110,10 @@ export function SetsPage() {
         onConfirm={async () => {
           setConfirmMarkAllPreview(false)
           if (preview) {
-            await studyRepository.declareKnownBatch({ itemIds: preview.itemIds, script })
+            await studyRepository.declareKnownBatch({
+              itemIds: preview.itemIds,
+              script,
+            })
             await reload()
             setPreview(null)
           }
@@ -988,7 +1129,9 @@ export function SetsPage() {
         onCancel={() => setConfirmDeleteTarget(null)}
         onConfirm={async () => {
           if (confirmDeleteTarget) {
-            await studyRepository.deleteCustomDeckKeepProgress(confirmDeleteTarget.deckId)
+            await studyRepository.deleteCustomDeckKeepProgress(
+              confirmDeleteTarget.deckId,
+            )
           }
           setConfirmDeleteTarget(null)
           await reload()

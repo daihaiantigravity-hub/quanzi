@@ -3,8 +3,14 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { usePreferencesStore } from '../../core/preferences/preferencesStore'
-import { computeEffectiveGoalProgress, computeGoalStreak } from '../../core/srs/goalsAndStats'
-import { DEFAULT_STUDY_TIMEZONE, getStudyDay } from '../../core/srs/studyCalendar'
+import {
+  computeEffectiveGoalProgress,
+  computeGoalStreak,
+} from '../../core/srs/goalsAndStats'
+import {
+  DEFAULT_STUDY_TIMEZONE,
+  getStudyDay,
+} from '../../core/srs/studyCalendar'
 import { studyRepository } from '../../database/repositories/studyRepository'
 import { StreakDialog } from '../../features/home/components/StreakDialog'
 import { cn } from '../../utils/cn'
@@ -14,13 +20,18 @@ import { ProfileDrawer } from './ProfileDrawer'
 export interface AppShellProps {
   children: ReactNode
   mainClassName?: string
+  variant?: 'default' | 'home' | 'sets'
 }
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>
 }
 
-export function AppShell({ children, mainClassName }: AppShellProps) {
+export function AppShell({
+  children,
+  mainClassName,
+  variant = 'default',
+}: AppShellProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const displayName = usePreferencesStore((s) => s.profileDisplayName)
@@ -28,7 +39,8 @@ export function AppShell({ children, mainClassName }: AppShellProps) {
 
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [streakOpen, setStreakOpen] = useState(false)
-  const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null)
+  const [installEvent, setInstallEvent] =
+    useState<BeforeInstallPromptEvent | null>(null)
   const [streakInfo, setStreakInfo] = useState({
     current: 0,
     best: 0,
@@ -88,8 +100,14 @@ export function AppShell({ children, mainClassName }: AppShellProps) {
   const initial = (displayName.trim()[0] ?? '全').toUpperCase()
 
   return (
-    <div className={styles.shell}>
-      <header className={styles.header}>
+    <div className={cn(styles.shell, variant === 'sets' && styles.setsShell)}>
+      <header
+        className={cn(
+          styles.header,
+          variant === 'home' && styles.homeHeader,
+          variant === 'sets' && styles.setsHeader,
+        )}
+      >
         <div className={styles.brandGroup}>
           <button
             type="button"
@@ -131,12 +149,26 @@ export function AppShell({ children, mainClassName }: AppShellProps) {
         </div>
       </header>
 
-      <main className={cn(styles.main, mainClassName)}>{children}</main>
+      <main
+        className={cn(
+          styles.main,
+          variant === 'home' && styles.homeMain,
+          variant === 'sets' && styles.setsMain,
+          mainClassName,
+        )}
+      >
+        {children}
+      </main>
 
-      <nav className={styles.tabBar} aria-label={t('nav.primaryNavAria')}>
+      <nav
+        className={cn(styles.tabBar, variant === 'home' && styles.homeTabBar)}
+        aria-label={t('nav.primaryNavAria')}
+      >
         <NavLink
           to="/home"
-          className={({ isActive }) => cn(styles.tabLink, isActive && styles.tabLinkActive)}
+          className={({ isActive }) =>
+            cn(styles.tabLink, isActive && styles.tabLinkActive)
+          }
         >
           <span className={styles.tabIconWrap}>
             <Home size={20} strokeWidth={2} />
@@ -146,7 +178,9 @@ export function AppShell({ children, mainClassName }: AppShellProps) {
 
         <NavLink
           to="/sets"
-          className={({ isActive }) => cn(styles.tabLink, isActive && styles.tabLinkActive)}
+          className={({ isActive }) =>
+            cn(styles.tabLink, isActive && styles.tabLinkActive)
+          }
         >
           <span className={styles.tabIconWrap}>
             <Folder size={20} strokeWidth={2} />
@@ -156,7 +190,9 @@ export function AppShell({ children, mainClassName }: AppShellProps) {
 
         <NavLink
           to="/progress"
-          className={({ isActive }) => cn(styles.tabLink, isActive && styles.tabLinkActive)}
+          className={({ isActive }) =>
+            cn(styles.tabLink, isActive && styles.tabLinkActive)
+          }
         >
           <span className={styles.tabIconWrap}>
             <BarChart3 size={20} strokeWidth={2} />

@@ -1,6 +1,6 @@
-import { Flame } from 'lucide-react'
-import { Button } from '../../../components/ui/Button'
+import { Flame, Info } from 'lucide-react'
 import { Modal } from '../../../components/ui/Modal'
+import styles from './StreakDialog.module.scss'
 
 export interface StreakDialogProps {
   open: boolean
@@ -24,37 +24,38 @@ export function StreakDialog({
   const remaining = Math.max(0, dailyQuota - learnedToday)
 
   return (
-    <Modal open={open} onClose={onClose} title="Chuỗi ngày học" showCloseButton maxWidthClass="max-w-[340px]">
-      <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-[16px] bg-[var(--qz-surface-muted)] p-3.5 text-center">
-            <div className="flex items-center justify-center gap-1 text-[26px] font-bold">
-              <Flame size={22} className="text-[#C2410C]" />
-              <span className="qz-tabular">{currentStreak}</span>
-            </div>
-            <div className="mt-1 text-[12px] text-[var(--qz-text-secondary)]">Chuỗi hiện tại</div>
-          </div>
-          <div className="rounded-[16px] bg-[var(--qz-surface-muted)] p-3.5 text-center">
-            <div className="qz-tabular text-[26px] font-bold">{bestStreak}</div>
-            <div className="mt-1 text-[12px] text-[var(--qz-text-secondary)]">Kỷ lục</div>
-          </div>
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={
+        <span className={styles.title}>
+          <Flame size={21} fill="currentColor" aria-hidden="true" />
+          Chuỗi ngày học
+        </span>
+      }
+      maxWidthClass="max-w-[310px]"
+      className={styles.dialog}
+    >
+      <div className={styles.body}>
+        <p>Chuỗi hiện tại: {currentStreak} ngày</p>
+        <p>Kỷ lục: {bestStreak} ngày</p>
+
+        <div className={styles.notice}>
+          <Info size={17} aria-hidden="true" />
+          <span>
+            {!hasActiveGoal
+              ? 'Đặt mục tiêu trong mục Tiến độ để bắt đầu theo dõi chuỗi ngày học.'
+              : remaining === 0
+                ? 'Bạn đã hoàn thành mục tiêu hôm nay!'
+                : `Học thêm ${remaining} chữ/từ mới hôm nay để giữ chuỗi.`}
+          </span>
         </div>
 
-        <div className="rounded-[14px] border border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] p-3 text-[13.5px] leading-relaxed">
-          {!hasActiveGoal
-            ? 'Đặt mục tiêu hàng ngày trong mục Tiến độ để bắt đầu theo dõi chuỗi ngày học.'
-            : remaining === 0
-              ? 'Bạn đã hoàn thành mục tiêu hôm nay!'
-              : `Học thêm ${remaining} chữ/từ mới hôm nay để giữ chuỗi.`}
-        </div>
+        <p className={styles.note}>Dựa trên mục tiêu tiến độ của bạn</p>
 
-        <p className="text-[12px] text-[var(--qz-text-secondary)]">
-          Dựa trên mục tiêu tiến độ của bạn. Ngày học mới bắt đầu lúc 04:00 sáng.
-        </p>
-
-        <Button variant="primary" className="w-full rounded-full" onClick={onClose}>
+        <button type="button" className={styles.close} onClick={onClose}>
           Đóng
-        </Button>
+        </button>
       </div>
     </Modal>
   )

@@ -18,13 +18,17 @@ describe('AppShell, HomePage & SetsPage (PR3/PR4/PR5)', () => {
     )
 
     expect(screen.getByText('Quánzì')).toBeInTheDocument()
-    const nav = within(screen.getByRole('navigation', { name: 'Điều hướng chính' }))
+    const nav = within(
+      screen.getByRole('navigation', { name: 'Điều hướng chính' }),
+    )
     expect(nav.getByRole('link', { name: 'Trang chủ' })).toBeInTheDocument()
     expect(nav.getByRole('link', { name: 'Bộ chữ' })).toBeInTheDocument()
     expect(nav.getByRole('link', { name: 'Tiến độ' })).toBeInTheDocument()
 
     expect(await screen.findByText('Bắt đầu học: Cơ bản')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Tôi đã biết một số chữ' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Tôi đã biết một số chữ' }),
+    ).toBeInTheDocument()
     expect(screen.getByText('Luyện tự do')).toBeInTheDocument()
     expect(screen.getByText('Tra cứu chữ')).toBeInTheDocument()
     expect(screen.queryByText(/Sẵn sàng ngoại tuyến/i)).not.toBeInTheDocument()
@@ -44,9 +48,11 @@ describe('AppShell, HomePage & SetsPage (PR3/PR4/PR5)', () => {
       </MemoryRouter>,
     )
 
-    expect(await screen.findByText('Cơ bản (Gói khởi đầu)')).toBeInTheDocument()
+    expect(await screen.findByText('Cơ bản')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Thư viện' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Bộ của tôi/ })).toBeInTheDocument()
-    expect(await screen.findByText('0/13 đã học')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /Bộ của tôi/ }),
+    ).toBeInTheDocument()
+    expect(await screen.findByText('13 thẻ')).toBeInTheDocument()
   })
 })
