@@ -2,6 +2,7 @@ import { Activity, ChevronDown, ChevronUp, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { mapToleranceToLeniency } from '../../../../core/stroke-engine/strokeEngine.types'
+import { usePreferencesStore } from '../../../../core/preferences/preferencesStore'
 import { cn } from '../../../../utils/cn'
 import { useWritingDemoStore } from '../../stores/writingDemo.store'
 import styles from './M2Inspector.module.scss'
@@ -15,6 +16,7 @@ export function M2Inspector({ strokeCount, defaultOpen = false }: M2InspectorPro
   const { t } = useTranslation()
   const [open, setOpen] = useState(defaultOpen)
   const store = useWritingDemoStore()
+  const prefs = usePreferencesStore()
 
   return (
     <section className={styles.panel} aria-label={t('writing.inspector.title')}>
@@ -38,8 +40,8 @@ export function M2Inspector({ strokeCount, defaultOpen = false }: M2InspectorPro
             <label className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-[var(--qz-text)]">
               <input
                 type="checkbox"
-                checked={store.penOnly}
-                onChange={(e) => store.setPenOnly(e.target.checked)}
+                checked={prefs.penOnly}
+                onChange={(e) => void prefs.update('penOnly', e.target.checked)}
                 className="h-3.5 w-3.5 accent-[var(--qz-primary)]"
               />
               <span>{t('writing.settings.penOnly')}</span>
@@ -74,7 +76,7 @@ export function M2Inspector({ strokeCount, defaultOpen = false }: M2InspectorPro
             <div className={styles.metric}>
               <div className={styles.metricLabel}>{t('writing.inspector.leniency')}</div>
               <div className={styles.metricValue}>
-                {mapToleranceToLeniency(store.tolerancePercent)} ({store.tolerancePercent}%)
+                {mapToleranceToLeniency(prefs.tolerancePercent)} ({prefs.tolerancePercent}%)
               </div>
             </div>
           </div>

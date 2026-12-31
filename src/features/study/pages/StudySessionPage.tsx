@@ -34,6 +34,7 @@ import {
 } from "../../../data/hskCatalog";
 import { M2_CHAR_MAP } from "../../../data/m2Characters";
 import { studyRepository } from "../../../database/repositories/studyRepository";
+import { usePreferencesStore } from "../../../core/preferences/preferencesStore";
 import type {
   CommittedAttemptRecord,
   CustomEntryRecord,
@@ -84,6 +85,7 @@ export function StudySessionPage() {
   const returnTo =
     (location.state as { returnTo?: string } | null)?.returnTo ?? null;
   const prefs = useWritingDemoStore();
+  const writingPrefs = usePreferencesStore();
   const boardRef = useRef<WritingBoardHandle | null>(null);
 
   const [loadState, setLoadState] = useState<
@@ -196,10 +198,10 @@ export function StudySessionPage() {
         sess.mode === "review" ||
         sess.mode === "endless" ||
         initialStage === "memory"
-          ? prefs.writingMode
-          : prefs.writingMode === "selfCheck"
+          ? writingPrefs.writingMode
+          : writingPrefs.writingMode === "selfCheck"
             ? "guidedNeat"
-            : prefs.writingMode;
+            : writingPrefs.writingMode;
 
       revisionRef.current = sess.revision;
       cardStartedAtRef.current = Date.now() - (draft?.elapsedMs ?? 0);
@@ -237,7 +239,7 @@ export function StudySessionPage() {
       setPendingCommit(null);
       setLoadState("ready");
     },
-    [prefs.writingMode],
+    [writingPrefs.writingMode],
   );
 
   const reloadSessionNow = useCallback(async () => {
@@ -509,10 +511,10 @@ export function StudySessionPage() {
           session.mode === "review" ||
           session.mode === "endless" ||
           nextStage === "memory"
-            ? prefs.writingMode
-            : prefs.writingMode === "selfCheck"
+            ? writingPrefs.writingMode
+            : writingPrefs.writingMode === "selfCheck"
               ? "guidedNeat"
-              : prefs.writingMode;
+              : writingPrefs.writingMode;
 
         cardStartedAtRef.current = Date.now();
         setSession((prev) =>
@@ -551,7 +553,7 @@ export function StudySessionPage() {
         isCommittingRef.current = false;
       }
     },
-    [session, interaction.writingMode, navigate, prefs.writingMode, t],
+    [session, interaction.writingMode, navigate, writingPrefs.writingMode, t],
   );
 
   const handleGrade = useCallback(
@@ -716,7 +718,7 @@ export function StudySessionPage() {
 
       if (
         isFinalStageOfCard &&
-        prefs.autoAdvance &&
+        writingPrefs.autoAdvance &&
         interaction.writingMode !== "selfCheck" &&
         !interaction.usedReveal
       ) {
@@ -753,7 +755,7 @@ export function StudySessionPage() {
       interaction,
       activeGlyphIndex,
       isRelearnCard,
-      prefs.autoAdvance,
+      writingPrefs.autoAdvance,
       activeAttemptId,
       stageMistakes,
       relearnTriggerId,
@@ -808,20 +810,20 @@ export function StudySessionPage() {
         setPendingModeConfirm(nextMode);
         return;
       }
-      prefs.setWritingMode(nextMode);
+      void writingPrefs.update("writingMode", nextMode);
       setInteraction(res.nextState);
     },
-    [interaction, prefs],
+    [interaction, writingPrefs],
   );
 
   const handleConfirmModeChange = useCallback(() => {
     if (!pendingModeConfirm) return;
     const res = transitionOnModeChange(interaction, pendingModeConfirm, true);
-    prefs.setWritingMode(pendingModeConfirm);
+    void writingPrefs.update("writingMode", pendingModeConfirm);
     setInteraction(res.nextState);
     setPendingModeConfirm(null);
     setSettingsOpen(false);
-  }, [pendingModeConfirm, interaction, prefs]);
+  }, [pendingModeConfirm, interaction, writingPrefs]);
 
   const handleSelectStage = useCallback(
     (targetStage: WritingStage) => {
@@ -968,7 +970,7 @@ export function StudySessionPage() {
     : (modeHeaderMap[session.mode] ??
       `${setLabel ?? "MíngQuán"} (${Math.min(session.cursorIndex + 1, session.queue.length)}/${session.queue.length})`);
   const showComponents =
-    prefs.showComponents &&
+    writingPrefs.showComponents &&
     !display.hideAnswerInChrome &&
     Boolean(glyphEntry?.components?.length);
   const allowedModes = getAllowedWritingModes(
@@ -1086,9 +1088,9 @@ export function StudySessionPage() {
             activeGlyphIndex={activeGlyphIndex}
             hideAnswerInChrome={display.hideAnswerInChrome}
             completedGlyphIndices={completedGlyphIndices}
-            showPinyin={session.setId === "visual-confusables" || prefs.showPinyin}
-            showMeaning={session.setId === "visual-confusables" || prefs.showMeaning}
-            showHanViet={session.setId === "visual-confusables" || prefs.showHanViet}
+            showPinyin={session.setId === "visual-confusables" || writingPrefs.showPinyin}
+            showMeaning={session.setId === "visual-confusables" || writingPrefs.showMeaning}
+            showHanViet={session.setId === "visual-confusables" || writingPrefs.showHanViet}
             isCurrentCompleted={display.showCheckmarkBadge}
             customMeaning={customMeaningMap.get(`lex-${activeItem.simplified}`)}
             onEditMeaning={() => setEditDefOpen(true)}
@@ -1112,10 +1114,10 @@ export function StudySessionPage() {
             writingMode={interaction.writingMode}
             display={display}
             generation={interaction.generation}
-            strokeType={prefs.strokeType}
-            tolerancePercent={prefs.tolerancePercent}
-            penOnly={prefs.penOnly}
-            gridStyle={prefs.gridStyle}
+            strokeType={writingPrefs.strokeType}
+            tolerancePercent={writingPrefs.tolerancePercent}
+            penOnly={writingPrefs.penOnly}
+            gridStyle={writingPrefs.gridStyle}
             theme={prefs.theme}
             startStrokeNum={restoredStartStroke}
             onAcceptedInkCountChange={(count) =>
@@ -1139,9 +1141,9 @@ export function StudySessionPage() {
               activeGlyphIndex={activeGlyphIndex}
               hideAnswerInChrome={display.hideAnswerInChrome}
               completedGlyphIndices={completedGlyphIndices}
-              showPinyin={session.setId === "visual-confusables" || prefs.showPinyin}
-              showMeaning={session.setId === "visual-confusables" || prefs.showMeaning}
-              showHanViet={session.setId === "visual-confusables" || prefs.showHanViet}
+              showPinyin={session.setId === "visual-confusables" || writingPrefs.showPinyin}
+              showMeaning={session.setId === "visual-confusables" || writingPrefs.showMeaning}
+              showHanViet={session.setId === "visual-confusables" || writingPrefs.showHanViet}
               isCurrentCompleted={display.showCheckmarkBadge}
               customMeaning={customMeaningMap.get(
                 `lex-${activeItem.simplified}`,

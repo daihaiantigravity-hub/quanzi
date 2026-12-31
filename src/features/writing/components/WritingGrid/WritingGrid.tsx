@@ -1,4 +1,4 @@
-import type { GridStyle } from '../../stores/writingDemo.store'
+import type { GridStyle } from '../../../../core/preferences/preferencesStore'
 import styles from './WritingGrid.module.scss'
 
 export interface WritingGridProps {

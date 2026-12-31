@@ -5,13 +5,9 @@ import type {
   GradeStatus,
   LocaleCode,
   ScriptSystem,
-  StrokeVisualType,
   ThemeId,
-  WritingMode,
   WritingStage,
 } from '../../../types/domain.types'
-
-export type GridStyle = 'rice' | 'cross'
 
 export interface DiagnosticStrokeEvent {
   id: number
@@ -23,23 +19,11 @@ export interface DiagnosticStrokeEvent {
 }
 
 interface WritingDemoState {
-  // App preferences (persisted in localStorage for demo reload convenience; IndexedDB arrives in M5)
+  // Demo-only app state. Durable preferences live in core/preferences.
   theme: ThemeId
   locale: LocaleCode
   scriptSystem: ScriptSystem
   hasSeenOnboarding: boolean
-
-  // Writing settings (separated axes per DOMAIN.md)
-  writingMode: WritingMode
-  strokeType: StrokeVisualType
-  tolerancePercent: number
-  penOnly: boolean
-  autoAdvance: boolean
-  showPinyin: boolean
-  showMeaning: boolean
-  showHanViet: boolean
-  showComponents: boolean
-  gridStyle: GridStyle
 
   // Session state
   sessionId: string
@@ -63,17 +47,6 @@ interface WritingDemoState {
   setLocale: (locale: LocaleCode) => void
   setScriptSystem: (script: ScriptSystem) => void
   completeOnboarding: (locale: LocaleCode, script: ScriptSystem) => void
-
-  setWritingMode: (mode: WritingMode) => void
-  setStrokeType: (type: StrokeVisualType) => void
-  setTolerancePercent: (val: number) => void
-  setPenOnly: (val: boolean) => void
-  setAutoAdvance: (val: boolean) => void
-  setShowPinyin: (val: boolean) => void
-  setShowMeaning: (val: boolean) => void
-  setShowHanViet: (val: boolean) => void
-  setShowComponents: (val: boolean) => void
-  setGridStyle: (style: GridStyle) => void
 
   selectItem: (itemId: string, stage?: WritingStage) => void
   setActiveGlyphIndex: (index: number) => void
@@ -106,17 +79,6 @@ export const useWritingDemoStore = create<WritingDemoState>((set) => ({
   scriptSystem: 'simplified',
   hasSeenOnboarding: false,
 
-  writingMode: 'guidedNeat',
-  strokeType: 'calligraphy',
-  tolerancePercent: 50,
-  penOnly: false,
-  autoAdvance: false,
-  showPinyin: true,
-  showMeaning: true,
-  showHanViet: true,
-  showComponents: true,
-  gridStyle: 'rice',
-
   sessionId: makeSessionId(),
   sessionStartedAt: Date.now(),
   activeItemId: M2_PRACTICE_ITEMS[0].id,
@@ -144,18 +106,6 @@ export const useWritingDemoStore = create<WritingDemoState>((set) => ({
       activeGlyphIndex: 0,
       activeStage: 'trace',
     }),
-
-  setWritingMode: (writingMode) => set({ writingMode }),
-  setStrokeType: (strokeType) => set({ strokeType }),
-  setTolerancePercent: (tolerancePercent) =>
-    set({ tolerancePercent: Math.max(0, Math.min(100, tolerancePercent)) }),
-  setPenOnly: (penOnly) => set({ penOnly }),
-  setAutoAdvance: (autoAdvance) => set({ autoAdvance }),
-  setShowPinyin: (showPinyin) => set({ showPinyin }),
-  setShowMeaning: (showMeaning) => set({ showMeaning }),
-  setShowHanViet: (showHanViet) => set({ showHanViet }),
-  setShowComponents: (showComponents) => set({ showComponents }),
-  setGridStyle: (gridStyle) => set({ gridStyle }),
 
   selectItem: (itemId, stage = 'trace') =>
     set({ activeItemId: itemId, activeGlyphIndex: 0, activeStage: stage }),

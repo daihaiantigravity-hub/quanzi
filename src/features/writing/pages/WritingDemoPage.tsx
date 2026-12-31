@@ -16,6 +16,7 @@ import {
   type CharacterStrokeData,
 } from '../../../core/stroke-engine/strokeEngine.types'
 import { BASIC_ITEMS } from '../../../data/basicSet'
+import { usePreferencesStore } from '../../../core/preferences/preferencesStore'
 import { M2_CHAR_MAP } from '../../../data/m2Characters'
 import type { GradeVerdict, WritingMode, WritingStage } from '../../../types/domain.types'
 import { cn } from '../../../utils/cn'
@@ -57,6 +58,7 @@ export function WritingDemoPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const boardRef = useRef<WritingBoardHandle | null>(null)
   const store = useWritingDemoStore()
+  const writingPrefs = usePreferencesStore()
 
   const initialItemId = resolveDemoItemId(searchParams.get('item'), searchParams.get('char'))
   const initialStage = resolveStage(searchParams.get('stage'))
@@ -68,7 +70,7 @@ export function WritingDemoPage() {
     createInitialInteractionState({
       sessionMode: 'demo',
       stage: initialStage,
-      writingMode: store.writingMode,
+      writingMode: writingPrefs.writingMode,
       attemptId: `demo-${Date.now().toString(36)}`,
     }),
   )
@@ -143,20 +145,20 @@ export function WritingDemoPage() {
         setPendingModeConfirm(nextMode)
         return
       }
-      store.setWritingMode(nextMode)
+      void writingPrefs.update('writingMode', nextMode)
       setInteraction(res.nextState)
     },
-    [interaction, store],
+    [interaction, writingPrefs],
   )
 
   const handleConfirmModeChange = useCallback(() => {
     if (!pendingModeConfirm) return
     const res = transitionOnModeChange(interaction, pendingModeConfirm, true)
-    store.setWritingMode(pendingModeConfirm)
+    void writingPrefs.update('writingMode', pendingModeConfirm)
     setInteraction(res.nextState)
     setPendingModeConfirm(null)
     setSettingsOpen(false)
-  }, [pendingModeConfirm, interaction, store])
+  }, [pendingModeConfirm, interaction, writingPrefs])
 
   const handleStrokeDataLoaded = useCallback((data: CharacterStrokeData) => {
     setLoadedStrokeCount(data.strokes.length)
@@ -301,7 +303,7 @@ export function WritingDemoPage() {
   }, [store.attempts, store.sessionStartedAt, summaryOpen, navigate])
 
   const showComponents =
-    store.showComponents && !display.hideAnswerInChrome && Boolean(glyphEntry?.components?.length)
+    writingPrefs.showComponents && !display.hideAnswerInChrome && Boolean(glyphEntry?.components?.length)
 
   return (
     <SessionShell
@@ -395,9 +397,9 @@ export function WritingDemoPage() {
             activeGlyphIndex={activeGlyphIndex}
             hideAnswerInChrome={display.hideAnswerInChrome}
             completedGlyphIndices={completedGlyphIndices}
-            showPinyin={store.showPinyin}
-            showMeaning={store.showMeaning}
-            showHanViet={store.showHanViet}
+            showPinyin={writingPrefs.showPinyin}
+            showMeaning={writingPrefs.showMeaning}
+            showHanViet={writingPrefs.showHanViet}
             isCurrentCompleted={display.showCheckmarkBadge}
           />
         </div>
@@ -411,10 +413,10 @@ export function WritingDemoPage() {
             writingMode={interaction.writingMode}
             display={display}
             generation={interaction.generation}
-            strokeType={store.strokeType}
-            tolerancePercent={store.tolerancePercent}
-            penOnly={store.penOnly}
-            gridStyle={store.gridStyle}
+            strokeType={writingPrefs.strokeType}
+            tolerancePercent={writingPrefs.tolerancePercent}
+            penOnly={writingPrefs.penOnly}
+            gridStyle={writingPrefs.gridStyle}
             theme={store.theme}
             onAcceptedInkCountChange={(count) =>
               setInteraction((prev) => ({
@@ -440,9 +442,9 @@ export function WritingDemoPage() {
               activeGlyphIndex={activeGlyphIndex}
               hideAnswerInChrome={display.hideAnswerInChrome}
               completedGlyphIndices={completedGlyphIndices}
-              showPinyin={store.showPinyin}
-              showMeaning={store.showMeaning}
-              showHanViet={store.showHanViet}
+              showPinyin={writingPrefs.showPinyin}
+              showMeaning={writingPrefs.showMeaning}
+              showHanViet={writingPrefs.showHanViet}
               isCurrentCompleted={display.showCheckmarkBadge}
             />
           </div>

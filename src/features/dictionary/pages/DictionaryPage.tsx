@@ -13,6 +13,7 @@ import {
   type LexiconEntry,
 } from '../../../data/lexiconFixture'
 import { studyRepository } from '../../../database/repositories/studyRepository'
+import { usePreferencesStore } from '../../../core/preferences/preferencesStore'
 import type { ItemProgressRecord } from '../../../types/domain.types'
 import { CharacterPreviewModal } from '../../sets/components/CharacterPreviewModal'
 import { useWritingDemoStore } from '../../writing/stores/writingDemo.store'
@@ -21,7 +22,7 @@ export function DictionaryPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const script = useWritingDemoStore((s) => s.scriptSystem)
-  const showHanViet = useWritingDemoStore((s) => s.showHanViet)
+  const showHanViet = usePreferencesStore((s) => s.showHanViet)
 
   const [query, setQuery] = useState(searchParams.get('q') ?? '')
   const [learnedOnly, setLearnedOnly] = useState(searchParams.get('learned') === '1')

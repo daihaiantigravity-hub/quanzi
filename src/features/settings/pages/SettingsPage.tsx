@@ -132,14 +132,14 @@ export function SettingsPage() {
         <ListSection>
           <RowButton
             label="Chế độ viết"
-            value={WRITING_MODE_LABELS[store.writingMode]}
+            value={WRITING_MODE_LABELS[prefs.writingMode]}
             onClick={() => setPicker("writingMode")}
           />
           <div className="space-y-1.5 border-b border-[var(--qz-border)] px-3 py-3">
             <div className="flex items-center justify-between text-[14.5px]">
               <span className="font-medium">Độ dễ nhận nét</span>
               <span className="qz-tabular text-[13.5px] text-[var(--qz-text-secondary)]">
-                {store.tolerancePercent}%
+                {prefs.tolerancePercent}%
               </span>
             </div>
             <input
@@ -147,9 +147,9 @@ export function SettingsPage() {
               min={0}
               max={100}
               step={5}
-              value={store.tolerancePercent}
+              value={prefs.tolerancePercent}
               onChange={(e) =>
-                store.setTolerancePercent(Number(e.target.value))
+                void prefs.update("tolerancePercent", Number(e.target.value))
               }
               className="w-full accent-[var(--qz-primary)]"
             />
@@ -181,34 +181,34 @@ export function SettingsPage() {
           />
           <ToggleRow
             label="Tự chuyển chữ"
-            checked={store.autoAdvance}
-            onChange={(v) => store.setAutoAdvance(v)}
+            checked={prefs.autoAdvance}
+            onChange={(v) => void prefs.update("autoAdvance", v)}
           />
           <ToggleRow
             label="Chỉ nhận bút (S Pen)"
             description="Chặn thao tác tay trên bảng viết"
-            checked={store.penOnly}
-            onChange={(v) => store.setPenOnly(v)}
+            checked={prefs.penOnly}
+            onChange={(v) => void prefs.update("penOnly", v)}
           />
           <ToggleRow
             label="Hiện Pinyin"
-            checked={store.showPinyin}
-            onChange={(v) => store.setShowPinyin(v)}
+            checked={prefs.showPinyin}
+            onChange={(v) => void prefs.update("showPinyin", v)}
           />
           <ToggleRow
             label="Hiện nghĩa"
-            checked={store.showMeaning}
-            onChange={(v) => store.setShowMeaning(v)}
+            checked={prefs.showMeaning}
+            onChange={(v) => void prefs.update("showMeaning", v)}
           />
           <ToggleRow
             label="Hiện âm Hán Việt"
-            checked={store.showHanViet}
-            onChange={(v) => store.setShowHanViet(v)}
+            checked={prefs.showHanViet}
+            onChange={(v) => void prefs.update("showHanViet", v)}
           />
           <ToggleRow
             label="Hiện bộ thủ / thành phần"
-            checked={store.showComponents}
-            onChange={(v) => store.setShowComponents(v)}
+            checked={prefs.showComponents}
+            onChange={(v) => void prefs.update("showComponents", v)}
           />
         </ListSection>
 
@@ -216,7 +216,7 @@ export function SettingsPage() {
         <ListSection>
           <RowButton
             label="Kiểu mực"
-            value={STROKE_TYPE_LABELS[store.strokeType]}
+            value={STROKE_TYPE_LABELS[prefs.strokeType]}
             onClick={() => setPicker("strokeType")}
           />
           <div className="space-y-1.5 border-b border-[var(--qz-border)] px-3 py-3">
@@ -246,7 +246,7 @@ export function SettingsPage() {
           <RowButton
             label="Kiểu lưới"
             value={
-              store.gridStyle === "rice"
+              prefs.gridStyle === "rice"
                 ? "Lưới Mễ (8 phần)"
                 : "Lưới Điền (4 phần)"
             }
@@ -343,10 +343,10 @@ export function SettingsPage() {
         open={picker === "writingMode"}
         onClose={() => setPicker(null)}
         title="Chế độ viết"
-        value={store.writingMode}
+        value={prefs.writingMode}
         options={optionsFromLabels(WRITING_MODE_LABELS)}
         onChange={(value) => {
-          store.setWritingMode(value);
+          void prefs.update("writingMode", value);
           setPicker(null);
         }}
       />
@@ -355,10 +355,10 @@ export function SettingsPage() {
         open={picker === "strokeType"}
         onClose={() => setPicker(null)}
         title="Kiểu mực"
-        value={store.strokeType}
+        value={prefs.strokeType}
         options={optionsFromLabels(STROKE_TYPE_LABELS)}
         onChange={(value) => {
-          store.setStrokeType(value);
+          void prefs.update("strokeType", value);
           setPicker(null);
         }}
       />
@@ -367,7 +367,7 @@ export function SettingsPage() {
         open={picker === "gridStyle"}
         onClose={() => setPicker(null)}
         title="Kiểu lưới"
-        value={store.gridStyle}
+        value={prefs.gridStyle}
         options={
           [
             { value: "rice", label: "Lưới Mễ (8 phần)" },
@@ -375,7 +375,7 @@ export function SettingsPage() {
           ] as const
         }
         onChange={(value) => {
-          store.setGridStyle(value);
+          void prefs.update("gridStyle", value);
           setPicker(null);
         }}
       />

@@ -15,6 +15,7 @@ import { WritingBoard, type WritingBoardHandle } from '../components/WritingBoar
 import { ConfirmDialog } from '../components/ConfirmDialog/ConfirmDialog'
 import { WritingQuickSettings } from '../components/WritingQuickSettings/WritingQuickSettings'
 import { useWritingDemoStore } from '../stores/writingDemo.store'
+import { usePreferencesStore } from '../../../core/preferences/preferencesStore'
 import styles from './WritingSessionPage.module.scss'
 
 export function WritingSessionPage() {
@@ -23,6 +24,7 @@ export function WritingSessionPage() {
   const { itemId } = useParams<{ itemId: string }>()
   const boardRef = useRef<WritingBoardHandle | null>(null)
   const store = useWritingDemoStore()
+  const writingPrefs = usePreferencesStore()
   const menuRef = useRef<HTMLDivElement | null>(null)
 
   const item = BASIC_ITEMS.find((i) => i.id === itemId) ?? BASIC_ITEMS[0]
@@ -42,7 +44,7 @@ export function WritingSessionPage() {
     createInitialInteractionState({
       sessionMode: 'demo',
       stage: 'trace',
-      writingMode: store.writingMode,
+      writingMode: writingPrefs.writingMode,
       attemptId: `session-${Date.now().toString(36)}`,
     }),
   )
@@ -144,21 +146,21 @@ export function WritingSessionPage() {
         setPendingModeConfirm(nextMode)
         return
       }
-      store.setWritingMode(nextMode)
+      void writingPrefs.update('writingMode', nextMode)
       setInteraction(res.nextState)
       setSettingsOpen(false)
     },
-    [interaction, store],
+    [interaction, writingPrefs],
   )
 
   const handleConfirmModeChange = useCallback(() => {
     if (!pendingModeConfirm) return
     const res = transitionOnModeChange(interaction, pendingModeConfirm, true)
-    store.setWritingMode(pendingModeConfirm)
+    void writingPrefs.update('writingMode', pendingModeConfirm)
     setInteraction(res.nextState)
     setPendingModeConfirm(null)
     setSettingsOpen(false)
-  }, [pendingModeConfirm, interaction, store])
+  }, [pendingModeConfirm, interaction, writingPrefs])
 
   // ── Menu actions ──────────────────────────────────────────────────────────
   const handleMenuAnimate = useCallback(() => {
@@ -289,10 +291,10 @@ export function WritingSessionPage() {
           writingMode={interaction.writingMode}
           display={display}
           generation={interaction.generation}
-          strokeType={store.strokeType}
-          tolerancePercent={store.tolerancePercent}
-          penOnly={store.penOnly}
-          gridStyle={store.gridStyle}
+          strokeType={writingPrefs.strokeType}
+          tolerancePercent={writingPrefs.tolerancePercent}
+          penOnly={writingPrefs.penOnly}
+          gridStyle={writingPrefs.gridStyle}
           theme={store.theme}
           hideStrokeCounter
           onAcceptedInkCountChange={(count) =>

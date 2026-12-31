@@ -1,6 +1,9 @@
 import { create } from 'zustand'
 import { quanziDb } from '../../database/db'
 import { DEFAULT_VISIBLE_BUILTIN_SET_IDS } from './defaultVisibleSetIds'
+import type { StrokeVisualType, WritingMode } from '../../types/domain.types'
+
+export type GridStyle = 'rice' | 'cross'
 
 export type ThemeMode = 'system' | 'light' | 'dark' | 'duotone'
 export type BgPreset = 'rice' | 'white' | 'cream' | 'bamboo'
@@ -21,6 +24,16 @@ export interface AppPreferences {
   recentSetIds: string[]
   profileDisplayName: string
   profileAvatarDataUrl: string | null
+  writingMode: WritingMode
+  strokeType: StrokeVisualType
+  tolerancePercent: number
+  penOnly: boolean
+  autoAdvance: boolean
+  showPinyin: boolean
+  showMeaning: boolean
+  showHanViet: boolean
+  showComponents: boolean
+  gridStyle: GridStyle
 }
 
 const DEFAULT_PREFS: AppPreferences = {
@@ -38,6 +51,16 @@ const DEFAULT_PREFS: AppPreferences = {
   recentSetIds: [],
   profileDisplayName: 'Người học',
   profileAvatarDataUrl: null,
+  writingMode: 'guidedNeat',
+  strokeType: 'calligraphy',
+  tolerancePercent: 50,
+  penOnly: false,
+  autoAdvance: false,
+  showPinyin: true,
+  showMeaning: true,
+  showHanViet: true,
+  showComponents: true,
+  gridStyle: 'rice',
 }
 
 interface PreferencesState extends AppPreferences {

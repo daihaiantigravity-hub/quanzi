@@ -55,6 +55,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const bgPreset = usePreferencesStore((s) => s.bgPreset);
   const accentPreset = usePreferencesStore((s) => s.accentPreset);
   const invertColors = usePreferencesStore((s) => s.invertColors);
+  const preferencesReady = usePreferencesStore((s) => s.hydrated);
   const hydrate = usePreferencesStore((s) => s.hydrate);
 
   useEffect(() => {
@@ -127,7 +128,17 @@ export function AppProviders({ children }: { children: ReactNode }) {
       theme="ios"
       dark={themeMode === "dark" || (themeMode === "system" && prefersDark)}
     >
-      {children}
+      {preferencesReady ? (
+        children
+      ) : (
+        <div
+          className="flex min-h-dvh items-center justify-center bg-[var(--qz-bg)] text-sm text-[var(--qz-text-secondary)]"
+          role="status"
+          aria-live="polite"
+        >
+          Đang mở ứng dụng…
+        </div>
+      )}
     </KonstaProvider>
   );
 }

@@ -6,7 +6,7 @@ import { Modal } from '../../../../components/ui/Modal'
 import { SegmentedControl } from '../../../../components/ui/SegmentedControl'
 import type { SegmentOption } from '../../../../components/ui/SegmentedControl'
 import type { StrokeVisualType, WritingMode } from '../../../../types/domain.types'
-import { useWritingDemoStore, type GridStyle } from '../../stores/writingDemo.store'
+import { usePreferencesStore, type GridStyle } from '../../../../core/preferences/preferencesStore'
 import styles from './WritingQuickSettings.module.scss'
 
 export interface WritingQuickSettingsProps {
@@ -29,7 +29,7 @@ export function WritingQuickSettings({
   onClose,
 }: WritingQuickSettingsProps) {
   const { t } = useTranslation()
-  const store = useWritingDemoStore()
+  const prefs = usePreferencesStore()
 
   const modeOptions: SegmentOption<WritingMode>[] = allowedModes.map((mode) => ({
     value: mode,
@@ -66,9 +66,9 @@ export function WritingQuickSettings({
 
         <SettingsGroup title={t('writing.settings.strokeType')}>
           <SegmentedControl
-            value={store.strokeType}
+            value={prefs.strokeType}
             options={strokeOptions}
-            onChange={store.setStrokeType}
+            onChange={(value) => void prefs.update('strokeType', value)}
             label={t('writing.settings.strokeType')}
             className="flex w-full flex-wrap justify-center rounded-[16px] p-1 [&>button]:flex-1"
           />
@@ -81,7 +81,7 @@ export function WritingQuickSettings({
                 {t('writing.settings.toleranceStrict')}
               </span>
               <span className="qz-tabular rounded-full bg-[var(--qz-surface-muted)] px-2.5 py-1 text-[13px] font-medium text-[var(--qz-text)]">
-                {store.tolerancePercent}% · {mapToleranceToLeniency(store.tolerancePercent)}
+                {prefs.tolerancePercent}% · {mapToleranceToLeniency(prefs.tolerancePercent)}
               </span>
               <span className="text-[13px] text-[var(--qz-text-secondary)]">
                 {t('writing.settings.toleranceLoose')}
@@ -93,8 +93,8 @@ export function WritingQuickSettings({
               min={0}
               max={100}
               step={5}
-              value={store.tolerancePercent}
-              onChange={(event) => store.setTolerancePercent(Number(event.target.value))}
+              value={prefs.tolerancePercent}
+              onChange={(event) => void prefs.update('tolerancePercent', Number(event.target.value))}
               className="mt-3 w-full accent-[var(--qz-primary)]"
             />
           </div>
@@ -102,9 +102,9 @@ export function WritingQuickSettings({
 
         <SettingsGroup title={t('writing.settings.gridStyle')}>
           <SegmentedControl
-            value={store.gridStyle}
+            value={prefs.gridStyle}
             options={gridOptions}
-            onChange={store.setGridStyle}
+            onChange={(value) => void prefs.update('gridStyle', value)}
             label={t('writing.settings.gridStyle')}
             className="flex w-full rounded-[16px] p-1 [&>button]:flex-1"
           />
@@ -113,21 +113,21 @@ export function WritingQuickSettings({
         <SettingsGroup title={t('writing.settings.visibleInfo')}>
           <ListSection>
             <ToggleRow
-              checked={store.penOnly}
+              checked={prefs.penOnly}
               label={t('writing.settings.penOnly')}
               description={t('writing.settings.penOnlyDesc')}
-              onChange={store.setPenOnly}
+              onChange={(value) => void prefs.update('penOnly', value)}
             />
             <ToggleRow
-              checked={store.autoAdvance}
+              checked={prefs.autoAdvance}
               label={t('writing.settings.autoAdvance')}
               description={t('writing.settings.autoAdvanceDesc')}
-              onChange={store.setAutoAdvance}
+              onChange={(value) => void prefs.update('autoAdvance', value)}
             />
-            <ToggleRow checked={store.showPinyin} label={t('writing.settings.showPinyin')} onChange={store.setShowPinyin} />
-            <ToggleRow checked={store.showMeaning} label={t('writing.settings.showMeaning')} onChange={store.setShowMeaning} />
-            <ToggleRow checked={store.showHanViet} label={t('writing.settings.showHanViet')} onChange={store.setShowHanViet} />
-            <ToggleRow checked={store.showComponents} label={t('writing.settings.showComponents')} onChange={store.setShowComponents} />
+            <ToggleRow checked={prefs.showPinyin} label={t('writing.settings.showPinyin')} onChange={(value) => void prefs.update('showPinyin', value)} />
+            <ToggleRow checked={prefs.showMeaning} label={t('writing.settings.showMeaning')} onChange={(value) => void prefs.update('showMeaning', value)} />
+            <ToggleRow checked={prefs.showHanViet} label={t('writing.settings.showHanViet')} onChange={(value) => void prefs.update('showHanViet', value)} />
+            <ToggleRow checked={prefs.showComponents} label={t('writing.settings.showComponents')} onChange={(value) => void prefs.update('showComponents', value)} />
           </ListSection>
         </SettingsGroup>
       </div>

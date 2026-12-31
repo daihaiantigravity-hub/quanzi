@@ -27,7 +27,7 @@ import type {
   WritingMode,
   WritingStage,
 } from '../../../../types/domain.types'
-import type { GridStyle } from '../../stores/writingDemo.store'
+import type { GridStyle } from '../../../../core/preferences/preferencesStore'
 import { WritingGrid } from '../WritingGrid/WritingGrid'
 import styles from './WritingBoard.module.scss'
 
