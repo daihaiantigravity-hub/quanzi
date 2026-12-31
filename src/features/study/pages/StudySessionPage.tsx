@@ -679,7 +679,6 @@ export function StudySessionPage() {
         setRestoredStartStroke(0);
         setCompletedGlyphIndices([]);
         setStageMistakesThisPass(0);
-        setRepeatCurrentStageOnComplete(false);
         setInteraction((prev) => ({
           ...prev,
           phase: "drawing",
@@ -928,7 +927,6 @@ export function StudySessionPage() {
       setRestoredStartStroke(0);
       setCompletedGlyphIndices([]);
       setStageMistakesThisPass(0);
-      setRepeatCurrentStageOnComplete(false);
       setInteraction((prev) => ({
         ...prev,
         stage: targetStage,
