@@ -625,7 +625,7 @@ export function SetsPage() {
           <div className={styles.cardTitle}><span>{title}</span></div>
           <div className="qz-tabular text-[12px] text-[var(--qz-text-secondary)]">
             {t('sets.cardsCount', { count: set.count })}
-            {loaded && hskPercent > 0 && ` · ${hskPercent}%`}
+            {loaded && hskLearnedCount > 0 && ` · ${hskPercent}%`}
           </div>
           <div className={styles.progressTrack} aria-hidden="true">
             <div
@@ -681,7 +681,7 @@ export function SetsPage() {
           </div>
           <div className="qz-tabular text-[12px] text-[var(--qz-text-secondary)]">
             {t('sets.cardsCount', { count: total })}
-            {loaded && percent > 0 && ` · ${percent}%`}
+            {loaded && learned > 0 && ` · ${percent}%`}
           </div>
           <div className={styles.progressTrack} aria-hidden="true">
             <div

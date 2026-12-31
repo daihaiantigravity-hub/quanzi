@@ -45,6 +45,17 @@ function makeSessionId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
 }
 
+function shuffleItems(items: string[]): string[] {
+  const shuffled = [...items]
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1))
+    const currentItem = shuffled[index]
+    shuffled[index] = shuffled[swapIndex]
+    shuffled[swapIndex] = currentItem
+  }
+  return shuffled
+}
+
 export function HomePage() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
@@ -116,6 +127,14 @@ export function HomePage() {
           .map((p) => p.itemId),
       ),
     [progress],
+  )
+  const reviewableLearnedIds = useMemo(
+    () =>
+      Array.from(learnedIds).filter((id) => {
+        const item = getStudyItemById(id, customEntries)
+        return item ? isItemDataAvailable(item) : false
+      }),
+    [learnedIds, customEntries],
   )
   const reviewQueue = useMemo(
     () =>
@@ -237,6 +256,30 @@ export function HomePage() {
     }
   }
 
+  const handleRandomReview = async () => {
+    if (isStarting || reviewableLearnedIds.length === 0) return
+    setIsStarting(true)
+    setSessionError(false)
+    try {
+      if (activeSession) {
+        await studyRepository.finishSession(activeSession.sessionId)
+      }
+      const sessionId = makeSessionId('review')
+      await studyRepository.createSession({
+        sessionId,
+        mode: 'review',
+        setId: BASIC_SET.id,
+        queue: shuffleItems(reviewableLearnedIds),
+        script,
+      })
+      navigate(`/study/${sessionId}`)
+    } catch {
+      setSessionError(true)
+    } finally {
+      setIsStarting(false)
+    }
+  }
+
   return (
     <AppShell variant="home">
       <div className={styles.stack}>
@@ -259,6 +302,16 @@ export function HomePage() {
               {t('progress.retry')}
             </Button>
           </Card>
+        ) : activeSession && reviewableLearnedIds.length > 0 ? (
+          <button
+            type="button"
+            disabled={isStarting}
+            onClick={() => void handleRandomReview()}
+            className={styles.primaryAction}
+          >
+            <span>{t('home.reviewLearned', { count: reviewableLearnedIds.length })}</span>
+            <ArrowRight size={18} />
+          </button>
         ) : activeSession ? (
           <Link
             to={`/study/${activeSession.sessionId}`}

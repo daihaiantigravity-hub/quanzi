@@ -41,6 +41,7 @@ export const viCommon = {
   home: {
     greeting: 'Hôm nay bạn muốn luyện viết gì?',
     continueLearning: 'Tiếp tục học',
+    reviewLearned: 'Ôn tập {{count}} chữ',
     continueDesc: 'Còn phiên học đang dở — tiếp tục từ chỗ bạn dừng lại.',
     startLearning: 'Bắt đầu học',
     startLearningDesc: 'Học bộ Cơ bản theo 3 vòng: Tô nét · Theo khung · Ô trống.',

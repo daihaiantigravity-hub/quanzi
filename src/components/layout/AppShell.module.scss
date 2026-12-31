@@ -113,7 +113,9 @@
 }
 
 .homeHeader {
-  position: relative;
+  position: sticky;
+  top: 0;
+  z-index: 20;
 
   .avatar {
     width: 40px;

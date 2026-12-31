@@ -41,6 +41,7 @@ export const enCommon = {
   home: {
     greeting: 'What would you like to practice today?',
     continueLearning: 'Continue learning',
+    reviewLearned: 'Review {{count}} characters',
     continueDesc: 'Resume your active study session right where you left off.',
     startLearning: 'Start learning',
     startLearningDesc: 'Learn the Basics set in 3 stages: Trace · Outline · Memory.',

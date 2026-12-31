@@ -41,6 +41,7 @@ export const zhCommon = {
   home: {
     greeting: '今天想练习什么？',
     continueLearning: '继续学习',
+    reviewLearned: '复习 {{count}} 个汉字',
     continueDesc: '接着未完成的练习继续。',
     startLearning: '开始学习',
     startLearningDesc: '通过描红 · 临摹 · 默写三阶段学习基础字集。',
