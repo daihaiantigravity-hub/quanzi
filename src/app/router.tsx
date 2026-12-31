@@ -13,6 +13,7 @@ import { RecognitionPage } from '../features/recognition/pages/RecognitionPage'
 import { StrokeRulesPage } from '../features/rules/pages/StrokeRulesPage'
 import { CustomSetEditorPage } from '../features/sets/pages/CustomSetEditorPage'
 import { SetDetailPage } from '../features/sets/pages/SetDetailPage'
+import { VisualConfusablesPage } from '../features/sets/pages/VisualConfusablesPage'
 import { SetsPage } from '../features/sets/pages/SetsPage'
 import { SettingsPage } from '../features/settings/pages/SettingsPage'
 import { StudySessionPage } from '../features/study/pages/StudySessionPage'
@@ -24,6 +25,8 @@ export const router = createBrowserRouter([
   { path: '/onboarding', element: <OnboardingPage /> },
   { path: '/home', element: <HomePage /> },
   { path: '/sets', element: <SetsPage /> },
+  { path: '/sets/visual-confusables/:clusterId', element: <VisualConfusablesPage /> },
+  { path: '/sets/visual-confusables', element: <VisualConfusablesPage /> },
   { path: '/sets/:id', element: <SetDetailPage /> },
   { path: '/sets/:id/edit', element: <CustomSetEditorPage /> },
   { path: '/progress', element: <ProgressPage /> },

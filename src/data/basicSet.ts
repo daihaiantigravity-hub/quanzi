@@ -1,4 +1,8 @@
 import type { CustomEntryRecord, PracticeItem, ScriptSystem, SessionMode } from '../types/domain.types'
+import {
+  buildVisualConfusableItems,
+  VISUAL_CONFUSABLES_SET,
+} from './visualConfusables'
 import { buildKangxiRadicalItems, KANGXI_RADICAL_SETS } from './kangxiRadicals'
 import { isHskGlyphAvailable, lookupHskItemByCardId } from './hskCatalog'
 import {
@@ -557,6 +561,8 @@ const CURATED_ITEMS_BY_ID = new Map(
       ...buildKangxiRadicalItems(set.id, 'simplified'),
       ...buildKangxiRadicalItems(set.id, 'traditional'),
     ]),
+    ...buildVisualConfusableItems('simplified'),
+    ...buildVisualConfusableItems('traditional'),
   ].map((item) => [item.id, item]),
 )
 
@@ -572,6 +578,7 @@ export const STUDY_SETS: StudySetDefinition[] = [
   TIME_SET,
   SCHOOL_TERMS_SET,
   ...KANGXI_RADICAL_SETS,
+  VISUAL_CONFUSABLES_SET,
 ]
 
 export const LIBRARY_BUILTIN_SETS = STUDY_SETS.filter(
@@ -590,6 +597,7 @@ export function buildStudySetItems(setId: string, script: ScriptSystem = 'simpli
   if (setId === TIME_SET.id) return buildTimeSetItems(script)
   if (setId === SCHOOL_TERMS_SET.id) return buildSchoolTermsSetItems(script)
   if (setId.startsWith('kangxi-')) return buildKangxiRadicalItems(setId, script)
+  if (setId === VISUAL_CONFUSABLES_SET.id) return buildVisualConfusableItems(script)
   return STUDY_SETS.find((set) => set.id === setId)?.items ?? BASIC_SET.items
 }
 

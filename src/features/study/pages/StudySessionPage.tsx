@@ -371,6 +371,9 @@ export function StudySessionPage() {
     activeItem?.glyphs[activeGlyphIndex] ?? activeItem?.glyphs[0] ?? "一";
   const glyphEntry = M2_CHAR_MAP[activeGlyph];
 
+  useEffect(() => {
+  }, [activeItemId]);
+
   const display = useMemo(
     () => selectBoardDisplayState(interaction),
     [interaction],
@@ -793,6 +796,8 @@ export function StudySessionPage() {
       interaction.hintCount,
       stageMistakes,
       queueCheckpoint,
+      session,
+      activeItem,
     ],
   );
 
@@ -1081,9 +1086,9 @@ export function StudySessionPage() {
             activeGlyphIndex={activeGlyphIndex}
             hideAnswerInChrome={display.hideAnswerInChrome}
             completedGlyphIndices={completedGlyphIndices}
-            showPinyin={prefs.showPinyin}
-            showMeaning={prefs.showMeaning}
-            showHanViet={prefs.showHanViet}
+            showPinyin={session.setId === "visual-confusables" || prefs.showPinyin}
+            showMeaning={session.setId === "visual-confusables" || prefs.showMeaning}
+            showHanViet={session.setId === "visual-confusables" || prefs.showHanViet}
             isCurrentCompleted={display.showCheckmarkBadge}
             customMeaning={customMeaningMap.get(`lex-${activeItem.simplified}`)}
             onEditMeaning={() => setEditDefOpen(true)}
@@ -1134,9 +1139,9 @@ export function StudySessionPage() {
               activeGlyphIndex={activeGlyphIndex}
               hideAnswerInChrome={display.hideAnswerInChrome}
               completedGlyphIndices={completedGlyphIndices}
-              showPinyin={prefs.showPinyin}
-              showMeaning={prefs.showMeaning}
-              showHanViet={prefs.showHanViet}
+              showPinyin={session.setId === "visual-confusables" || prefs.showPinyin}
+              showMeaning={session.setId === "visual-confusables" || prefs.showMeaning}
+              showHanViet={session.setId === "visual-confusables" || prefs.showHanViet}
               isCurrentCompleted={display.showCheckmarkBadge}
               customMeaning={customMeaningMap.get(
                 `lex-${activeItem.simplified}`,

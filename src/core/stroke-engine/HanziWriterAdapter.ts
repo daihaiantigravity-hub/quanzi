@@ -16,8 +16,16 @@ function resolveStrokeColor(colors: EngineThemeColors, writingMode: WritingMode)
   return colors.strokeColor
 }
 
-function resolveDrawingColor(colors: EngineThemeColors, strokeType: StrokeVisualType): string {
-  if (strokeType === 'invisible') {
+function resolveDrawingColor(
+  colors: EngineThemeColors,
+  strokeType: StrokeVisualType,
+  writingMode: WritingMode,
+): string {
+  if (
+    strokeType === 'invisible' ||
+    writingMode === 'guidedInk' ||
+    (writingMode === 'guidedNeat' && strokeType === 'calligraphy')
+  ) {
     return 'rgba(0, 0, 0, 0)'
   }
   return colors.drawingColor
@@ -68,10 +76,10 @@ export class HanziWriterAdapter implements StrokeEngine {
       delayBetweenStrokes: 260,
       strokeFadeDuration: 220,
       drawingFadeDuration: writingMode === 'guidedInk' ? 60 : 280,
-      drawingWidth: strokeType === 'calligraphy' ? 16 : 9,
+      drawingWidth: strokeType === 'calligraphy' ? 24 : 9,
       outlineColor: colors.outlineColor,
       strokeColor: resolveStrokeColor(colors, writingMode),
-      drawingColor: resolveDrawingColor(colors, strokeType),
+      drawingColor: resolveDrawingColor(colors, strokeType, writingMode),
       highlightColor: colors.highlightColor,
       highlightCompleteColor: colors.strokeColor,
       radicalColor: null,
@@ -236,13 +244,13 @@ export class HanziWriterAdapter implements StrokeEngine {
     writingMode: WritingMode,
   ): void {
     if (!this.writer) return
-    this.writer._options.drawingWidth = strokeType === 'calligraphy' ? 16 : 9
+    this.writer._options.drawingWidth = strokeType === 'calligraphy' ? 24 : 9
     this.writer._options.drawingFadeDuration = writingMode === 'guidedInk' ? 60 : 280
     void this.writer.updateColor('outlineColor', colors.outlineColor, { duration: 0 })
     void this.writer.updateColor('strokeColor', resolveStrokeColor(colors, writingMode), {
       duration: 0,
     })
-    void this.writer.updateColor('drawingColor', resolveDrawingColor(colors, strokeType), {
+    void this.writer.updateColor('drawingColor', resolveDrawingColor(colors, strokeType, writingMode), {
       duration: 0,
     })
     void this.writer.updateColor('highlightColor', colors.highlightColor, { duration: 0 })

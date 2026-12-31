@@ -88,31 +88,6 @@ function readThemeColors(): EngineThemeColors {
   }
 }
 
-function pointsToSvgPath(points: Array<{ x: number; y: number }>): string {
-  if (points.length === 0) return ''
-  if (points.length === 1) {
-    const p = points[0]
-    return `M ${p.x.toFixed(1)} ${p.y.toFixed(1)} L ${(p.x + 0.5).toFixed(1)} ${(p.y + 0.5).toFixed(1)}`
-  }
-  let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`
-  for (let i = 1; i < points.length - 1; i += 1) {
-    const curr = points[i]
-    const next = points[i + 1]
-    const mx = (curr.x + next.x) / 2
-    const my = (curr.y + next.y) / 2
-    d += ` Q ${curr.x.toFixed(1)} ${curr.y.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`
-  }
-  const last = points[points.length - 1]
-  d += ` L ${last.x.toFixed(1)} ${last.y.toFixed(1)}`
-  return d
-}
-
-function computeAvgPressure(stroke: InkStroke): number {
-  const pressures = stroke.points.map((p) => p.pressure).filter((v) => v > 0)
-  if (pressures.length === 0) return 0.5
-  return pressures.reduce((acc, v) => acc + v, 0) / pressures.length
-}
-
 const GUIDE_TRANSFORM = HanziWriter.getScalingTransform(1000, 1000, 80).transform
 
 export function WritingBoard({
@@ -179,7 +154,7 @@ export function WritingBoard({
   const [isAnimatingSelfCheck, setIsAnimatingSelfCheck] = useState(false)
 
   const isSelfCheck = writingMode === 'selfCheck'
-  const showUserInkLayer = writingMode === 'guidedInk' || writingMode === 'selfCheck'
+  const showUserInkLayer = writingMode === 'guidedInk' || writingMode === 'selfCheck' || (writingMode === 'guidedNeat' && strokeType === 'calligraphy')
 
   const toNormalizedPoint = useCallback((clientX: number, clientY: number, pressure: number) => {
     const el = wrapperRef.current
@@ -239,7 +214,7 @@ export function WritingBoard({
               pointerType: lastPointerTypeRef.current,
             })
           }
-          if (writingMode === 'guidedInk') {
+          if (showUserInkLayer && !isSelfCheck) {
             activeInkStrokeRef.current = null
             setDraftStroke(null)
           }
@@ -249,7 +224,7 @@ export function WritingBoard({
         const nextCurrent = res.strokeIndex + 1
         setStrokeProgress((prev) => ({ current: nextCurrent, total: prev.total }))
 
-        if (writingMode === 'guidedInk' && activeInkStrokeRef.current) {
+        if (!isSelfCheck && showUserInkLayer && activeInkStrokeRef.current) {
           const accepted = activeInkStrokeRef.current
           acceptedInkCountRef.current += 1
           const nextCount = acceptedInkCountRef.current
@@ -300,7 +275,7 @@ export function WritingBoard({
         callbacksRef.current.onEngineCompleted(activeGen, summary)
       },
     }),
-    [stage, writingMode, strokeType, tolerancePercent, t],
+    [stage, writingMode, strokeType, tolerancePercent, t, showUserInkLayer, isSelfCheck],
   )
 
   // Mount & load local stroke data. Parent remounts via key on (itemId, glyphIndex, stage, writingMode, generation).
@@ -613,16 +588,30 @@ export function WritingBoard({
   const renderedInkStrokes = useMemo(() => {
     const list = draftStroke ? [...inkStrokes, draftStroke] : inkStrokes
     if (strokeType === 'invisible') return []
-    return list.map((stroke, idx) => {
-      const width =
-        strokeType === 'calligraphy'
-          ? Math.round(18 + computeAvgPressure(stroke) * 28)
+    return list.flatMap((stroke, strokeIndex) => {
+      const points = stroke.points
+      if (points.length < 2) return []
+      const segmentLengths = points.slice(1).map((point, index) => {
+        const previous = points[index]
+        return Math.hypot(point.x - previous.x, point.y - previous.y)
+      })
+      const totalLength = segmentLengths.reduce((sum, length) => sum + length, 0) || 1
+      let distance = 0
+      return segmentLengths.map((length, index) => {
+        const start = points[index]
+        const end = points[index + 1]
+        const progress = (distance + length / 2) / totalLength
+        distance += length
+        const averagePressure = (start.pressure + end.pressure) / 2
+        const strokeWidth = strokeType === 'calligraphy'
+          ? (18 + averagePressure * 28) * (0.42 + 0.58 * Math.sin(Math.PI * progress) ** 0.55)
           : 20
-      return {
-        id: idx,
-        d: pointsToSvgPath(stroke.points),
-        strokeWidth: width,
-      }
+        return {
+          id: `${strokeIndex}-${index}`,
+          d: `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} L ${end.x.toFixed(1)} ${end.y.toFixed(1)}`,
+          strokeWidth,
+        }
+      })
     })
   }, [inkStrokes, draftStroke, strokeType])
 
@@ -659,7 +648,7 @@ export function WritingBoard({
           </svg>
         )}
 
-        {/* User ink overlay (guidedInk & selfCheck) */}
+        {/* User ink overlay (guidedInk, selfCheck, and calligraphy in guidedNeat) */}
         {showUserInkLayer && (
           <svg className={styles.inkOverlay} viewBox="0 0 1000 1000" aria-hidden="true">
             {renderedInkStrokes.map((s) => (

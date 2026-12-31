@@ -491,7 +491,9 @@ export function SetsPage() {
         onClick={() =>
           pickerMode
             ? void toggleBuiltinVisibility(set.id)
-            : openBuiltinPreview(set.id)
+            : set.id === 'visual-confusables'
+              ? navigate('/sets/visual-confusables')
+              : openBuiltinPreview(set.id)
         }
         className={styles.setCard}
       >

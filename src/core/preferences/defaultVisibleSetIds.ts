@@ -10,6 +10,7 @@ export const DEFAULT_VISIBLE_BUILTIN_SET_IDS = [
   'kangxi-4',
   'kangxi-5-6',
   'kangxi-7-17',
+  'visual-confusables',
 ]
 
 /** Preserve the pre-Kangxi defaults for databases that already existed. */
