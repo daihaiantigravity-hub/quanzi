@@ -280,6 +280,7 @@ export const zhCommon = {
       time: '练习时长',
       done: '完成',
       continueWriting: '继续练习',
+      continueGroup: '继续学习下一组',
       discardNote: '点击“完成”将放弃未完成的当前卡片。',
     },
     radicalLabel: '部首',

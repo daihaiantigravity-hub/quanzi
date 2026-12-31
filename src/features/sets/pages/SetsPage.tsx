@@ -453,6 +453,10 @@ export function SetsPage() {
       setId: preview.id,
       queue,
       script,
+      groupId:
+        mode === 'learn' && preview.itemIds.length > groupSize && nextGroup
+          ? `g-${nextGroup.number}`
+          : undefined,
     })
     setPreview(null)
     navigate(`/study/${sessionId}`)

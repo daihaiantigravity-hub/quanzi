@@ -280,6 +280,7 @@ export const viCommon = {
       time: 'Thời gian luyện',
       done: 'Hoàn tất',
       continueWriting: 'Viết tiếp',
+      continueGroup: 'Học nhóm tiếp theo',
       discardNote: 'Thẻ đang viết dở sẽ không được tính nếu bạn bấm Hoàn tất.',
     },
     radicalLabel: 'Bộ',

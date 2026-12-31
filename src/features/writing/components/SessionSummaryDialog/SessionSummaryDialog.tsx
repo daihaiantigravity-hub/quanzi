@@ -15,7 +15,9 @@ export interface SessionSummaryDialogProps {
   totalMistakes: number
   totalDurationMs: number
   hasUnfinishedCard?: boolean
+  continueLabel?: string
   onClose: () => void
+  onContinue?: () => void
   onDone: () => void
 }
 
@@ -30,7 +32,9 @@ export function SessionSummaryDialog({
   totalMistakes,
   totalDurationMs,
   hasUnfinishedCard,
+  continueLabel,
   onClose,
+  onContinue,
   onDone,
 }: SessionSummaryDialogProps) {
   const { t } = useTranslation()
@@ -133,8 +137,8 @@ export function SessionSummaryDialog({
         )}
 
         <div className="mt-5 flex items-center justify-end gap-2">
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            {t('writing.summary.continueWriting')}
+          <Button variant="ghost" size="sm" onClick={onContinue ?? onClose}>
+            {continueLabel ?? t('writing.summary.continueWriting')}
           </Button>
           <Button ref={doneBtnRef} variant="primary" size="sm" onClick={onDone}>
             {t('writing.summary.done')}

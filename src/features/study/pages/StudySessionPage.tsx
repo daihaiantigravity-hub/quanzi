@@ -1062,6 +1062,23 @@ export function StudySessionPage() {
     navigate(session?.mode === "tutorial" ? "/sets" : returnTo ?? "/home");
   }, [session, navigate, returnTo]);
 
+  const handleContinueFromSummary = useCallback(() => {
+    const groupNumber = Number(session?.groupId?.match(/^g-(\d+)$/)?.[1]);
+    if (
+      session?.status === "finished" &&
+      session.mode === "learn" &&
+      Number.isInteger(groupNumber) &&
+      groupNumber > 0
+    ) {
+      navigate(`/sets/${session.setId}`, {
+        replace: true,
+        state: { continueAfterGroup: groupNumber },
+      });
+      return;
+    }
+    setSummaryOpen(false);
+  }, [session, navigate]);
+
   const handleStrokeDataLoaded = useCallback((_data: CharacterStrokeData) => {
     // Verified locally
   }, []);
@@ -1487,7 +1504,15 @@ export function StudySessionPage() {
           session.cursorIndex < session.queue.length &&
           session.mode !== "endless"
         }
+        continueLabel={
+          session.status === "finished" &&
+          session.mode === "learn" &&
+          session.groupId?.match(/^g-\d+$/)
+            ? t("writing.summary.continueGroup")
+            : undefined
+        }
         onClose={() => setSummaryOpen(false)}
+        onContinue={handleContinueFromSummary}
         onDone={() => void handleFinishSession()}
       />
     </SessionShell>

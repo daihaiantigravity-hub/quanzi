@@ -4,7 +4,7 @@ import {
   ChevronRight,
   RotateCw,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { PageShell } from "../../../components/layout/PageShell";
@@ -69,6 +69,7 @@ export function SetDetailPage() {
   const [showGroups, setShowGroups] = useState(true);
   const [selectedGroupIdx, setSelectedGroupIdx] = useState<number | null>(null);
   const [previewItem, setPreviewItem] = useState<PracticeItem | null>(null);
+  const continuationHandledRef = useRef<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -151,21 +152,6 @@ export function SetDetailPage() {
     ? (groups[selectedGroupIdx] ?? [])
     : items.slice(0, showGroups ? 0 : 120);
 
-  if (loaded && !builtinSet && !hskMeta && !customDeck) {
-    return (
-      <PageShell title={t("sets.title")} backTo="/sets">
-        <Card className="space-y-3 text-center">
-          <p className="text-[14px] text-[var(--qz-text-secondary)]">
-            {t("sets.detail.invalidSession")}
-          </p>
-          <Button variant="primary" onClick={() => navigate("/sets")}>
-            {t("sets.backToSets")}
-          </Button>
-        </Card>
-      </PageShell>
-    );
-  }
-
   const language = i18n.resolvedLanguage?.split("-")[0] ?? "vi";
   const baseTitle = builtinSet
     ? t(`sets.names.${builtinSet.id}`, {
@@ -216,6 +202,64 @@ export function SetDetailPage() {
       setBusy(false);
     }
   };
+
+  useEffect(() => {
+    const continueAfterGroup = (location.state as
+      | { continueAfterGroup?: number }
+      | null)?.continueAfterGroup;
+    if (!loaded || !continueAfterGroup || !id) return;
+
+    const requestKey = `${id}:${continueAfterGroup}`;
+    if (continuationHandledRef.current === requestKey) return;
+    continuationHandledRef.current = requestKey;
+
+    const nextGroup = groups
+      .map((group, index) => ({ group, index }))
+      .find(
+        ({ group, index }) =>
+          index + 1 > continueAfterGroup &&
+          group.some(
+            (item) =>
+              !knownIds.has(item.id) && isItemDataAvailable(item),
+          ),
+      );
+
+    if (!nextGroup) {
+      navigate("/sets", { replace: true });
+      return;
+    }
+
+    void launchSession(
+      "learn",
+      nextGroup.group
+        .filter((item) => !knownIds.has(item.id) && isItemDataAvailable(item))
+        .map((item) => item.id),
+      `g-${nextGroup.index + 1}`,
+    );
+  }, [
+    groups,
+    id,
+    knownIds,
+    launchSession,
+    loaded,
+    location.state,
+    navigate,
+  ]);
+
+  if (loaded && !builtinSet && !hskMeta && !customDeck) {
+    return (
+      <PageShell title={t("sets.title")} backTo="/sets">
+        <Card className="space-y-3 text-center">
+          <p className="text-[14px] text-[var(--qz-text-secondary)]">
+            {t("sets.detail.invalidSession")}
+          </p>
+          <Button variant="primary" onClick={() => navigate("/sets")}>
+            {t("sets.backToSets")}
+          </Button>
+        </Card>
+      </PageShell>
+    );
+  }
 
   const runnableGroupItems = inGroupDetail
     ? displayItems.filter((i) => isItemDataAvailable(i))
@@ -397,7 +441,7 @@ export function SetDetailPage() {
                   void launchSession(
                     "learn",
                     learnQueue,
-                    inGroupDetail
+                    inGroupDetail && groups.length > 1
                       ? `g-${(selectedGroupIdx ?? 0) + 1}`
                       : undefined,
                   )
@@ -414,7 +458,7 @@ export function SetDetailPage() {
                   void launchSession(
                     "practice",
                     practiceQueue,
-                    inGroupDetail
+                    inGroupDetail && groups.length > 1
                       ? `g-${(selectedGroupIdx ?? 0) + 1}`
                       : undefined,
                   )

@@ -280,6 +280,7 @@ export const enCommon = {
       time: 'Practice time',
       done: 'Done',
       continueWriting: 'Keep writing',
+      continueGroup: 'Continue to next group',
       discardNote: 'Unfinished card progress will not be recorded if you tap Done.',
     },
     radicalLabel: 'Radical',
