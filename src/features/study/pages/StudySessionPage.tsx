@@ -117,6 +117,8 @@ export function StudySessionPage() {
     memory: 0,
   });
   const [stageMistakesThisPass, setStageMistakesThisPass] = useState(0);
+  const [repeatCurrentStageOnComplete, setRepeatCurrentStageOnComplete] =
+    useState(false);
   const [interaction, setInteraction] = useState<InteractionState>(() =>
     createInitialInteractionState({
       sessionMode: "learn",
@@ -672,11 +674,12 @@ export function StudySessionPage() {
         return;
       }
 
-      if (stageMistakesThisPass >= 3) {
+      if (repeatCurrentStageOnComplete || stageMistakesThisPass >= 3) {
         setActiveGlyphIndex(0);
         setRestoredStartStroke(0);
         setCompletedGlyphIndices([]);
         setStageMistakesThisPass(0);
+        setRepeatCurrentStageOnComplete(false);
         setInteraction((prev) => ({
           ...prev,
           phase: "drawing",
@@ -743,6 +746,7 @@ export function StudySessionPage() {
       interaction,
       activeGlyphIndex,
       stageMistakesThisPass,
+      repeatCurrentStageOnComplete,
       isRelearnCard,
       maxReachedStage,
       queueCheckpoint,
@@ -769,7 +773,10 @@ export function StudySessionPage() {
         phase: "comparing",
       }));
 
-      if (isFinalGlyphOfStage && stageMistakesThisPass >= 3) {
+      if (
+        isFinalGlyphOfStage &&
+        (repeatCurrentStageOnComplete || stageMistakesThisPass >= 3)
+      ) {
         clearAutoTimer();
         autoAdvanceTimerRef.current = window.setTimeout(() => {
           advanceWithinCard(gen);
@@ -836,6 +843,7 @@ export function StudySessionPage() {
       interaction,
       activeGlyphIndex,
       stageMistakesThisPass,
+      repeatCurrentStageOnComplete,
       isRelearnCard,
       writingPrefs.autoAdvance,
       activeAttemptId,
@@ -920,6 +928,7 @@ export function StudySessionPage() {
       setRestoredStartStroke(0);
       setCompletedGlyphIndices([]);
       setStageMistakesThisPass(0);
+      setRepeatCurrentStageOnComplete(false);
       setInteraction((prev) => ({
         ...prev,
         stage: targetStage,
@@ -973,6 +982,14 @@ export function StudySessionPage() {
         }, 450);
         return;
       }
+      if (repeatCurrentStageOnComplete || stageMistakesThisPass >= 3) {
+        setInteraction((prev) => ({ ...prev, phase: "comparing", reveal: "full" }));
+        clearAutoTimer();
+        autoAdvanceTimerRef.current = window.setTimeout(() => {
+          advanceWithinCard(interaction.generation);
+        }, 450);
+        return;
+      }
       const payload: PendingCommit = {
         attemptId: activeAttemptId,
         itemId: activeItem.id,
@@ -1007,6 +1024,8 @@ export function StudySessionPage() {
     activeGlyphIndex,
     activeAttemptId,
     interaction,
+    repeatCurrentStageOnComplete,
+    stageMistakesThisPass,
     stageMistakes,
     isRelearnCard,
     relearnTriggerId,
@@ -1355,6 +1374,14 @@ export function StudySessionPage() {
 
           <WritingToolbar
             display={display}
+            repeatCurrentStage={repeatCurrentStageOnComplete}
+            onToggleRepeat={
+              session.mode === "learn" ||
+              session.mode === "tutorial" ||
+              isRelearnCard
+                ? () => setRepeatCurrentStageOnComplete((value) => !value)
+                : undefined
+            }
             canErase={
               interaction.acceptedInkCount > 0 || display.showCheckmarkBadge
             }

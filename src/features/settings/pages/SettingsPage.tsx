@@ -100,7 +100,7 @@ export function SettingsPage() {
     <PageShell title={t("settings.title")} backTo="/home">
       <div className="space-y-1 pb-8">
         <SectionTitle>{t("settings.sections.appearance")}</SectionTitle>
-        <ListSection>
+        <ListSection className="!rounded-[16px] !bg-transparent">
           <RowButton
             label={t("settings.themeMode")}
             value={themeLabels[prefs.themeMode]}
@@ -125,7 +125,7 @@ export function SettingsPage() {
         </ListSection>
 
         <SectionTitle>{t("settings.sections.practice")}</SectionTitle>
-        <ListSection>
+        <ListSection className="!rounded-[16px] !bg-transparent">
           <RowButton
             label={t("settings.writingMode")}
             value={writingModeLabels[prefs.writingMode]}
@@ -209,7 +209,7 @@ export function SettingsPage() {
         </ListSection>
 
         <SectionTitle>{t("settings.sections.stroke")}</SectionTitle>
-        <ListSection>
+        <ListSection className="!rounded-[16px] !bg-transparent">
           <RowButton
             label={t("settings.strokeType")}
             value={strokeTypeLabels[prefs.strokeType]}
@@ -258,7 +258,7 @@ export function SettingsPage() {
         </ListSection>
 
         <SectionTitle>{t("settings.sections.general")}</SectionTitle>
-        <ListSection>
+        <ListSection className="!rounded-[16px] !bg-transparent">
           <RowButton
             label={t("settings.language")}
             value={LOCALE_LABELS[store.locale]}
@@ -282,7 +282,7 @@ export function SettingsPage() {
         </ListSection>
 
         <SectionTitle>{t("settings.sections.about")}</SectionTitle>
-        <ListSection>
+        <ListSection className="!rounded-[16px] !bg-transparent">
           <div className="flex items-center justify-between border-b border-[var(--qz-border)] px-3 py-3.5 text-[14.5px]">
             <span className="font-medium">{t("settings.version")}</span>
             <span className="qz-tabular text-[13.5px] text-[var(--qz-text-secondary)]">

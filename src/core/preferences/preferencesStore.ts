@@ -1,6 +1,10 @@
 import { create } from 'zustand'
 import { quanziDb } from '../../database/db'
-import { DEFAULT_VISIBLE_BUILTIN_SET_IDS } from './defaultVisibleSetIds'
+import {
+  DEFAULT_VISIBLE_BUILTIN_SET_IDS,
+  LEGACY_DEFAULT_VISIBLE_BUILTIN_SET_IDS,
+  PREVIOUS_DEFAULT_VISIBLE_BUILTIN_SET_IDS,
+} from './defaultVisibleSetIds'
 import type { LocaleCode, ScriptSystem, StrokeVisualType, WritingMode } from '../../types/domain.types'
 
 export type GridStyle = 'rice' | 'cross' | 'circle'
@@ -88,6 +92,19 @@ export const usePreferencesStore = create<PreferencesState>((set, get) => ({
           ;(patch as Record<string, unknown>)[row.key] = row.value
         }
       }
+      const savedVisibleIds = patch.visibleBuiltinSetIds
+      if (
+        Array.isArray(savedVisibleIds) &&
+        (isSameIdList(savedVisibleIds, LEGACY_DEFAULT_VISIBLE_BUILTIN_SET_IDS) ||
+          isSameIdList(savedVisibleIds, PREVIOUS_DEFAULT_VISIBLE_BUILTIN_SET_IDS))
+      ) {
+        patch.visibleBuiltinSetIds = DEFAULT_VISIBLE_BUILTIN_SET_IDS
+        await quanziDb.preferences.put({
+          key: 'visibleBuiltinSetIds',
+          value: DEFAULT_VISIBLE_BUILTIN_SET_IDS,
+          updatedAt: Date.now(),
+        })
+      }
       set({ ...patch, hydrated: true })
     } catch {
       set({ hydrated: true })
@@ -124,3 +141,7 @@ export const usePreferencesStore = create<PreferencesState>((set, get) => ({
     await get().update('recentSetIds', next)
   },
 }))
+
+function isSameIdList(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((id, index) => id === b[index])
+}

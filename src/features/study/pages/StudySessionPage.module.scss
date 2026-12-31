@@ -78,33 +78,33 @@
 }
 
 .stageDots {
-  order: 2;
+  order: 1;
   height: 30px;
   flex: none;
-  margin-left: auto;
+  margin-left: 0;
   pointer-events: auto;
 }
 
 .glyphIndicators {
-  order: 1;
+  order: 2;
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-left: 0;
+  margin-left: auto;
 }
 
 .glyphIndicator {
   display: inline-flex;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   align-items: center;
   justify-content: center;
   border: 0.5px solid var(--qz-border);
-  border-radius: 8px;
-  background: var(--qz-surface);
+  border-radius: 6px;
+  background: var(--qz-bg);
   color: var(--qz-text-secondary);
   font-family: var(--qz-font-serif-hanzi);
-  font-size: 19px;
+  font-size: 20px;
   line-height: 1;
   opacity: 0.9;
 }

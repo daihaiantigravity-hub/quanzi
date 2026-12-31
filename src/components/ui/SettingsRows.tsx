@@ -2,9 +2,9 @@ import { ChevronRight } from "lucide-react";
 import { Toggle } from "konsta/react";
 import type { ReactNode } from "react";
 
-export function ListSection({ children }: { children: ReactNode }) {
+export function ListSection({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className="k-ios overflow-hidden rounded-[18px] border border-[var(--qz-border)] bg-[var(--qz-surface)]">
+    <div className={`k-ios overflow-hidden rounded-[18px] border border-[var(--qz-border)] bg-[var(--qz-surface)] ${className}`}>
       {children}
     </div>
   );

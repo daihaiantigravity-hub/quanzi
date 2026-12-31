@@ -8,26 +8,27 @@ import { studyRepository } from '../../../database/repositories/studyRepository'
 import type { LocaleCode, ScriptSystem } from '../../../types/domain.types'
 import { useWritingDemoStore } from '../../writing/stores/writingDemo.store'
 
-const LANGUAGES: Array<{ code: LocaleCode; label: string; noteKey: string }> = [
-  { code: 'vi', label: 'Tiếng Việt', noteKey: 'onboarding.languageVietnameseNote' },
-  { code: 'en', label: 'English', noteKey: 'onboarding.languageEnglishNote' },
-  { code: 'zh', label: '中文', noteKey: 'onboarding.languageChineseNote' },
+const LANGUAGES: Array<{ code: LocaleCode; label: string; note: string }> = [
+  { code: 'vi', label: 'Tiếng Việt', note: 'Menu và nút bấm bằng tiếng Việt' },
+  { code: 'en', label: 'English', note: 'Menus and buttons in English' },
+  { code: 'zh', label: '中文', note: '菜单和按钮显示中文' },
 ]
 
 export function OnboardingPage() {
-  const { t, i18n } = useTranslation()
-  const navigate = useNavigate()
   const store = useWritingDemoStore()
+  const [selectedLang, setSelectedLang] = useState<LocaleCode>(store.locale)
+  const { t, i18n } = useTranslation(undefined, { lng: selectedLang })
+  const navigate = useNavigate()
   const completePreferences = usePreferencesStore((state) => state.completeOnboarding)
 
   const [step, setStep] = useState<'welcome' | 'privacy'>('welcome')
-  const [selectedLang, setSelectedLang] = useState<LocaleCode>(store.locale)
   const [selectedScript, setSelectedScript] = useState<ScriptSystem>(store.scriptSystem)
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState(false)
 
   const handleLangChange = (code: LocaleCode) => {
     setSelectedLang(code)
+    store.setLocale(code)
     void i18n.changeLanguage(code)
   }
 
@@ -117,7 +118,7 @@ export function OnboardingPage() {
                     <span className="flex min-w-0 flex-col gap-0.5">
                       <span className="text-[16px] leading-5">{language.label}</span>
                       <span className="text-[13px] leading-[1.35] text-[var(--qz-text-secondary)]">
-                        {t(language.noteKey)}
+                        {language.note}
                       </span>
                     </span>
                   </label>
@@ -158,13 +159,13 @@ export function OnboardingPage() {
         ) : (
           <section aria-labelledby="onboarding-privacy-title" className="pt-1">
             <h1 id="onboarding-privacy-title" className="m-0 text-[24px] font-bold leading-tight tracking-tight">
-              Quyền riêng tư
+              {t('onboarding.privacyTitle')}
             </h1>
             <p className="mb-0 mt-4 text-[16px] leading-[1.5]">
-              MíngQuán lưu tiến độ học trên thiết bị này. Ứng dụng không gửi thống kê sử dụng và không yêu cầu tạo tài khoản.
+              {t('onboarding.privacyBody')}
             </p>
             <p className="mb-0 mt-4 text-[16px] leading-[1.5]">
-              Sau bước này, bạn sẽ thử viết chữ 一. Hoàn thành hướng dẫn sẽ chuẩn bị sẵn Trang chủ và Tiến độ cùng mục tiêu 100 chữ trong 31 ngày.
+              {t('onboarding.tutorialInfo')}
             </p>
           </section>
         )}
@@ -177,7 +178,7 @@ export function OnboardingPage() {
         >
           {error && (
             <p role="alert" className="mb-2 text-center text-[13px] text-[var(--qz-error)]">
-              Không thể lưu thiết lập. Hãy thử lại.
+              {t('onboarding.saveError')}
             </p>
           )}
           {step === 'welcome' ? (
@@ -198,7 +199,7 @@ export function OnboardingPage() {
                 disabled={starting}
                 onClick={() => void handleContinue()}
               >
-                {starting ? 'Đang chuẩn bị…' : t('onboarding.startTutorial')}
+              {starting ? t('onboarding.preparing') : t('onboarding.startTutorial')}
               </Button>
               <button
                 type="button"
@@ -206,7 +207,7 @@ export function OnboardingPage() {
                 onClick={() => void handleSkip()}
                 className="min-h-[42px] cursor-pointer border-0 bg-transparent text-[14px] text-[var(--qz-text-secondary)] disabled:opacity-40"
               >
-                Bỏ qua hướng dẫn
+                {t('onboarding.skipTutorial')}
               </button>
             </>
           )}
