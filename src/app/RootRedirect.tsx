@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate } from 'react-router-dom'
+import { AppLoading } from '../components/ui/AppLoading'
 import { usePreferencesStore } from '../core/preferences/preferencesStore'
 import { quanziDb } from '../database/db'
 
@@ -31,9 +32,10 @@ export function RootRedirect() {
       quanziDb.customDecks.count(),
       quanziDb.customEntries.count(),
       quanziDb.preferences.toArray(),
+      quanziDb.sessions.where('status').equals('active').reverse().sortBy('updatedAt'),
     ]).then(async (counts) => {
       if (cancelled) return
-      const activeSessions = await quanziDb.sessions.where('status').equals('active').reverse().sortBy('updatedAt')
+      const activeSessions = counts[7]
       const tutorial = activeSessions.find((session) => session.mode === 'tutorial')
       const [sessionCount, attemptCount, progressCount, goalCount, deckCount, entryCount, preferenceRows] = counts
       const hasExistingData =
@@ -48,7 +50,7 @@ export function RootRedirect() {
   }, [completed, update])
 
   if (destination === 'checking') {
-    return <div className="flex min-h-dvh items-center justify-center bg-[var(--qz-bg)] text-sm text-[var(--qz-text-secondary)]" role="status">{t('app.loading')}</div>
+    return <AppLoading label={t('app.loading')} />
   }
   return <Navigate to={destination} replace />
 }

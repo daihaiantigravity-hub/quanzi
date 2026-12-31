@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { KonstaProvider } from "konsta/react";
+import { AppLoading } from "../components/ui/AppLoading";
 import {
   usePreferencesStore,
   type AccentPreset,
@@ -165,13 +166,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       {preferencesReady ? (
         children
       ) : (
-        <div
-          className="flex min-h-dvh items-center justify-center bg-[var(--qz-bg)] text-sm text-[var(--qz-text-secondary)]"
-          role="status"
-          aria-live="polite"
-        >
-          Đang mở ứng dụng…
-        </div>
+        <AppLoading />
       )}
     </KonstaProvider>
   );

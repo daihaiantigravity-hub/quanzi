@@ -111,12 +111,27 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  background-color: var(--qz-surface-elevated);
+  background-color: color-mix(in srgb, var(--qz-surface-elevated) 48%, transparent);
   color: var(--qz-text-secondary);
-  font-size: 14px;
-  padding: 16px;
   text-align: center;
+  backdrop-filter: blur(1px);
+}
+
+.loadingSpinner {
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--qz-border);
+  border-top-color: var(--qz-primary);
+  border-radius: 50%;
+  animation: boardLoadingSpin 700ms linear infinite;
+}
+
+@keyframes boardLoadingSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loadingSpinner { animation: none; }
 }
 
 .errorText {

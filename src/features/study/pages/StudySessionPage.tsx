@@ -254,16 +254,16 @@ export function StudySessionPage() {
       return;
     }
     try {
-      const sess = await studyRepository.getSession(sessionId);
-      if (!sess) {
-        setLoadState("missing");
-        return;
-      }
-      const [draft, attempts, customs] = await Promise.all([
+      const [sess, draft, attempts, customs] = await Promise.all([
+        studyRepository.getSession(sessionId),
         studyRepository.getDraft(sessionId),
         studyRepository.listSessionAttempts(sessionId),
         studyRepository.listCustomEntries(),
       ]);
+      if (!sess) {
+        setLoadState("missing");
+        return;
+      }
       if (sess.queue.some((itemId) => !getStudyItemById(itemId, customs))) {
         await loadFullLexicon();
       }
@@ -281,17 +281,17 @@ export function StudySessionPage() {
         return;
       }
       try {
-        const sess = await studyRepository.getSession(sessionId);
+        const [sess, draft, attempts, customs] = await Promise.all([
+          studyRepository.getSession(sessionId),
+          studyRepository.getDraft(sessionId),
+          studyRepository.listSessionAttempts(sessionId),
+          studyRepository.listCustomEntries(),
+        ]);
         if (cancelled) return;
         if (!sess) {
           setLoadState("missing");
           return;
         }
-        const [draft, attempts, customs] = await Promise.all([
-          studyRepository.getDraft(sessionId),
-          studyRepository.listSessionAttempts(sessionId),
-          studyRepository.listCustomEntries(),
-        ]);
         if (sess.queue.some((itemId) => !getStudyItemById(itemId, customs))) {
           await loadFullLexicon();
         }
@@ -1009,8 +1009,12 @@ export function StudySessionPage() {
 
   if (loadState === "loading") {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[var(--qz-bg)] text-[14px] text-[var(--qz-text-secondary)]">
-        {t("progress.loading")}
+      <div
+        className={styles.pageLoading}
+        role="status"
+        aria-label={t("progress.loading")}
+      >
+        <span className={styles.pageLoadingSpinner} aria-hidden="true" />
       </div>
     );
   }

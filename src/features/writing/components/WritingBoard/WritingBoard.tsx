@@ -701,11 +701,15 @@ export function WritingBoard({
         )}
 
         {(isLoading || loadError) && (
-          <div className={styles.loadingOverlay} role={loadError ? 'alert' : 'status'}>
+          <div
+            className={styles.loadingOverlay}
+            role={loadError ? 'alert' : 'status'}
+            aria-label={loadError ? undefined : t('writing.status.loading')}
+          >
             {loadError ? (
               <span className={styles.errorText}>{loadError}</span>
             ) : (
-              <span>{t('writing.status.loading')}</span>
+              <span className={styles.loadingSpinner} aria-hidden="true" />
             )}
           </div>
         )}

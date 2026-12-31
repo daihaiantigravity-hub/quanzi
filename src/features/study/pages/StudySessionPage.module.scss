@@ -1,5 +1,29 @@
 @use '../../../styles/mixins' as *;
 
+.pageLoading {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: var(--qz-bg);
+}
+
+.pageLoadingSpinner {
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--qz-border);
+  border-top-color: var(--qz-primary);
+  border-radius: 50%;
+  animation: loadingSpin 700ms linear infinite;
+}
+
+@keyframes loadingSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pageLoadingSpinner { animation: none; }
+}
+
 .workspace {
   width: 100%;
   max-width: 1020px;
