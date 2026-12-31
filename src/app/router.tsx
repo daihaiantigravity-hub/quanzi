@@ -20,8 +20,10 @@ import { StudySessionPage } from '../features/study/pages/StudySessionPage'
 import { WritingDemoPage } from '../features/writing/pages/WritingDemoPage'
 import { WritingSessionPage } from '../features/writing/pages/WritingSessionPage'
 import { RootRedirect } from './RootRedirect'
+import { RouteMotion } from './RouteMotion'
 
 export const router = createBrowserRouter([
+  { element: <RouteMotion />, children: [
   { path: '/', element: <RootRedirect /> },
   { path: '/onboarding', element: <OnboardingPage /> },
   { path: '/home', element: <HomePage /> },
@@ -46,4 +48,5 @@ export const router = createBrowserRouter([
   { path: '/session/demo', element: <WritingDemoPage /> },
   { path: '/session/:itemId', element: <WritingSessionPage /> },
   { path: '*', element: <Navigate to="/sets" replace /> },
+  ] },
 ])

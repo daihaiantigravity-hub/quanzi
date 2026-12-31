@@ -13,10 +13,10 @@ import { Card } from "../../../components/ui/Card";
 import { SegmentedControl } from "../../../components/ui/SegmentedControl";
 import { usePreferencesStore } from "../../../core/preferences/preferencesStore";
 import { getLocalizedMeaning } from "../../../core/i18n/meaning";
+import { resolveDeckItemForScript } from "../../../core/sets/scriptItems";
 import {
   buildStudySetItems,
   chunkIntoGroups,
-  getStudyItemById,
   isItemDataAvailable,
   STUDY_SETS,
 } from "../../../data/basicSet";
@@ -24,12 +24,14 @@ import {
   compactToPracticeItem,
   loadHskCatalog,
   loadHskSetEntries,
+  loadFullLexicon,
   type CompactHskEntry,
   type HskCatalogSetMeta,
 } from "../../../data/hskCatalog";
 import { studyRepository } from "../../../database/repositories/studyRepository";
 import type {
   CustomDeckRecord,
+  CustomEntryRecord,
   ItemProgressRecord,
   PracticeItem,
 } from "../../../types/domain.types";
@@ -56,7 +58,8 @@ export function SetDetailPage() {
   const [hskMeta, setHskMeta] = useState<HskCatalogSetMeta | null>(null);
   const [hskRawEntries, setHskRawEntries] = useState<CompactHskEntry[]>([]);
   const [customDeck, setCustomDeck] = useState<CustomDeckRecord | null>(null);
-  const [customItems, setCustomItems] = useState<PracticeItem[]>([]);
+  const [customMembers, setCustomMembers] = useState<string[]>([]);
+  const [customEntries, setCustomEntries] = useState<CustomEntryRecord[]>([]);
   const [progress, setProgress] = useState<ItemProgressRecord[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState(false);
@@ -87,15 +90,13 @@ export function SetDetailPage() {
             const found = decks.find((d) => d.deckId === id) ?? null;
             setCustomDeck(found);
             if (found) {
+              await loadFullLexicon();
               const members = await studyRepository.listDeckMemberships(
                 found.deckId,
               );
               if (cancelled) return;
-              setCustomItems(
-                members
-                  .map((m) => getStudyItemById(m.cardId, customEntries))
-                  .filter((item): item is PracticeItem => Boolean(item)),
-              );
+              setCustomMembers(members.map((m) => m.cardId));
+              setCustomEntries(customEntries);
             }
           }
           setLoaded(true);
@@ -123,8 +124,10 @@ export function SetDetailPage() {
     if (builtinSet) return buildStudySetItems(builtinSet.id, script);
     if (isHskSet)
       return hskRawEntries.map((e) => compactToPracticeItem(e, script));
-    return customItems;
-  }, [builtinSet, isHskSet, hskRawEntries, script, customItems]);
+    return customMembers
+      .map((cardId) => resolveDeckItemForScript(cardId, script, customEntries))
+      .filter((item): item is PracticeItem => Boolean(item));
+  }, [builtinSet, isHskSet, hskRawEntries, script, customMembers, customEntries]);
 
   const groups = useMemo(
     () => chunkIntoGroups(items, groupSize),

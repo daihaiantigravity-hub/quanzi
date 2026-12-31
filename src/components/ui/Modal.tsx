@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../../utils/cn";
 import { IconButton } from "./IconButton";
 import { registerOverlay } from "./overlayStack";
+import motion from "./OverlayMotion.module.scss";
 
 export interface ModalProps {
   open: boolean;
@@ -62,7 +63,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--qz-overlay)] p-4"
+      className={cn("fixed inset-0 z-50 flex items-center justify-center bg-[var(--qz-overlay)] p-4", motion.backdrop)}
       onClick={onClose}
     >
       <div
@@ -75,6 +76,7 @@ export function Modal({
           "max-h-[88dvh] w-full overflow-y-auto rounded-[28px] border border-[var(--qz-border)] bg-[var(--qz-surface)] p-5 text-[var(--qz-text)] shadow-xl outline-none",
           maxWidthClass,
           className,
+          motion.dialog,
         )}
         onClick={(e) => e.stopPropagation()}
       >

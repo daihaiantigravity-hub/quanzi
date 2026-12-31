@@ -630,24 +630,26 @@ export function getStudyItemById(
 
   // Check custom manual entries created in Custom Sets
   const custom = customEntries.find(
-    (c) => c.entryId === itemId || `custom-${c.simplified}` === itemId,
+    (c) => c.entryId === itemId || `custom-${c.simplified}` === itemId || `custom-${c.traditional}` === itemId,
   )
   if (custom) {
-    const hasAll =
-      custom.strokeCoverage === 'complete' ||
-      custom.glyphs.every(
+    const selectedText = itemId === `custom-${custom.traditional}`
+      ? custom.traditional
+      : custom.simplified
+    const selectedGlyphs = Array.from(selectedText)
+    const hasAll = selectedGlyphs.every(
         (g) => STARTER_STROKE_GLYPHS.has(g) || isHskGlyphAvailable(g),
       )
     return {
-      id: custom.entryId,
+      id: itemId,
       simplified: custom.simplified,
       traditional: custom.traditional,
       pinyin: custom.pinyin,
       hanViet: '',
       meaningVi: custom.meaningVi,
       meaningEn: custom.meaningEn,
-      glyphs: custom.glyphs,
-      isCompound: custom.glyphs.length > 1,
+      glyphs: selectedGlyphs,
+      isCompound: selectedGlyphs.length > 1,
       strokeCoverage: hasAll ? 'complete' : 'none',
     }
   }

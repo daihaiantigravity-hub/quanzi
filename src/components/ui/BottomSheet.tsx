@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
 import { registerOverlay } from "./overlayStack";
+import motion from "./OverlayMotion.module.scss";
 
 export interface BottomSheetProps {
   open: boolean;
@@ -40,7 +41,7 @@ export function BottomSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--qz-overlay)] sm:items-center sm:p-4"
+      className={cn("fixed inset-0 z-50 flex items-end justify-center bg-[var(--qz-overlay)] sm:items-center sm:p-4", motion.backdrop)}
       onClick={onClose}
     >
       <div
@@ -50,6 +51,7 @@ export function BottomSheet({
         className={cn(
           "max-h-[88dvh] w-full max-w-[440px] overflow-y-auto rounded-t-[28px] border border-[var(--qz-border)] bg-[var(--qz-surface)] px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3 text-[var(--qz-text)] shadow-xl sm:rounded-[28px] sm:pb-6",
           className,
+          motion.sheet,
         )}
         onClick={(e) => e.stopPropagation()}
       >

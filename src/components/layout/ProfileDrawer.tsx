@@ -17,6 +17,7 @@ import { cn } from "../../utils/cn";
 import { IconButton } from "../ui/IconButton";
 import { ListSection } from "../ui/SettingsRows";
 import { registerOverlay } from "../ui/overlayStack";
+import motion from "../ui/OverlayMotion.module.scss";
 
 export interface ProfileDrawerProps {
   open: boolean;
@@ -106,14 +107,14 @@ export function ProfileDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex bg-[var(--qz-overlay)]"
+      className={cn("fixed inset-0 z-50 flex bg-[var(--qz-overlay)]", motion.backdrop)}
       onClick={onClose}
     >
       <aside
         role="dialog"
         aria-modal="true"
         aria-label={t("profile.menu.dialogLabel")}
-        className="k-ios flex h-full w-[304px] max-w-[88vw] flex-col border-r border-[var(--qz-border)] bg-[var(--qz-bg)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pt-[env(safe-area-inset-top)] text-[var(--qz-text)] shadow-2xl sm:w-[320px]"
+        className={cn("k-ios flex h-full w-[304px] max-w-[88vw] flex-col border-r border-[var(--qz-border)] bg-[var(--qz-bg)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pt-[env(safe-area-inset-top)] text-[var(--qz-text)] shadow-2xl sm:w-[320px]", motion.drawer)}
         onClick={(event) => event.stopPropagation()}
       >
         <header className="flex min-h-[76px] items-center gap-3 border-b border-[var(--qz-border)] px-4 py-3">

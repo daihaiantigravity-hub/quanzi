@@ -25,12 +25,14 @@ import {
   parseCustomText,
   type TokenizeMode,
 } from '../../../core/sets/customTextParser'
+import { resolveDeckItemForScript } from '../../../core/sets/scriptItems'
 import { loadLocalStrokeData } from '../../../core/stroke-engine/strokeDataLoader'
 import { buildStudySetItems, LIBRARY_BUILTIN_SETS } from '../../../data/basicSet'
 import {
   compactToPracticeItem,
   loadHskCatalog,
   loadHskSetEntries,
+  loadFullLexicon,
   type HskCatalogSetMeta,
 } from '../../../data/hskCatalog'
 import { STARTER_LEXICON } from '../../../data/lexiconFixture'
@@ -131,10 +133,12 @@ export function SetsPage() {
   const [saveError, setSaveError] = useState<string | null>(null)
 
   const reload = useCallback(async () => {
-    const [allProgress, decks, allFolders] = await Promise.all([
+    const [allProgress, decks, allFolders, customEntries] = await Promise.all([
       studyRepository.listAllProgress(),
       studyRepository.listCustomDecks(),
       studyRepository.listFolders(),
+      studyRepository.listCustomEntries(),
+      loadFullLexicon(),
     ])
     const knownSet = new Set(
       allProgress
@@ -146,7 +150,10 @@ export function SetsPage() {
       const members = await studyRepository.listDeckMemberships(d.deckId)
       counts[d.deckId] = {
         total: members.length,
-        known: members.filter((m) => knownSet.has(m.cardId)).length,
+        known: members.filter((m) => {
+          const item = resolveDeckItemForScript(m.cardId, script, customEntries)
+          return item && knownSet.has(item.id)
+        }).length,
       }
     }
     setProgress(allProgress)
@@ -154,7 +161,7 @@ export function SetsPage() {
     setFolders(allFolders)
     setMemberCounts(counts)
     setLoaded(true)
-  }, [])
+  }, [script])
 
   useEffect(() => {
     let cancelled = false
@@ -163,7 +170,9 @@ export function SetsPage() {
       studyRepository.listCustomDecks(),
       studyRepository.listFolders(),
       loadHskCatalog().catch(() => null),
-    ]).then(async ([allProgress, decks, allFolders, catalog]) => {
+      studyRepository.listCustomEntries(),
+      loadFullLexicon(),
+    ]).then(async ([allProgress, decks, allFolders, catalog, customEntries]) => {
       if (cancelled) return
       const knownSet = new Set(
         allProgress
@@ -175,7 +184,10 @@ export function SetsPage() {
         const members = await studyRepository.listDeckMemberships(d.deckId)
         counts[d.deckId] = {
           total: members.length,
-          known: members.filter((m) => knownSet.has(m.cardId)).length,
+          known: members.filter((m) => {
+            const item = resolveDeckItemForScript(m.cardId, script, customEntries)
+            return item && knownSet.has(item.id)
+          }).length,
         }
       }
       if (cancelled) return
@@ -191,7 +203,7 @@ export function SetsPage() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [script])
 
   const knownIds = useMemo(
     () =>
@@ -357,22 +369,28 @@ export function SetsPage() {
   }, [location.key, location.pathname, location.search, location.state, navigate])
 
   const openCustomPreview = async (deck: CustomDeckRecord) => {
-    const members = await studyRepository.listDeckMemberships(deck.deckId)
-    const ids = members.map((m) => m.cardId)
-    const learned = ids.filter((id) => knownIds.has(id)).length
+    const [members, customEntries] = await Promise.all([
+      studyRepository.listDeckMemberships(deck.deckId),
+      studyRepository.listCustomEntries(),
+      loadFullLexicon(),
+    ])
+    const items = members
+      .map((m) => resolveDeckItemForScript(m.cardId, script, customEntries))
+      .filter((item): item is NonNullable<typeof item> => Boolean(item))
+    const learned = items.filter((item) => knownIds.has(item.id)).length
     setPreview({
       id: deck.deckId,
       kind: 'custom',
       title: deck.name,
-      description: t('sets.preview.personalDescription', { count: ids.length }),
-      totalCount: ids.length,
+      description: t('sets.preview.personalDescription', { count: items.length }),
+      totalCount: items.length,
       learnedCount: learned,
-      chips: ids.slice(0, 10).map((cid) => ({
-        id: cid,
-        text: cid.replace(/^(basic-|trad-|custom-)/, ''),
-        learned: knownIds.has(cid),
+      chips: items.slice(0, 10).map((item) => ({
+        id: item.id,
+        text: item.glyphs.join(''),
+        learned: knownIds.has(item.id),
       })),
-      itemIds: ids,
+      itemIds: items.map((item) => item.id),
     })
   }
 
@@ -831,7 +849,7 @@ export function SetsPage() {
                           className="flex w-full cursor-pointer flex-col items-center p-4 text-center"
                         >
                           <div className="qz-hanzi-serif my-4 text-[46px] font-normal leading-none text-[var(--qz-text)]">
-                            {d.coverChar}
+                            {resolveDeckItemForScript(`custom-${d.coverChar}`, script, [])?.glyphs[0] ?? d.coverChar}
                           </div>
                           <div className="w-full space-y-1">
                             <div className="truncate text-[15px] font-semibold text-[var(--qz-text)]">
@@ -979,11 +997,15 @@ export function SetsPage() {
             type="button"
             onClick={async () => {
               if (!deckMenuTarget) return
-              const members = await studyRepository.listDeckMemberships(
-                deckMenuTarget.deckId,
-              )
+              const [members, customEntries] = await Promise.all([
+                studyRepository.listDeckMemberships(deckMenuTarget.deckId),
+                studyRepository.listCustomEntries(),
+                loadFullLexicon(),
+              ])
               await studyRepository.declareKnownBatch({
-                itemIds: members.map((m) => m.cardId),
+                itemIds: members
+                  .map((m) => resolveDeckItemForScript(m.cardId, script, customEntries)?.id)
+                  .filter((itemId): itemId is string => Boolean(itemId)),
                 script,
               })
               setDeckMenuTarget(null)
