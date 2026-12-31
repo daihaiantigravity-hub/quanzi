@@ -49,6 +49,7 @@ export interface SaveCheckpointInput {
   glyphIndex: number
   completedStrokes: number
   stageMistakes: StageMistakes
+  stageMistakesThisPass?: number
   hintCount: number
   usedReveal: boolean
   elapsedMs: number
@@ -173,6 +174,7 @@ export class StudyRepository {
         glyphIndex: input.glyphIndex,
         completedStrokes: input.completedStrokes,
         stageMistakes: { ...input.stageMistakes },
+        stageMistakesThisPass: input.stageMistakesThisPass ?? 0,
         hintCount: input.hintCount,
         usedReveal: input.usedReveal,
         elapsedMs: input.elapsedMs,

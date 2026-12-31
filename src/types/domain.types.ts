@@ -97,6 +97,7 @@ export interface DraftRecord {
   glyphIndex: number
   completedStrokes: number
   stageMistakes: StageMistakes
+  stageMistakesThisPass?: number
   hintCount: number
   usedReveal: boolean
   elapsedMs: number

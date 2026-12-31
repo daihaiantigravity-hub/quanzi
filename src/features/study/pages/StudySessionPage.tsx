@@ -116,6 +116,7 @@ export function StudySessionPage() {
     outline: 0,
     memory: 0,
   });
+  const [stageMistakesThisPass, setStageMistakesThisPass] = useState(0);
   const [interaction, setInteraction] = useState<InteractionState>(() =>
     createInitialInteractionState({
       sessionMode: "learn",
@@ -226,6 +227,7 @@ export function StudySessionPage() {
       setStageMistakes(
         draft?.stageMistakes ?? { trace: 0, outline: 0, memory: 0 },
       );
+      setStageMistakesThisPass(draft?.stageMistakesThisPass ?? 0);
       setInteraction(
         createInitialInteractionState({
           sessionMode: draft?.isRelearn ? "learn" : sess.mode,
@@ -322,6 +324,7 @@ export function StudySessionPage() {
       glyphIndex?: number;
       completedStrokes?: number;
       stageMistakes?: StageMistakes;
+      stageMistakesThisPass?: number;
       hintCount?: number;
       usedReveal?: boolean;
       isRelearn?: boolean;
@@ -341,6 +344,8 @@ export function StudySessionPage() {
             glyphIndex: patch.glyphIndex ?? activeGlyphIndex,
             completedStrokes: patch.completedStrokes ?? 0,
             stageMistakes: patch.stageMistakes ?? stageMistakes,
+            stageMistakesThisPass:
+              patch.stageMistakesThisPass ?? stageMistakesThisPass,
             hintCount: patch.hintCount ?? interaction.hintCount,
             usedReveal: patch.usedReveal ?? interaction.usedReveal,
             elapsedMs: Math.max(0, Date.now() - cardStartedAtRef.current),
@@ -362,6 +367,7 @@ export function StudySessionPage() {
       interaction.usedReveal,
       activeGlyphIndex,
       stageMistakes,
+      stageMistakesThisPass,
       isRelearnCard,
       relearnTriggerId,
     ],
@@ -495,6 +501,7 @@ export function StudySessionPage() {
             setIsRelearnCard(true);
             setRelearnTriggerId(payload.attemptId);
             setStageMistakes({ trace: 0, outline: 0, memory: 0 });
+            setStageMistakesThisPass(0);
             setInteraction((prev) =>
               createInitialInteractionState({
                 sessionMode: "learn",
@@ -562,6 +569,7 @@ export function StudySessionPage() {
         setIsRelearnCard(false);
         setRelearnTriggerId(null);
         setStageMistakes({ trace: 0, outline: 0, memory: 0 });
+        setStageMistakesThisPass(0);
         setInteraction((prev) =>
           createInitialInteractionState({
             sessionMode: session.mode,
@@ -664,6 +672,30 @@ export function StudySessionPage() {
         return;
       }
 
+      if (stageMistakesThisPass >= 3) {
+        setActiveGlyphIndex(0);
+        setRestoredStartStroke(0);
+        setCompletedGlyphIndices([]);
+        setStageMistakesThisPass(0);
+        setInteraction((prev) => ({
+          ...prev,
+          phase: "drawing",
+          reveal: "none",
+          acceptedInkCount: 0,
+          engineCompleted: false,
+          generation: prev.generation + 1,
+        }));
+        queueCheckpoint({
+          stage: interaction.stage,
+          glyphIndex: 0,
+          completedStrokes: 0,
+          stageMistakesThisPass: 0,
+        });
+        return;
+      }
+
+      setStageMistakesThisPass(0);
+
       const nextStage = nextStageIndex(interaction.stage);
       if (
         nextStage &&
@@ -701,6 +733,7 @@ export function StudySessionPage() {
           stage: nextStage,
           glyphIndex: 0,
           completedStrokes: 0,
+          stageMistakesThisPass: 0,
         });
       }
     },
@@ -709,6 +742,7 @@ export function StudySessionPage() {
       activeItem,
       interaction,
       activeGlyphIndex,
+      stageMistakesThisPass,
       isRelearnCard,
       maxReachedStage,
       queueCheckpoint,
@@ -734,6 +768,14 @@ export function StudySessionPage() {
         engineCompleted: true,
         phase: "comparing",
       }));
+
+      if (isFinalGlyphOfStage && stageMistakesThisPass >= 3) {
+        clearAutoTimer();
+        autoAdvanceTimerRef.current = window.setTimeout(() => {
+          advanceWithinCard(gen);
+        }, 460);
+        return;
+      }
 
       const effectiveMode = isRelearnCard ? "learn" : session.mode;
       if (
@@ -793,6 +835,7 @@ export function StudySessionPage() {
       activeItem,
       interaction,
       activeGlyphIndex,
+      stageMistakesThisPass,
       isRelearnCard,
       writingPrefs.autoAdvance,
       activeAttemptId,
@@ -818,11 +861,16 @@ export function StudySessionPage() {
           [interaction.stage]: stageMistakes[interaction.stage] + 1,
         };
         setStageMistakes(nextMistakes);
+        const nextMistakesThisPass = stageMistakesThisPass + 1;
+        setStageMistakesThisPass(nextMistakesThisPass);
         setInteraction((prev) => ({
           ...prev,
           mistakeCount: prev.mistakeCount + 1,
         }));
-        queueCheckpoint({ stageMistakes: nextMistakes });
+        queueCheckpoint({
+          stageMistakes: nextMistakes,
+          stageMistakesThisPass: nextMistakesThisPass,
+        });
       } else if (evt.kind === "hint" || evt.kind === "autoHint") {
         const nextHint = interaction.hintCount + 1;
         setInteraction((prev) => ({ ...prev, hintCount: nextHint }));
@@ -836,6 +884,7 @@ export function StudySessionPage() {
       interaction.stage,
       interaction.hintCount,
       stageMistakes,
+      stageMistakesThisPass,
       queueCheckpoint,
       session,
       activeItem,
@@ -870,6 +919,7 @@ export function StudySessionPage() {
       setActiveGlyphIndex(0);
       setRestoredStartStroke(0);
       setCompletedGlyphIndices([]);
+      setStageMistakesThisPass(0);
       setInteraction((prev) => ({
         ...prev,
         stage: targetStage,
@@ -887,6 +937,7 @@ export function StudySessionPage() {
         stage: targetStage,
         glyphIndex: 0,
         completedStrokes: 0,
+        stageMistakesThisPass: 0,
       });
     },
     [clearAutoTimer, queueCheckpoint],
