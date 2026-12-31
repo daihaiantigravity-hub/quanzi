@@ -27,7 +27,11 @@ import {
 } from '../../../core/sets/customTextParser'
 import { resolveDeckItemForScript } from '../../../core/sets/scriptItems'
 import { loadLocalStrokeData } from '../../../core/stroke-engine/strokeDataLoader'
-import { buildStudySetItems, LIBRARY_BUILTIN_SETS } from '../../../data/basicSet'
+import {
+  buildStudySetItems,
+  chunkIntoGroups,
+  LIBRARY_BUILTIN_SETS,
+} from '../../../data/basicSet'
 import {
   compactToPracticeItem,
   loadHskCatalog,
@@ -84,6 +88,7 @@ export function SetsPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const script = useWritingDemoStore((s) => s.scriptSystem)
+  const groupSize = usePreferencesStore((s) => s.groupSize)
   const visibleBuiltinIds = usePreferencesStore((s) => s.visibleBuiltinSetIds)
   const updatePref = usePreferencesStore((s) => s.update)
 
@@ -214,6 +219,23 @@ export function SetsPage() {
       ),
     [progress],
   )
+
+  const getNextLearnGroup = (
+    itemIds: string[],
+    learnedIds: ReadonlySet<string>,
+  ) => {
+    const groups = chunkIntoGroups(itemIds, groupSize)
+    const nextGroupIndex = groups.findIndex((group) =>
+      group.some((id) => !learnedIds.has(id)),
+    )
+    if (nextGroupIndex < 0) return null
+    const nextGroup = groups[nextGroupIndex]
+    if (!nextGroup) return null
+    return {
+      number: nextGroupIndex + 1,
+      itemIds: nextGroup.filter((id) => !learnedIds.has(id)),
+    }
+  }
 
   const syntaxPreview = useMemo(
     () => parseCustomText(setRawText, tokenizeMode, new Set(), new Set()),
@@ -362,11 +384,19 @@ export function SetsPage() {
       | null
     if (!restoreState?.reopenSetPreview) return
     setPreview(restoreState.reopenSetPreview)
+    void reload()
     navigate(`${location.pathname}${location.search}`, {
       replace: true,
       state: null,
     })
-  }, [location.key, location.pathname, location.search, location.state, navigate])
+  }, [
+    location.key,
+    location.pathname,
+    location.search,
+    location.state,
+    navigate,
+    reload,
+  ])
 
   const openCustomPreview = async (deck: CustomDeckRecord) => {
     const [members, customEntries] = await Promise.all([
@@ -396,9 +426,20 @@ export function SetsPage() {
 
   const launchFromPreview = async (mode: 'learn' | 'practice') => {
     if (!preview) return
+    const latestProgress = await studyRepository.listAllProgress()
+    const latestKnownIds = new Set(
+      latestProgress
+        .filter(
+          (item) =>
+            item.firstLearnedAt !== null || item.declaredKnownAt !== null,
+        )
+        .map((item) => item.itemId),
+    )
+    setProgress(latestProgress)
+    const nextGroup = getNextLearnGroup(preview.itemIds, latestKnownIds)
     const queue =
       mode === 'learn'
-        ? preview.itemIds.filter((id) => !knownIds.has(id)).slice(0, 15)
+        ? nextGroup?.itemIds ?? []
         : preview.itemIds.slice(0, 15)
     if (queue.length === 0) {
       navigate(`/sets/${preview.id}`)
@@ -416,6 +457,10 @@ export function SetsPage() {
     setPreview(null)
     navigate(`/study/${sessionId}`)
   }
+
+  const previewNextLearnGroup = preview
+    ? getNextLearnGroup(preview.itemIds, knownIds)
+    : null
 
   const handleCreateFolder = async () => {
     const trimmed = folderName.trim()
@@ -896,7 +941,13 @@ export function SetsPage() {
         totalCount={preview?.totalCount ?? 0}
         learnedCount={preview?.learnedCount ?? 0}
         chips={preview?.chips ?? []}
-        primaryLabel={preview && preview.totalCount > 10 ? t('sets.preview.learnGroup') : t('sets.preview.learn')}
+        primaryLabel={
+          preview && preview.totalCount > groupSize && previewNextLearnGroup
+            ? t('sets.preview.learnGroup', {
+                number: previewNextLearnGroup.number,
+              })
+            : t('sets.preview.learn')
+        }
         onClose={() => setPreview(null)}
         onPrimary={() => void launchFromPreview('learn')}
         onPractice={() => void launchFromPreview('practice')}

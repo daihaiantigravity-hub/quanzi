@@ -331,7 +331,7 @@ export const zhCommon = {
     },
     preview: {
       options: '字集选项', markAll: '全部标记为已学', cards: '{{count}} 张卡片', viewAll: '查看全部', practice: '练习',
-      learnGroup: '学习第 1 组', learn: '学习', personalDescription: '个人字集 · {{count}} 张卡片',
+      learnGroup: '学习第 {{number}} 组', learn: '学习', personalDescription: '个人字集 · {{count}} 张卡片',
       confirmMarkTitle: '全部标记为已学？', confirmMarkDesc: '将“{{title}}”中的 {{count}} 张卡片标记为已学。已有的复习计划会保留。',
       confirm: '确认', deleteTitle: '删除此字集？', deleteDesc: '将删除“{{name}}”，但会保留其中卡片的学习记录。', delete: '删除字集',
       close: '关闭', speak: '发音', learned: '已学',

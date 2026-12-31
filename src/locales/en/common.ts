@@ -331,7 +331,7 @@ export const enCommon = {
     },
     preview: {
       options: 'Set options', markAll: 'Mark all as learned', cards: '{{count}} cards', viewAll: 'View all', practice: 'Practice',
-      learnGroup: 'Learn group 1', learn: 'Learn', personalDescription: 'Personal set · {{count}} cards',
+      learnGroup: 'Learn group {{number}}', learn: 'Learn', personalDescription: 'Personal set · {{count}} cards',
       confirmMarkTitle: 'Mark all as learned?', confirmMarkDesc: 'Mark {{count}} cards in “{{title}}” as learned. Existing review schedules will be kept.',
       confirm: 'Confirm', deleteTitle: 'Delete this set?', deleteDesc: '“{{name}}” will be deleted, but the learning history for its cards will be kept.', delete: 'Delete set',
       close: 'Close', speak: 'Pronounce', learned: 'Learned',

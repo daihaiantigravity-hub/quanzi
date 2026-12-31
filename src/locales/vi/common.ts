@@ -331,7 +331,7 @@ export const viCommon = {
     },
     preview: {
       options: 'Tùy chọn bộ chữ', markAll: 'Đánh dấu tất cả đã học', cards: '{{count}} thẻ', viewAll: 'Xem tất cả', practice: 'Luyện tập',
-      learnGroup: 'Học nhóm 1', learn: 'Học', personalDescription: 'Bộ chữ cá nhân · {{count}} thẻ',
+      learnGroup: 'Học nhóm {{number}}', learn: 'Học', personalDescription: 'Bộ chữ cá nhân · {{count}} thẻ',
       confirmMarkTitle: 'Đánh dấu tất cả đã học?', confirmMarkDesc: 'Đánh dấu {{count}} thẻ trong “{{title}}” là đã học. Các thẻ đã có lịch ôn sẽ giữ nguyên.',
       confirm: 'Xác nhận', deleteTitle: 'Xóa bộ chữ này?', deleteDesc: 'Bộ “{{name}}” sẽ bị xóa nhưng toàn bộ lịch sử học của các thẻ bên trong vẫn được giữ nguyên.', delete: 'Xóa bộ',
       close: 'Đóng', speak: 'Phát âm', learned: 'Đã học',
