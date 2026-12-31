@@ -181,7 +181,7 @@ export function ProgressPage() {
 
     if (goalMode === 'byDay') {
       if (!Number.isInteger(targetPerDay) || targetPerDay < 1 || targetPerDay > 200) {
-        setGoalError('Mục tiêu theo ngày phải từ 1 đến 200 thẻ.')
+        setGoalError(t('progress.goalPerDayError'))
         return
       }
       await studyRepository.saveGoal({
@@ -195,11 +195,11 @@ export function ProgressPage() {
       })
     } else {
       if (!Number.isInteger(targetAdditional) || targetAdditional < 1 || targetAdditional > 100000) {
-        setGoalError('Số chữ mục tiêu phải từ 1 đến 100.000.')
+        setGoalError(t('progress.goalTargetError'))
         return
       }
       if (deadlineDate < effectiveDay) {
-        setGoalError(`Ngày kết thúc phải từ ${effectiveDay} trở đi.`)
+        setGoalError(t('progress.deadlineError', { date: effectiveDay }))
         return
       }
       await studyRepository.saveGoal({
@@ -232,8 +232,8 @@ export function ProgressPage() {
   }
 
   return (
-    <AppShell>
-      <div className="space-y-4">
+    <AppShell variant="progress">
+      <div className="flex flex-col gap-4">
         <h1 className="text-[24px] font-bold tracking-tight">{t('progress.title')}</h1>
 
         {loadState === 'loading' ? (
@@ -249,57 +249,62 @@ export function ProgressPage() {
           </Card>
         ) : (
           <>
-            {/* 1. Semicircular GoalGauge */}
-            <Card className="py-4">
-              <GoalGauge
-                percent={gaugePercent}
-                targetText={
-                  activeGoal
-                    ? activeGoal.mode === 'byDate' && goalProgress.targetAdditional
-                      ? `trên mục tiêu ${goalProgress.targetAdditional}`
-                      : `${todayLedger?.learnedNewCount ?? 0}/${goalProgress.dailyQuota} chữ hôm nay`
-                    : 'Chưa đặt mục tiêu'
-                }
-                subtitle={
-                  activeGoal
-                    ? activeGoal.deadlineDate
-                      ? `Hạn ${activeGoal.deadlineDate} · ${goalProgress.dailyQuota} chữ/ngày`
-                      : `Nhịp học: ${goalProgress.dailyQuota} chữ/ngày`
-                    : 'Thiết lập mục tiêu để theo dõi chuỗi ngày học'
-                }
-                onEditGoal={() => setGoalModalOpen(true)}
-              />
-            </Card>
+            <div className="space-y-3">
+              {/* 1. Semicircular GoalGauge */}
+              <Card className="pt-4 pb-2">
+                <GoalGauge
+                  percent={gaugePercent}
+                  targetText={
+                    activeGoal
+                      ? activeGoal.mode === 'byDate' && goalProgress.targetAdditional
+                        ? t('progress.goalTargetAdditional', { count: goalProgress.targetAdditional })
+                        : t('progress.goalTargetToday', {
+                            learned: todayLedger?.learnedNewCount ?? 0,
+                            goal: goalProgress.dailyQuota,
+                          })
+                      : t('home.noGoal')
+                  }
+                  subtitle={
+                    activeGoal
+                      ? activeGoal.deadlineDate
+                        ? t('progress.goalDeadline', { date: activeGoal.deadlineDate, count: goalProgress.dailyQuota })
+                        : t('progress.goalDaily', { count: goalProgress.dailyQuota })
+                      : t('progress.goalSetup')
+                  }
+                  onEditGoal={() => setGoalModalOpen(true)}
+                />
+              </Card>
 
-            {/* 2. 3-column summary bar */}
-            <div className="grid grid-cols-3 gap-2.5">
-              <Card className="flex flex-col items-center gap-1 py-3.5 text-center">
-                <Trophy size={18} className="text-[var(--qz-text-secondary)]" />
-                <div className="qz-tabular text-[20px] font-bold leading-tight">{totalLearned}</div>
-                <div className="text-[11.5px] text-[var(--qz-text-secondary)]">Đã học</div>
-              </Card>
-              <Card className="flex flex-col items-center gap-1 py-3.5 text-center">
-                <Clock size={18} className="text-[var(--qz-text-secondary)]" />
-                <div className="qz-tabular text-[20px] font-bold leading-tight">
-                  {formatDurationMs(totalDurationMs)}
-                </div>
-                <div className="text-[11.5px] text-[var(--qz-text-secondary)]">Thời gian</div>
-              </Card>
-              <Card className="flex flex-col items-center gap-1 py-3.5 text-center">
-                <Flame size={18} className="text-[#C2410C]" />
-                <div className="qz-tabular text-[20px] font-bold leading-tight">
-                  {streak === null ? '—' : streak}
-                </div>
-                <div className="text-[11.5px] text-[var(--qz-text-secondary)]">Chuỗi ngày</div>
-              </Card>
+              {/* 2. 3-column summary bar */}
+              <div className="grid grid-cols-3 gap-3">
+                <Card className="flex flex-col items-center gap-1 text-center">
+                  <Trophy size={18} className="text-[var(--qz-text-secondary)]" />
+                  <div className="qz-tabular text-[20px] font-bold leading-tight">{totalLearned}</div>
+                  <div className="text-[11.5px] text-[var(--qz-text-secondary)]">{t('progress.learned')}</div>
+                </Card>
+                <Card className="flex flex-col items-center gap-1 text-center">
+                  <Clock size={18} className="text-[var(--qz-text-secondary)]" />
+                  <div className="qz-tabular text-[20px] font-bold leading-tight">
+                    {formatDurationMs(totalDurationMs)}
+                  </div>
+                  <div className="text-[11.5px] text-[var(--qz-text-secondary)]">{t('progress.studyTime')}</div>
+                </Card>
+                <Card className="flex flex-col items-center gap-1 text-center">
+                  <Flame size={18} className="text-[#C2410C]" />
+                  <div className="qz-tabular text-[20px] font-bold leading-tight">
+                    {streak === null ? '—' : streak}
+                  </div>
+                  <div className="text-[11.5px] text-[var(--qz-text-secondary)]">{t('progress.streak')}</div>
+                </Card>
+              </div>
             </div>
 
             {/* 3. Today split cards */}
-            <section className="space-y-2">
-              <h2 className="text-[16px] font-semibold">Tiến độ hôm nay</h2>
-              <div className="grid grid-cols-2 gap-2.5">
+            <section className="space-y-3">
+              <h2 className="text-[16px] font-semibold">{t('progress.today')}</h2>
+              <div className="grid grid-cols-2 gap-3">
                 <Card className="space-y-2 p-4">
-                  <div className="text-[13px] font-medium text-[var(--qz-text-secondary)]">Học</div>
+                  <div className="text-[13px] font-medium text-[var(--qz-text-secondary)]">{t('progress.learn')}</div>
                   <div className="qz-tabular text-[22px] font-bold leading-none">
                     {todayLedger?.learnedNewCount ?? 0}
                     {activeGoal ? ` / ${goalProgress.dailyQuota}` : ''}
@@ -318,41 +323,42 @@ export function ProgressPage() {
                   onClick={() => void handleOpenReview()}
                   className="flex cursor-pointer flex-col justify-between rounded-[18px] border border-[var(--qz-border)] bg-[var(--qz-surface)] p-4 text-left transition-colors hover:bg-[var(--qz-surface-muted)] disabled:cursor-default disabled:hover:bg-[var(--qz-surface)]"
                 >
-                  <div className="text-[13px] font-medium text-[var(--qz-text-secondary)]">Ôn tập</div>
+                  <div className="text-[13px] font-medium text-[var(--qz-text-secondary)]">{t('progress.review')}</div>
                   <div className="mt-2 text-[15px] font-semibold">
                     {reviewQueue.totalRunnable > 0
-                      ? `Còn ${reviewQueue.totalRunnable} thẻ`
-                      : 'Đã ôn hết'}
+                      ? t('progress.dueCount', { count: reviewQueue.totalRunnable })
+                      : t('progress.caughtUp')}
                   </div>
                 </button>
               </div>
               <p className="px-1 text-[12px] text-[var(--qz-text-secondary)]">
-                Lượt đã luyện: {summary.confirmedAttempts} · Đúng:{' '}
-                {summary.confirmationRatePercent === null ? '—' : `${summary.confirmationRatePercent}%`}
+                {t('progress.attempts', { count: summary.confirmedAttempts })} · {t('progress.correct', {
+                  value: summary.confirmationRatePercent === null ? '—' : `${summary.confirmationRatePercent}%`,
+                })}
               </p>
             </section>
 
             {/* 4. Most Missed */}
-            <section className="space-y-2">
-              <h2 className="text-[16px] font-semibold">Thường sai nhất</h2>
+            <section className="space-y-3">
+              <h2 className="text-[16px] font-semibold">{t('progress.mostMissed')}</h2>
               {mostMissed.length === 0 ? (
                 <Card className="space-y-1 py-6 text-center">
-                  <div className="text-[14.5px] font-semibold">Chưa có thống kê</div>
+                  <div className="text-[14.5px] font-semibold">{t('progress.noStats')}</div>
                   <p className="text-[13px] text-[var(--qz-text-secondary)]">
-                    Luyện viết để xem các chữ bạn hay sai
+                    {t('progress.noStatsHint')}
                   </p>
                 </Card>
               ) : (
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {mostMissed.map((mm) => {
                     const item = getStudyItemById(mm.itemId)
                     return (
-                      <Card key={mm.itemId} className="flex items-center justify-between px-3 py-2.5">
+                      <Card key={mm.itemId} className="flex items-center justify-between">
                         <span className="qz-hanzi-serif text-[22px] font-semibold">
                           {item?.simplified ?? mm.itemId}
                         </span>
                         <span className="qz-tabular text-[12px] text-[var(--qz-error)]">
-                          {mm.errorAttempts}/{mm.measuredAttempts} lượt
+                          {mm.errorAttempts}/{mm.measuredAttempts} {t('progress.attemptsShort', { count: mm.measuredAttempts })}
                         </span>
                       </Card>
                     )
@@ -368,7 +374,7 @@ export function ProgressPage() {
       <Modal
         open={goalModalOpen}
         onClose={() => setGoalModalOpen(false)}
-        title="Đặt mục tiêu"
+        title={t('progress.goalDialogTitle')}
         showCloseButton
         maxWidthClass="max-w-[380px]"
       >
@@ -384,7 +390,7 @@ export function ProgressPage() {
                   : 'text-[var(--qz-text-secondary)]',
               )}
             >
-              Theo hạn
+              {t('progress.byDeadline')}
             </button>
             <button
               type="button"
@@ -396,13 +402,13 @@ export function ProgressPage() {
                   : 'text-[var(--qz-text-secondary)]',
               )}
             >
-              Theo ngày
+              {t('progress.byDay')}
             </button>
           </div>
 
           {goalMode === 'byDay' ? (
             <div className="space-y-1">
-              <label className="text-[13px] font-medium">Số chữ mỗi ngày</label>
+              <label className="text-[13px] font-medium">{t('progress.perDay')}</label>
               <input
                 type="number"
                 min={1}
@@ -415,7 +421,7 @@ export function ProgressPage() {
           ) : (
             <div className="space-y-3">
               <div className="space-y-1">
-                <label className="text-[13px] font-medium">Số chữ mục tiêu</label>
+                <label className="text-[13px] font-medium">{t('progress.targetCount')}</label>
                 <input
                   type="number"
                   min={1}
@@ -426,7 +432,7 @@ export function ProgressPage() {
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[13px] font-medium">Ngày kết thúc</label>
+                <label className="text-[13px] font-medium">{t('progress.deadline')}</label>
                 <input
                   type="date"
                   value={deadlineDate}
@@ -441,10 +447,10 @@ export function ProgressPage() {
 
           <div className="flex justify-end gap-2">
             <Button variant="secondary" size="sm" onClick={() => setGoalModalOpen(false)}>
-              Hủy
+              {t('progress.cancel')}
             </Button>
             <Button variant="primary" size="sm" onClick={() => void handleSaveGoal()}>
-              Lưu
+              {t('progress.save')}
             </Button>
           </div>
         </div>

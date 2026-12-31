@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '../../../components/ui/Button'
 import { Modal } from '../../../components/ui/Modal'
 import { speakChinese } from '../../../core/audio/tts'
+import { getLocalizedMeaning } from '../../../core/i18n/meaning'
 import type { PracticeItem, ScriptSystem } from '../../../types/domain.types'
 
 export interface CharacterPreviewModalProps {
@@ -27,14 +28,15 @@ export function CharacterPreviewModal({
   customMeaning,
   onStart,
 }: CharacterPreviewModalProps) {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [isSpeaking, setIsSpeaking] = useState(false)
 
   if (!item) return null
 
   const character = script === 'traditional' ? item.traditional : item.simplified
   const pinyin = item.pinyin
-  const meaning = customMeaning || (i18n.language === 'en' ? item.meaningEn : item.meaningVi)
+  const language = (i18n.resolvedLanguage ?? i18n.language).split('-')[0]
+  const meaning = customMeaning || getLocalizedMeaning(item, language)
 
   const handleSpeak = () => {
     if (isSpeaking) return
@@ -68,7 +70,7 @@ export function CharacterPreviewModal({
           </div>
           <button
             type="button"
-            aria-label="Phát âm"
+            aria-label={t('sets.preview.speak')}
             onClick={handleSpeak}
             disabled={isSpeaking}
             className="mt-2 inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--qz-surface-muted)] text-[var(--qz-text)] transition-opacity hover:bg-[var(--qz-surface-elevated)] disabled:opacity-50"
@@ -95,7 +97,7 @@ export function CharacterPreviewModal({
             <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--qz-success)] text-white">
               ✓
             </span>
-            <span>Đã học</span>
+            <span>{t('sets.preview.learned')}</span>
           </div>
         )}
 
@@ -107,14 +109,14 @@ export function CharacterPreviewModal({
             onClick={handlePrimaryAction}
             disabled={!runnable}
           >
-            {isLearned ? 'Luyện tập' : 'Học'}
+            {isLearned ? t('sets.preview.practice') : t('sets.preview.learn')}
           </Button>
           <Button
             variant="secondary"
             className="w-full rounded-full"
             onClick={onClose}
           >
-            Đóng
+            {t('sets.preview.close')}
           </Button>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { Volume2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { getLocalizedMeaning } from "../../../../core/i18n/meaning";
 import type { PracticeItem } from "../../../../types/domain.types";
 import { cn } from "../../../../utils/cn";
 
@@ -38,7 +39,8 @@ export function CharacterInfo({
   onSelectGlyph,
 }: CharacterInfoProps) {
   const { t, i18n } = useTranslation();
-  const baseMeaning = i18n.language === "en" ? item.meaningEn : item.meaningVi;
+  const language = (i18n.resolvedLanguage ?? i18n.language).split("-")[0];
+  const baseMeaning = getLocalizedMeaning(item, language);
   const meaningText = customMeaning || baseMeaning;
 
   return (
@@ -51,7 +53,7 @@ export function CharacterInfo({
           {onSpeak && !hideAnswerInChrome && (
             <button
               type="button"
-              aria-label="Phát âm"
+              aria-label={t("writing.pronunciation")}
               onClick={onSpeak}
               className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[var(--qz-text-secondary)] hover:bg-[var(--qz-surface-muted)] hover:text-[var(--qz-text)]"
             >
@@ -68,7 +70,7 @@ export function CharacterInfo({
           <button
             type="button"
             onClick={onEditMeaning}
-            title="Chạm để sửa nghĩa riêng"
+            title={t("writing.editMeaning")}
             className="line-clamp-2 max-w-[360px] cursor-pointer rounded-md px-1.5 py-0.5 text-[14px] leading-snug text-[var(--qz-text-secondary)] transition-colors hover:bg-[var(--qz-surface-muted)] hover:text-[var(--qz-text)] sm:text-[15px]"
           >
             {meaningText}

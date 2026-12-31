@@ -1,5 +1,6 @@
 import { MoreVertical } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '../../../components/ui/Button'
 import { Modal } from '../../../components/ui/Modal'
 import { Popover } from '../../../components/ui/Popover'
@@ -41,6 +42,7 @@ export function SetPreviewModal({
   onMarkAllKnown,
   onChipClick,
 }: SetPreviewModalProps) {
+  const { t } = useTranslation()
   const [menuOpen, setMenuOpen] = useState(false)
   const pct = totalCount > 0 ? Math.round((learnedCount / totalCount) * 100) : 0
   const visibleChips = chips.slice(0, 10)
@@ -60,7 +62,7 @@ export function SetPreviewModal({
         <div className="relative">
           <button
             type="button"
-            aria-label="Tùy chọn bộ chữ"
+            aria-label={t('sets.preview.options')}
             onClick={() => setMenuOpen((v) => !v)}
             className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[var(--qz-text-secondary)] hover:bg-[var(--qz-surface-muted)]"
           >
@@ -76,7 +78,7 @@ export function SetPreviewModal({
               }}
               className="flex w-full cursor-pointer items-center rounded-[10px] px-3 py-2 text-left text-[13.5px] font-medium hover:bg-[var(--qz-surface-muted)]"
             >
-              Đánh dấu tất cả đã học
+              {t('sets.preview.markAll')}
             </button>
           </Popover>
         </div>
@@ -85,7 +87,7 @@ export function SetPreviewModal({
       <div className="space-y-4">
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-[13px] text-[var(--qz-text-secondary)]">
-            <span className="qz-tabular">{totalCount} thẻ</span>
+            <span className="qz-tabular">{t('sets.preview.cards', { count: totalCount })}</span>
             <span className="qz-tabular font-semibold text-[var(--qz-text)]">
               {learnedCount}/{totalCount} · {pct}%
             </span>
@@ -146,10 +148,10 @@ export function SetPreviewModal({
           </Button>
           <div className="grid grid-cols-2 gap-2">
             <Button variant="secondary" className="rounded-full" onClick={onViewAll}>
-              Xem tất cả
+              {t('sets.preview.viewAll')}
             </Button>
             <Button variant="secondary" className="rounded-full" onClick={onPractice}>
-              Luyện tập
+              {t('sets.preview.practice')}
             </Button>
           </div>
         </div>

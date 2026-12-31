@@ -42,39 +42,6 @@ type PickerKind =
   | "licenses"
   | null;
 
-const THEME_LABELS: Record<ThemeMode, string> = {
-  system: "Theo hệ thống",
-  light: "Sáng",
-  dark: "Tối",
-  duotone: "Hai màu",
-};
-
-const BG_LABELS: Record<BgPreset, string> = {
-  rice: "Giấy ngà",
-  white: "Trắng",
-  cream: "Kem nhạt",
-  bamboo: "Trúc nhạt",
-};
-
-const ACCENT_LABELS: Record<AccentPreset, string> = {
-  ink: "Mực đen",
-  indigo: "Chàm",
-  bamboo: "Xanh trúc",
-  vermilion: "Đỏ son",
-};
-
-const WRITING_MODE_LABELS: Record<WritingMode, string> = {
-  guidedNeat: "Tô theo nét chuẩn",
-  guidedInk: "Giữ nét tay",
-  selfCheck: "Tự viết & tự chấm",
-};
-
-const STROKE_TYPE_LABELS: Record<StrokeVisualType, string> = {
-  calligraphy: "Bút lông",
-  classic: "Nét đều",
-  invisible: "Vô hình",
-};
-
 const LOCALE_LABELS: Record<LocaleCode, string> = {
   vi: "Tiếng Việt",
   en: "English",
@@ -89,55 +56,84 @@ function optionsFromLabels<T extends string>(labels: Record<T, string>) {
 }
 
 export function SettingsPage() {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const store = useWritingDemoStore();
   const prefs = usePreferencesStore();
   const [picker, setPicker] = useState<PickerKind>(null);
+  const themeLabels: Record<ThemeMode, string> = {
+    system: t("settings.themeModes.system"),
+    light: t("settings.themeModes.light"),
+    dark: t("settings.themeModes.dark"),
+    duotone: t("settings.themeModes.duotone"),
+  };
+  const bgLabels: Record<BgPreset, string> = {
+    rice: t("settings.backgrounds.rice"),
+    white: t("settings.backgrounds.white"),
+    cream: t("settings.backgrounds.cream"),
+    bamboo: t("settings.backgrounds.bamboo"),
+  };
+  const accentLabels: Record<AccentPreset, string> = {
+    ink: t("settings.accents.ink"),
+    indigo: t("settings.accents.indigo"),
+    bamboo: t("settings.accents.bamboo"),
+    vermilion: t("settings.accents.vermilion"),
+  };
+  const writingModeLabels: Record<WritingMode, string> = {
+    guidedNeat: t("writing.modes.guidedNeat"),
+    guidedInk: t("writing.modes.guidedInk"),
+    selfCheck: t("writing.modes.selfCheck"),
+  };
+  const strokeTypeLabels: Record<StrokeVisualType, string> = {
+    calligraphy: t("writing.strokeTypes.calligraphy"),
+    classic: t("writing.strokeTypes.classic"),
+    invisible: t("writing.strokeTypes.invisible"),
+  };
 
   const handleLocale = (code: LocaleCode) => {
     store.setLocale(code);
+    void prefs.update("locale", code);
     void i18n.changeLanguage(code);
     setPicker(null);
   };
 
   return (
-    <PageShell title="Cài đặt" backTo="/home">
+    <PageShell title={t("settings.title")} backTo="/home">
       <div className="space-y-1 pb-8">
-        <SectionTitle>Giao diện</SectionTitle>
+        <SectionTitle>{t("settings.sections.appearance")}</SectionTitle>
         <ListSection>
           <RowButton
-            label="Giao diện"
-            value={THEME_LABELS[prefs.themeMode]}
+            label={t("settings.themeMode")}
+            value={themeLabels[prefs.themeMode]}
             onClick={() => setPicker("themeMode")}
           />
           <RowButton
-            label="Màu nền"
-            value={BG_LABELS[prefs.bgPreset]}
+            label={t("settings.background")}
+            value={bgLabels[prefs.bgPreset]}
             onClick={() => setPicker("bgPreset")}
           />
           <RowButton
-            label="Màu nhấn"
-            value={ACCENT_LABELS[prefs.accentPreset]}
+            label={t("settings.accent")}
+            value={accentLabels[prefs.accentPreset]}
             onClick={() => setPicker("accentPreset")}
           />
           <ToggleRow
-            label="Đảo màu"
-            description="Hoán đổi nền và mực khi luyện ban đêm"
+            label={t("settings.invertColors")}
+            description={t("settings.invertColorsDesc")}
             checked={prefs.invertColors}
             onChange={(v) => void prefs.update("invertColors", v)}
           />
         </ListSection>
 
-        <SectionTitle>Luyện tập</SectionTitle>
+        <SectionTitle>{t("settings.sections.practice")}</SectionTitle>
         <ListSection>
           <RowButton
-            label="Chế độ viết"
-            value={WRITING_MODE_LABELS[prefs.writingMode]}
+            label={t("settings.writingMode")}
+            value={writingModeLabels[prefs.writingMode]}
             onClick={() => setPicker("writingMode")}
           />
           <div className="space-y-1.5 border-b border-[var(--qz-border)] px-3 py-3">
             <div className="flex items-center justify-between text-[14.5px]">
-              <span className="font-medium">Độ dễ nhận nét</span>
+              <span className="font-medium">{t("settings.strokeEase")}</span>
               <span className="qz-tabular text-[13.5px] text-[var(--qz-text-secondary)]">
                 {prefs.tolerancePercent}%
               </span>
@@ -156,7 +152,7 @@ export function SettingsPage() {
           </div>
           <div className="space-y-1.5 border-b border-[var(--qz-border)] px-3 py-3">
             <div className="flex items-center justify-between text-[14.5px]">
-              <span className="font-medium">Số thẻ mỗi nhóm</span>
+              <span className="font-medium">{t("settings.groupSize")}</span>
               <span className="qz-tabular text-[13.5px] text-[var(--qz-text-secondary)]">
                 {prefs.groupSize}
               </span>
@@ -174,19 +170,19 @@ export function SettingsPage() {
             />
           </div>
           <ToggleRow
-            label="Tự phát âm"
-            description="Đọc chữ Hán khi xem trước hoặc sau khi viết xong"
+            label={t("settings.autoPronounce")}
+            description={t("settings.autoPronounceDesc")}
             checked={prefs.autoPronounce}
             onChange={(v) => void prefs.update("autoPronounce", v)}
           />
           <ToggleRow
-            label="Tự chuyển chữ"
+            label={t("settings.autoAdvance")}
             checked={prefs.autoAdvance}
             onChange={(v) => void prefs.update("autoAdvance", v)}
           />
           <ToggleRow
             label="Chỉ nhận bút (S Pen)"
-            description="Chặn thao tác tay trên bảng viết"
+            description={t("settings.penOnlyDesc")}
             checked={prefs.penOnly}
             onChange={(v) => void prefs.update("penOnly", v)}
           />
@@ -196,7 +192,7 @@ export function SettingsPage() {
             onChange={(v) => void prefs.update("showPinyin", v)}
           />
           <ToggleRow
-            label="Hiện nghĩa"
+            label={t("settings.showMeaning")}
             checked={prefs.showMeaning}
             onChange={(v) => void prefs.update("showMeaning", v)}
           />
@@ -206,22 +202,22 @@ export function SettingsPage() {
             onChange={(v) => void prefs.update("showHanViet", v)}
           />
           <ToggleRow
-            label="Hiện bộ thủ / thành phần"
+            label={t("settings.showComponents")}
             checked={prefs.showComponents}
             onChange={(v) => void prefs.update("showComponents", v)}
           />
         </ListSection>
 
-        <SectionTitle>Kiểu nét</SectionTitle>
+        <SectionTitle>{t("settings.sections.stroke")}</SectionTitle>
         <ListSection>
           <RowButton
-            label="Kiểu mực"
-            value={STROKE_TYPE_LABELS[prefs.strokeType]}
+            label={t("settings.strokeType")}
+            value={strokeTypeLabels[prefs.strokeType]}
             onClick={() => setPicker("strokeType")}
           />
           <div className="space-y-1.5 border-b border-[var(--qz-border)] px-3 py-3">
             <div className="flex items-center justify-between text-[14.5px]">
-              <span className="font-medium">Độ dày nét</span>
+              <span className="font-medium">{t("settings.strokeWidth")}</span>
               <span className="qz-tabular text-[13.5px] text-[var(--qz-text-secondary)]">
                 {prefs.strokeWidth}
               </span>
@@ -239,64 +235,68 @@ export function SettingsPage() {
             />
           </div>
           <ToggleRow
-            label="Hiện lưới"
+            label={t("settings.showGrid")}
             checked={prefs.showGrid}
             onChange={(v) => void prefs.update("showGrid", v)}
           />
           <RowButton
-            label="Kiểu lưới"
+            label={t("settings.gridStyle")}
             value={
               prefs.gridStyle === "rice"
-                ? "Lưới Mễ (8 phần)"
-                : "Lưới Điền (4 phần)"
+                ? t("settings.gridRice")
+                : prefs.gridStyle === "cross"
+                  ? t("settings.gridCross")
+                  : t("settings.gridCircle")
             }
             onClick={() => setPicker("gridStyle")}
           />
           <ToggleRow
-            label="Rung phản hồi"
+            label={t("settings.haptics")}
             checked={prefs.hapticsEnabled}
             onChange={(v) => void prefs.update("hapticsEnabled", v)}
           />
         </ListSection>
 
-        <SectionTitle>Chung</SectionTitle>
+        <SectionTitle>{t("settings.sections.general")}</SectionTitle>
         <ListSection>
           <RowButton
-            label="Ngôn ngữ"
+            label={t("settings.language")}
             value={LOCALE_LABELS[store.locale]}
             onClick={() => setPicker("locale")}
           />
           <RowButton
-            label="Hệ chữ mặc định"
+            label={t("settings.defaultScript")}
             value={
-              store.scriptSystem === "traditional" ? "Phồn thể" : "Giản thể"
+              store.scriptSystem === "traditional"
+                ? t("onboarding.traditional")
+                : t("onboarding.simplified")
             }
             onClick={() => setPicker("scriptSystem")}
           />
           <div className="flex items-center justify-between px-3 py-3.5 text-[14.5px]">
-            <span className="font-medium">Dữ liệu ngoại tuyến</span>
+            <span className="font-medium">{t("settings.offlineData")}</span>
             <span className="text-[13.5px] text-[var(--qz-success)]">
-              Đã sẵn sàng
+              {t("settings.ready")}
             </span>
           </div>
         </ListSection>
 
-        <SectionTitle>Thông tin</SectionTitle>
+        <SectionTitle>{t("settings.sections.about")}</SectionTitle>
         <ListSection>
           <div className="flex items-center justify-between border-b border-[var(--qz-border)] px-3 py-3.5 text-[14.5px]">
-            <span className="font-medium">Phiên bản</span>
+            <span className="font-medium">{t("settings.version")}</span>
             <span className="qz-tabular text-[13.5px] text-[var(--qz-text-secondary)]">
               0.3.0
             </span>
           </div>
           <RowButton
-            label="Nguồn dữ liệu"
-            value="Chi tiết"
+            label={t("settings.dataSources")}
+            value={t("settings.details")}
             onClick={() => setPicker("sources")}
           />
           <RowButton
-            label="Giấy phép"
-            value="Chi tiết"
+            label={t("settings.attributions")}
+            value={t("settings.details")}
             onClick={() => setPicker("licenses")}
           />
         </ListSection>
@@ -305,9 +305,9 @@ export function SettingsPage() {
       <ChoicePicker
         open={picker === "themeMode"}
         onClose={() => setPicker(null)}
-        title="Giao diện"
+        title={t("settings.themeMode")}
         value={prefs.themeMode}
-        options={optionsFromLabels(THEME_LABELS)}
+        options={optionsFromLabels(themeLabels)}
         onChange={(value) => {
           void prefs.update("themeMode", value);
           setPicker(null);
@@ -317,9 +317,9 @@ export function SettingsPage() {
       <ChoicePicker
         open={picker === "bgPreset"}
         onClose={() => setPicker(null)}
-        title="Màu nền"
+        title={t("settings.background")}
         value={prefs.bgPreset}
-        options={optionsFromLabels(BG_LABELS)}
+        options={optionsFromLabels(bgLabels)}
         onChange={(value) => {
           void prefs.update("bgPreset", value);
           void prefs.update("themeMode", "duotone");
@@ -330,9 +330,9 @@ export function SettingsPage() {
       <ChoicePicker
         open={picker === "accentPreset"}
         onClose={() => setPicker(null)}
-        title="Màu nhấn"
+        title={t("settings.accent")}
         value={prefs.accentPreset}
-        options={optionsFromLabels(ACCENT_LABELS)}
+        options={optionsFromLabels(accentLabels)}
         onChange={(value) => {
           void prefs.update("accentPreset", value);
           setPicker(null);
@@ -342,9 +342,9 @@ export function SettingsPage() {
       <ChoicePicker
         open={picker === "writingMode"}
         onClose={() => setPicker(null)}
-        title="Chế độ viết"
+        title={t("settings.writingMode")}
         value={prefs.writingMode}
-        options={optionsFromLabels(WRITING_MODE_LABELS)}
+        options={optionsFromLabels(writingModeLabels)}
         onChange={(value) => {
           void prefs.update("writingMode", value);
           setPicker(null);
@@ -354,9 +354,9 @@ export function SettingsPage() {
       <ChoicePicker
         open={picker === "strokeType"}
         onClose={() => setPicker(null)}
-        title="Kiểu mực"
+        title={t("settings.strokeType")}
         value={prefs.strokeType}
-        options={optionsFromLabels(STROKE_TYPE_LABELS)}
+        options={optionsFromLabels(strokeTypeLabels)}
         onChange={(value) => {
           void prefs.update("strokeType", value);
           setPicker(null);
@@ -366,12 +366,13 @@ export function SettingsPage() {
       <ChoicePicker
         open={picker === "gridStyle"}
         onClose={() => setPicker(null)}
-        title="Kiểu lưới"
+        title={t("settings.gridStyle")}
         value={prefs.gridStyle}
         options={
           [
-            { value: "rice", label: "Lưới Mễ (8 phần)" },
-            { value: "cross", label: "Lưới Điền (4 phần)" },
+            { value: "rice", label: t("settings.gridRice") },
+            { value: "cross", label: t("settings.gridCross") },
+            { value: "circle", label: t("settings.gridCircle") },
           ] as const
         }
         onChange={(value) => {
@@ -383,7 +384,7 @@ export function SettingsPage() {
       <ChoicePicker
         open={picker === "locale"}
         onClose={() => setPicker(null)}
-        title="Ngôn ngữ"
+        title={t("settings.language")}
         value={store.locale}
         options={optionsFromLabels(LOCALE_LABELS)}
         onChange={(value) => {
@@ -395,16 +396,17 @@ export function SettingsPage() {
       <ChoicePicker
         open={picker === "scriptSystem"}
         onClose={() => setPicker(null)}
-        title="Hệ chữ mặc định"
+        title={t("settings.defaultScript")}
         value={store.scriptSystem}
         options={
           [
-            { value: "simplified", label: "Giản thể" },
-            { value: "traditional", label: "Phồn thể" },
+            { value: "simplified", label: t("onboarding.simplified") },
+            { value: "traditional", label: t("onboarding.traditional") },
           ] as const
         }
         onChange={(value) => {
           store.setScriptSystem(value);
+          void prefs.update("scriptSystem", value);
           setPicker(null);
         }}
       />
@@ -412,20 +414,18 @@ export function SettingsPage() {
       <Modal
         open={picker === "sources"}
         onClose={() => setPicker(null)}
-        title="Nguồn dữ liệu"
+        title={t("settings.dataSources")}
         showCloseButton
         maxWidthClass="max-w-[380px]"
       >
         <div className="space-y-2.5 text-[13.5px] leading-relaxed text-[var(--qz-text-secondary)]">
           <p>
-            <strong className="text-[var(--qz-text)]">Dữ liệu nét chữ:</strong>{" "}
-            4.198 chữ Hán từ dự án Make Me a Hanzi (qua thư viện
-            hanzi-writer-data).
+            <strong className="text-[var(--qz-text)]">{t("settings.sourcesStroke")}:</strong>{" "}
+            {t("settings.sourcesStrokeDesc")}
           </p>
           <p>
-            <strong className="text-[var(--qz-text)]">Từ vựng HSK:</strong>{" "}
-            11.470 mục HSK 3.0 & HSK 2.0 từ bộ dữ liệu mở
-            complete-hsk-vocabulary (kèm nghĩa tiếng Anh từ CC-CEDICT).
+            <strong className="text-[var(--qz-text)]">{t("settings.sourcesHsk")}:</strong>{" "}
+            {t("settings.sourcesHskDesc")}
           </p>
         </div>
       </Modal>
@@ -433,15 +433,13 @@ export function SettingsPage() {
       <Modal
         open={picker === "licenses"}
         onClose={() => setPicker(null)}
-        title="Giấy phép"
+        title={t("settings.attributions")}
         showCloseButton
         maxWidthClass="max-w-[380px]"
       >
         <div className="space-y-2.5 text-[13.5px] leading-relaxed text-[var(--qz-text-secondary)]">
           <p>
-            Ứng dụng MíngQuán sử dụng các thư viện và bộ dữ liệu mã nguồn mở
-            theo giấy phép MIT, Apache 2.0, Arphic Public License (dữ liệu nét
-            chữ) và CC BY-SA 4.0 (nghĩa CC-CEDICT).
+            {t("settings.licenseDesc")}
           </p>
         </div>
       </Modal>

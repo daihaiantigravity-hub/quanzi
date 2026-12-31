@@ -1,5 +1,6 @@
 import { CheckSquare, ChevronDown, Upload } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { PageShell } from '../../../components/layout/PageShell'
 import { Button } from '../../../components/ui/Button'
 import { Card } from '../../../components/ui/Card'
@@ -15,6 +16,7 @@ import { studyRepository } from '../../../database/repositories/studyRepository'
 import { useWritingDemoStore } from '../../writing/stores/writingDemo.store'
 
 export function KnownImportPage() {
+  const { t } = useTranslation()
   const script = useWritingDemoStore((s) => s.scriptSystem)
   const fileRef = useRef<HTMLInputElement | null>(null)
 
@@ -44,7 +46,7 @@ export function KnownImportPage() {
     setErrorMsg(null)
     if (!file) return
     if (file.size > MAX_CSV_BYTES) {
-      setErrorMsg('Tệp vượt giới hạn 2 MB.')
+      setErrorMsg(t('known.fileTooLarge'))
       return
     }
     const text = await file.text()
@@ -66,23 +68,23 @@ export function KnownImportPage() {
       return `custom-${tok.text}`
     })
     const res = await studyRepository.declareKnownBatch({ itemIds, script })
-    setResultMsg(`Đã đánh dấu ${res.declared} mục mới (bỏ qua ${res.skippedAlreadyKnown} mục đã học).`)
+    setResultMsg(t('known.markedResult', { declared: res.declared, skipped: res.skippedAlreadyKnown }))
     setRawText('')
     setTextModalOpen(false)
     refreshCount()
   }
 
   return (
-    <PageShell title="Đánh dấu đã học" backTo="/home">
+    <PageShell title={t('known.title')} backTo="/home">
       <div className="flex flex-col items-center space-y-5 py-8 text-center">
         <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--qz-surface-muted)] text-[var(--qz-text)]">
           <CheckSquare size={28} />
         </span>
 
         <div className="space-y-2">
-          <h2 className="text-[20px] font-bold">Nhập chữ đã biết</h2>
+          <h2 className="text-[20px] font-bold">{t('known.importKnown')}</h2>
           <p className="max-w-[300px] text-[14px] leading-relaxed text-[var(--qz-text-secondary)]">
-            Những chữ/từ bạn đánh dấu sẽ được tính là đã học và xuất hiện trong lịch ôn từ ngày mai.
+            {t('known.description')}
           </p>
         </div>
 
@@ -92,7 +94,7 @@ export function KnownImportPage() {
             className="rounded-full px-7"
             onClick={() => setMenuOpen((v) => !v)}
           >
-            <span>Nhập</span>
+            <span>{t('known.import')}</span>
             <ChevronDown size={16} />
           </Button>
           <Popover open={menuOpen} onClose={() => setMenuOpen(false)} align="left" className="min-w-[210px]">
@@ -105,7 +107,7 @@ export function KnownImportPage() {
               }}
               className="flex w-full cursor-pointer items-center gap-2 rounded-[10px] px-3 py-2.5 text-left text-[14px] font-medium hover:bg-[var(--qz-surface-muted)]"
             >
-              Nhập văn bản
+              {t('known.importText')}
             </button>
             <button
               type="button"
@@ -117,7 +119,7 @@ export function KnownImportPage() {
               className="flex w-full cursor-pointer items-center gap-2 rounded-[10px] px-3 py-2.5 text-left text-[14px] font-medium hover:bg-[var(--qz-surface-muted)]"
             >
               <Upload size={15} />
-              <span>Nhập từ CSV/TSV</span>
+              <span>{t('known.importFile')}</span>
             </button>
           </Popover>
           <input
@@ -130,7 +132,7 @@ export function KnownImportPage() {
         </div>
 
         <div className="text-[13.5px] font-medium text-[var(--qz-text-secondary)]">
-          <span className="qz-tabular font-semibold text-[var(--qz-text)]">{knownCount}</span> chữ/từ đã đánh dấu đã học
+          {t('known.count', { count: knownCount })}
         </div>
 
         {resultMsg && (
@@ -148,7 +150,7 @@ export function KnownImportPage() {
       <Modal
         open={textModalOpen}
         onClose={() => setTextModalOpen(false)}
-        title="Nhập chữ đã biết"
+        title={t('known.importKnown')}
         showCloseButton
         maxWidthClass="max-w-[400px]"
       >
@@ -157,18 +159,18 @@ export function KnownImportPage() {
             rows={5}
             value={rawText}
             onChange={(e) => setRawText(e.target.value)}
-            placeholder="Dán chữ hoặc từ: 一, 十, 人, 你好..."
+            placeholder={t('known.placeholder')}
             className="w-full rounded-[12px] border border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] p-3 text-[14px]"
           />
           {rawText.trim() && (
             <div className="rounded-[10px] bg-[var(--qz-surface-muted)] px-3 py-2 text-[12.5px]">
-              Phát hiện <strong>{allToMark.length}</strong> mục hợp lệ
-              {preview.duplicateCount > 0 ? ` · lọc ${preview.duplicateCount} trùng` : ''}.
+              {t('known.found', { count: allToMark.length })}
+              {preview.duplicateCount > 0 ? ` · ${t('known.duplicates', { count: preview.duplicateCount })}` : ''}.
             </div>
           )}
           <div className="flex justify-end gap-2">
             <Button variant="secondary" size="sm" onClick={() => setTextModalOpen(false)}>
-              Hủy
+              {t('known.cancel')}
             </Button>
             <Button
               variant="primary"
@@ -176,7 +178,7 @@ export function KnownImportPage() {
               disabled={allToMark.length === 0}
               onClick={() => void handleCommit()}
             >
-              Nhập ({allToMark.length})
+              {t('known.import')} ({allToMark.length})
             </Button>
           </div>
         </div>

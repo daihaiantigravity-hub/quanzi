@@ -1,22 +1,37 @@
 import { Camera, HelpCircle } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { PageShell } from '../../../components/layout/PageShell'
 import { Button } from '../../../components/ui/Button'
 import { Card } from '../../../components/ui/Card'
 import { usePreferencesStore } from '../../../core/preferences/preferencesStore'
 
 export function ProfilePage() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const location = useLocation()
   const displayName = usePreferencesStore((s) => s.profileDisplayName)
   const avatarDataUrl = usePreferencesStore((s) => s.profileAvatarDataUrl)
   const update = usePreferencesStore((s) => s.update)
 
   const [nameDraft, setNameDraft] = useState(displayName)
   const [avatarDraft, setAvatarDraft] = useState<string | null>(avatarDataUrl)
-  const [savedToast, setSavedToast] = useState(false)
+  const [saving, setSaving] = useState(false)
   const fileRef = useRef<HTMLInputElement | null>(null)
 
   const initial = (nameDraft.trim()[0] ?? 'Q').toUpperCase()
+
+  const returnToPrevious = () => {
+    const returnTo = (location.state as { returnTo?: unknown } | null)?.returnTo
+    if (typeof returnTo === 'string') {
+      navigate(returnTo, { replace: true })
+    } else if (typeof window.history.state?.idx === 'number' && window.history.state.idx > 0) {
+      navigate(-1)
+    } else {
+      navigate('/home', { replace: true })
+    }
+  }
 
   const handleFileChange = (file: File | undefined) => {
     if (!file || !file.type.startsWith('image/') || file.type === 'image/svg+xml') return
@@ -42,18 +57,19 @@ export function ProfilePage() {
   }
 
   const handleSave = async () => {
-    const cleaned = nameDraft.trim().slice(0, 40) || 'Người học'
+    if (saving) return
+    setSaving(true)
+    const cleaned = nameDraft.trim().slice(0, 40) || t('profile.defaultName')
     await update('profileDisplayName', cleaned)
     await update('profileAvatarDataUrl', avatarDraft)
     setNameDraft(cleaned)
-    setSavedToast(true)
-    window.setTimeout(() => setSavedToast(false), 2000)
+    returnToPrevious()
   }
 
   return (
-    <PageShell title="Hồ sơ" backTo="/home">
-      <div className="space-y-4">
-        <Card className="flex flex-col items-center gap-4 py-6">
+    <PageShell title={t('profile.title')} onBack={returnToPrevious}>
+      <div className="flex flex-col gap-4">
+        <Card className="flex flex-col items-center gap-4 p-4">
           <div className="relative">
             {avatarDraft ? (
               <img
@@ -68,7 +84,7 @@ export function ProfilePage() {
             )}
             <button
               type="button"
-              aria-label="Đổi ảnh đại diện"
+              aria-label={t('profile.changeAvatar')}
               onClick={() => fileRef.current?.click()}
               className="absolute bottom-0 right-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--qz-border)] bg-[var(--qz-surface)] text-[var(--qz-text)] shadow-sm hover:bg-[var(--qz-surface-muted)]"
             >
@@ -84,7 +100,7 @@ export function ProfilePage() {
           </div>
 
           <div className="w-full max-w-[320px] space-y-1.5">
-            <label className="text-[13px] font-medium text-[var(--qz-text-secondary)]">Tên hiển thị</label>
+            <label className="text-[13px] font-medium text-[var(--qz-text-secondary)]">{t('profile.displayName')}</label>
             <input
               type="text"
               maxLength={40}
@@ -94,17 +110,17 @@ export function ProfilePage() {
             />
           </div>
 
-          <Button variant="primary" className="w-full max-w-[320px] rounded-full" onClick={() => void handleSave()}>
-            {savedToast ? 'Đã lưu hồ sơ' : 'Lưu hồ sơ'}
+          <Button variant="primary" className="w-full max-w-[320px] rounded-full" disabled={saving} onClick={() => void handleSave()}>
+            {saving ? t('profile.saving') : t('profile.save')}
           </Button>
         </Card>
 
         <Link
           to="/help"
-          className="flex items-center justify-center gap-2 rounded-full border border-[var(--qz-border)] bg-[var(--qz-surface)] px-5 py-3 text-[14.5px] font-medium text-[var(--qz-text)] no-underline hover:bg-[var(--qz-surface-muted)]"
+          className="flex min-h-[56px] items-center justify-center gap-2 rounded-[18px] border border-[var(--qz-border)] bg-[var(--qz-surface)] p-4 text-center text-[14.5px] font-medium text-[var(--qz-text)] no-underline hover:bg-[var(--qz-surface-muted)]"
         >
           <HelpCircle size={17} />
-          <span>Hướng dẫn sử dụng MíngQuán</span>
+          <span>{t('profile.help')}</span>
         </Link>
       </div>
     </PageShell>

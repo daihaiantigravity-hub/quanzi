@@ -103,6 +103,15 @@
   }
 }
 
+.progressMain {
+  padding-top: 16px;
+  padding-bottom: calc(var(--qz-tabbar-h) + 16px);
+
+  @include tablet-landscape {
+    padding-bottom: calc(var(--qz-tabbar-h) + 24px);
+  }
+}
+
 .homeHeader {
   position: relative;
 

@@ -1,5 +1,6 @@
 import { CheckCircle2, Download, HardDrive, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { PageShell } from '../../../components/layout/PageShell'
 import { Button } from '../../../components/ui/Button'
 import { Card } from '../../../components/ui/Card'
@@ -23,6 +24,7 @@ interface CatalogPack {
 }
 
 export function OfflinePacksPage() {
+  const { t } = useTranslation()
   const [swState, setSwState] = useState<'unsupported' | 'not_controlled' | 'controlled'>(
     'not_controlled',
   )
@@ -92,7 +94,7 @@ export function OfflinePacksPage() {
     }
 
     void init().catch(() => {
-      if (!cancelled) setErrorMsg('Không đọc được catalog gói dữ liệu cục bộ.')
+      if (!cancelled) setErrorMsg(t('offline.loadError'))
     })
     return () => {
       cancelled = true
@@ -104,22 +106,23 @@ export function OfflinePacksPage() {
     setStatusMsg(null)
     setDownloadingId(pack.packId)
     setProgressText(`0/${pack.glyphCount}`)
+    const packTitle = t(`offline.${pack.packId}.title`, { defaultValue: pack.titleVi })
     try {
       const res: PackInstallStatus = await installAndVerifyPack(pack.manifestPath, (done, total) => {
         setProgressText(`${done}/${total}`)
       })
       if (res.verified) {
         setStatusMsg(
-          `Đã tải và xác minh SHA-256 thành công ${res.installedCount}/${res.expectedCount} tệp nét cho "${pack.titleVi}".`,
+          t('offline.installed', { installed: res.installedCount, expected: res.expectedCount, name: packTitle }),
         )
       } else {
         setErrorMsg(
-          `Thiếu hoặc lỗi checksum ở ${res.failedPaths.length} tệp — chưa kích hoạt gói để tránh lỗi dữ liệu.`,
+          t('offline.checksum', { count: res.failedPaths.length }),
         )
       }
       await refresh()
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Tải gói thất bại.')
+    } catch {
+      setErrorMsg(t('offline.installError'))
     } finally {
       setDownloadingId(null)
       setProgressText(null)
@@ -129,17 +132,17 @@ export function OfflinePacksPage() {
   const handleRemove = async (pack: PackRegistryRecord) => {
     await removeInstalledPack(pack.packId, pack.version)
     setStatusMsg(
-      `Đã gỡ bản lưu ngoại tuyến của "${pack.packId}" (không xóa tiến độ học hay bộ cá nhân).`,
+      t('offline.removed', { id: pack.packId }),
     )
     await refresh()
   }
 
   return (
-    <PageShell title="Ngoại tuyến & gói dữ liệu" backTo="/settings">
-      <div className="space-y-4">
+    <PageShell title={t('offline.title')} backTo="/settings">
+      <div className="flex flex-col gap-4">
         <Card className="space-y-2 text-[13.5px]">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-semibold">Trạng thái Service Worker (PWA)</span>
+            <span className="font-semibold">{t('offline.sw')}</span>
             <span
               className={
                 swState === 'controlled'
@@ -148,20 +151,20 @@ export function OfflinePacksPage() {
               }
             >
               {swState === 'controlled'
-                ? 'Đã kích hoạt (Production)'
+                ? t('offline.active')
                 : swState === 'unsupported'
-                  ? 'Trình duyệt không hỗ trợ'
-                  : 'Chưa kích hoạt (chỉ chạy ở bản build production)'}
+                  ? t('offline.unsupported')
+                  : t('offline.inactive')}
             </span>
           </div>
           <div className="flex items-center justify-between gap-2 text-[12.5px] text-[var(--qz-text-secondary)]">
             <span className="inline-flex items-center gap-1.5">
-              <HardDrive size={14} /> Dung lượng ước tính trình duyệt
+              <HardDrive size={14} /> {t('offline.storage')}
             </span>
             <span className="qz-tabular">{storageEstimate}</span>
           </div>
           <p className="text-[12px] leading-relaxed text-[var(--qz-text-secondary)]">
-            Chỉ công bố sẵn sàng ngoại tuyến đối với các gói đã tải và xác minh SHA-256 ở bản build production. Xóa gói tĩnh không bao giờ xóa tiến độ học trong IndexedDB.
+            {t('offline.note')}
           </p>
         </Card>
 
@@ -175,19 +178,19 @@ export function OfflinePacksPage() {
               <div className="flex items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <h2 className="text-[16px] font-semibold">{pack.titleVi}</h2>
+                  <h2 className="text-[16px] font-semibold">{t(`offline.${pack.packId}.title`, { defaultValue: t('offline.packTitle') })}</h2>
                     {isInstalled && (
                       <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--qz-success)]">
-                        <CheckCircle2 size={14} /> Đã xác minh
+                        <CheckCircle2 size={14} /> {t('offline.verified')}
                       </span>
                     )}
                   </div>
-                  <p className="text-[13px] text-[var(--qz-text-secondary)]">{pack.descriptionVi}</p>
+                  <p className="text-[13px] text-[var(--qz-text-secondary)]">{t(`offline.${pack.packId}.description`, { defaultValue: t('offline.packDescription') })}</p>
                   <div className="text-[12px] text-[var(--qz-text-secondary)]">
-                    v{pack.version} · {pack.glyphCount} chữ · {(pack.totalBytes / 1024).toFixed(1)} KB
+                    v{pack.version} · {t('offline.meta', { count: pack.glyphCount, size: (pack.totalBytes / 1024).toFixed(1) })}
                   </div>
                   <div className="text-[11.5px] text-[var(--qz-text-secondary)]">
-                    Giấy phép: {pack.license}
+                    {t('offline.license')}: {pack.license}
                   </div>
                 </div>
               </div>
@@ -202,16 +205,16 @@ export function OfflinePacksPage() {
                   <Download size={14} />
                   <span>
                     {isBusy
-                      ? `Đang xác minh ${progressText ?? ''}`
+                      ? t('offline.installBusy', { progress: progressText ?? '' })
                       : isInstalled
-                        ? 'Kiểm tra lại SHA-256'
-                        : 'Tải & xác minh gói'}
+                        ? t('offline.verifyAgain')
+                        : t('offline.install')}
                   </span>
                 </Button>
                 {rec && (
                   <Button size="sm" variant="secondary" onClick={() => void handleRemove(rec)}>
                     <Trash2 size={14} />
-                    <span>Gỡ bản lưu tĩnh</span>
+                    <span>{t('offline.remove')}</span>
                   </Button>
                 )}
               </div>

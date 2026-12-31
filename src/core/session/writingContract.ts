@@ -179,6 +179,7 @@ export function selectBoardDisplayState(state: InteractionState): BoardDisplaySt
 
   // Never show checkmark badge or grade buttons unless real evidence exists AND comparing/complete!
   const showGradeButtons =
+    state.sessionMode !== 'tutorial' &&
     hasEvidence &&
     (isSelfCheck
       ? isComparing

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { IconButton } from '../ui/IconButton'
+import styles from './PageShell.module.scss'
 
 export interface PageShellProps {
   title: string
@@ -28,8 +29,10 @@ export function PageShell({ title, backTo, onBack, rightSlot, children, contentC
   }
 
   return (
-    <div className="min-h-dvh bg-[var(--qz-bg)] text-[var(--qz-text)] flex flex-col">
-      <header className="sticky top-0 z-20 flex h-[var(--qz-header-h)] items-center justify-between border-b border-[var(--qz-border)] bg-[var(--qz-bg)] px-3 sm:px-6">
+    <div className={styles.shell}>
+      <header
+        className={`sticky top-0 z-20 flex h-[var(--qz-header-h)] items-center justify-between border-b border-[var(--qz-border)] bg-[var(--qz-bg)] px-3 sm:px-6 ${styles.header}`}
+      >
         <div className="flex items-center gap-2">
           <IconButton
             type="button"
@@ -44,7 +47,9 @@ export function PageShell({ title, backTo, onBack, rightSlot, children, contentC
         <div className="flex items-center gap-1">{rightSlot}</div>
       </header>
 
-      <main className={`mx-auto w-full max-w-[var(--qz-home-col)] flex-1 px-4 py-5 pb-12 ${contentClassName ?? ''}`}>
+      <main
+        className={`mx-auto w-full max-w-[var(--qz-home-col)] ${styles.content} ${contentClassName ?? ''}`}
+      >
         {children}
       </main>
     </div>

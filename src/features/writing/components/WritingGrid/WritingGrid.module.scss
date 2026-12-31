@@ -19,3 +19,18 @@
   opacity: 0.72;
   vector-effect: non-scaling-stroke;
 }
+
+.guideLine {
+  stroke: var(--qz-success);
+  stroke-width: 1.5;
+  stroke-dasharray: 5.5 4 0.01 4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.circleLine {
+  fill: none;
+  stroke: var(--qz-success);
+  stroke-width: 2.25;
+  vector-effect: non-scaling-stroke;
+}

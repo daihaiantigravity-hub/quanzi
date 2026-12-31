@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { AppShell } from '../../../components/layout/AppShell'
 import { BottomSheet } from '../../../components/ui/BottomSheet'
 import { Button } from '../../../components/ui/Button'
@@ -25,6 +25,7 @@ import {
   parseCustomText,
   type TokenizeMode,
 } from '../../../core/sets/customTextParser'
+import { loadLocalStrokeData } from '../../../core/stroke-engine/strokeDataLoader'
 import { buildStudySetItems, LIBRARY_BUILTIN_SETS } from '../../../data/basicSet'
 import {
   compactToPracticeItem,
@@ -77,7 +78,9 @@ interface PreviewState {
 
 export function SetsPage() {
   const { t, i18n } = useTranslation()
+  const uiLanguage = i18n.resolvedLanguage?.split('-')[0] ?? 'vi'
   const navigate = useNavigate()
+  const location = useLocation()
   const script = useWritingDemoStore((s) => s.scriptSystem)
   const visibleBuiltinIds = usePreferencesStore((s) => s.visibleBuiltinSetIds)
   const updatePref = usePreferencesStore((s) => s.update)
@@ -121,6 +124,10 @@ export function SetsPage() {
   const [setName, setSetName] = useState('')
   const [setRawText, setSetRawText] = useState('')
   const [tokenizeMode, setTokenizeMode] = useState<TokenizeMode>('word')
+  const [availableStrokeGlyphs, setAvailableStrokeGlyphs] = useState<Set<string>>(
+    new Set(),
+  )
+  const [checkingStrokeData, setCheckingStrokeData] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
 
   const reload = useCallback(async () => {
@@ -196,14 +203,88 @@ export function SetsPage() {
     [progress],
   )
 
-  const parsedPreview = useMemo(
-    () => parseCustomText(setRawText, tokenizeMode),
+  const syntaxPreview = useMemo(
+    () => parseCustomText(setRawText, tokenizeMode, new Set(), new Set()),
     [setRawText, tokenizeMode],
+  )
+  useEffect(() => {
+    let cancelled = false
+    const candidateGlyphs = [
+      ...new Set(
+        [...syntaxPreview.validTokens, ...syntaxPreview.missingStrokeTokens]
+          .flatMap((token) => token.glyphs),
+      ),
+    ]
+
+    if (candidateGlyphs.length === 0) {
+      setAvailableStrokeGlyphs(new Set())
+      setCheckingStrokeData(false)
+      return
+    }
+
+    setAvailableStrokeGlyphs(new Set())
+    setCheckingStrokeData(true)
+    void Promise.all(
+      candidateGlyphs.map(async (glyph) => {
+        try {
+          await loadLocalStrokeData(glyph)
+          return glyph
+        } catch {
+          return null
+        }
+      }),
+    ).then((results) => {
+      if (cancelled) return
+      setAvailableStrokeGlyphs(
+        new Set(results.filter((glyph): glyph is string => glyph !== null)),
+      )
+      setCheckingStrokeData(false)
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [syntaxPreview])
+
+  const parsedPreview = useMemo(
+    () =>
+      parseCustomText(setRawText, tokenizeMode, new Set(), availableStrokeGlyphs),
+    [setRawText, tokenizeMode, availableStrokeGlyphs],
   )
   const totalParsedSaveable =
     parsedPreview.validTokens.length + parsedPreview.missingStrokeTokens.length
   const canCreateSet =
-    setName.trim().length > 0 && totalParsedSaveable > 0 && !parsedPreview.error
+    setName.trim().length > 0 &&
+    totalParsedSaveable > 0 &&
+    !parsedPreview.error &&
+    !checkingStrokeData
+
+  const localizedSetName = (id: string, fallback: string) =>
+    t(`sets.names.${id}`, { defaultValue: fallback })
+  const localizedSetDescription = (
+    id: string,
+    fallbackVi: string,
+    fallbackEn: string,
+  ) => {
+    if (uiLanguage === 'en') return fallbackEn
+    return t(`sets.descriptions.${id}`, { defaultValue: fallbackVi })
+  }
+  const localizedHskTitle = (meta: HskCatalogSetMeta) => {
+    if (uiLanguage === 'en') return meta.titleEn
+    if (uiLanguage === 'zh') return `${meta.titleVi}（${meta.standard === 'hsk3' ? '3.0' : '2.0'}）`
+    return meta.titleVi
+  }
+  const localizedParseError = (error: string) => {
+    if (error.startsWith('Văn bản vượt giới hạn')) return t('sets.create.tooLong')
+    if (error.startsWith('Số mục vượt giới hạn')) return t('sets.create.tooMany')
+    return error
+  }
+  const localizedParseReason = (reason: string) => {
+    if (reason === 'Chứa ký tự không phải chữ Hán') return t('sets.create.invalidNonHan')
+    if (reason.startsWith('Vượt tối đa')) return t('sets.create.tooManyGlyphs')
+    if (reason.startsWith('Thiếu dữ liệu nét')) return t('sets.create.missingStroke')
+    return reason
+  }
 
   const isSetVisible = (setId: string) => {
     return (visibleBuiltinIds ?? DEFAULT_VISIBLE_BUILTIN_SET_IDS).includes(setId)
@@ -225,9 +306,8 @@ export function SetsPage() {
     setPreview({
       id: set.id,
       kind: 'builtin',
-      title: i18n.language === 'en' ? set.titleEn : set.titleVi,
-      description:
-        i18n.language === 'en' ? set.descriptionEn : set.descriptionVi,
+      title: localizedSetName(set.id, uiLanguage === 'en' ? set.titleEn : set.titleVi),
+      description: localizedSetDescription(set.id, set.descriptionVi, set.descriptionEn),
       totalCount: items.length,
       learnedCount: learned,
       chips: items.slice(0, 10).map((i) => ({
@@ -246,8 +326,13 @@ export function SetsPage() {
     setPreview({
       id: meta.id,
       kind: 'hsk',
-      title: i18n.language === 'en' ? meta.titleEn : meta.titleVi,
-      description: meta.descVi,
+      title: localizedHskTitle(meta),
+      description: uiLanguage === 'vi'
+        ? meta.descVi
+        : t('sets.library.hskDescription', {
+            standard: meta.standard === 'hsk3' ? '3.0' : '2.0',
+            level: meta.levelTag.replace(/^n/, ''),
+          }),
       totalCount: items.length,
       learnedCount: learned,
       chips: items.slice(0, 10).map((i) => ({
@@ -259,6 +344,18 @@ export function SetsPage() {
     })
   }
 
+  useEffect(() => {
+    const restoreState = location.state as
+      | { reopenSetPreview?: PreviewState }
+      | null
+    if (!restoreState?.reopenSetPreview) return
+    setPreview(restoreState.reopenSetPreview)
+    navigate(`${location.pathname}${location.search}`, {
+      replace: true,
+      state: null,
+    })
+  }, [location.key, location.pathname, location.search, location.state, navigate])
+
   const openCustomPreview = async (deck: CustomDeckRecord) => {
     const members = await studyRepository.listDeckMemberships(deck.deckId)
     const ids = members.map((m) => m.cardId)
@@ -267,7 +364,7 @@ export function SetsPage() {
       id: deck.deckId,
       kind: 'custom',
       title: deck.name,
-      description: `Bộ chữ cá nhân · ${ids.length} thẻ`,
+      description: t('sets.preview.personalDescription', { count: ids.length }),
       totalCount: ids.length,
       learnedCount: learned,
       chips: ids.slice(0, 10).map((cid) => ({
@@ -305,7 +402,7 @@ export function SetsPage() {
   const handleCreateFolder = async () => {
     const trimmed = folderName.trim()
     if (!trimmed) {
-      setFolderError('Tên thư mục không được để trống.')
+      setFolderError(t('sets.create.folderRequired'))
       return
     }
     try {
@@ -322,7 +419,7 @@ export function SetsPage() {
       await reload()
     } catch (err) {
       setFolderError(
-        err instanceof Error ? err.message : 'Không tạo được thư mục.',
+        err instanceof Error ? err.message : t('sets.create.folderFailed'),
       )
     }
   }
@@ -360,6 +457,7 @@ export function SetsPage() {
           meaningVi: 'Chưa có nghĩa',
           meaningEn: 'No definition yet',
           glyphs: tok.glyphs,
+          strokeCoverage: tok.status === 'valid' ? 'complete' : 'none',
           source: 'manual',
           createdAt: now,
         })
@@ -386,7 +484,7 @@ export function SetsPage() {
       navigate(`/sets/${deckId}`)
     } catch (err) {
       setSaveError(
-        err instanceof Error ? err.message : 'Không tạo được bộ chữ.',
+        err instanceof Error ? err.message : t('sets.create.setFailed'),
       )
     }
   }
@@ -407,10 +505,10 @@ export function SetsPage() {
   const currentDecks = customDecks.filter((d) => d.parentId === activeFolderId)
   const activeFolder = folders.find((f) => f.folderId === activeFolderId)
   const qLower = pickerQuery.trim().toLowerCase()
-  const matchesQuery = (set: { titleVi: string; titleEn: string }) =>
+  const matchesQuery = (set: { id: string; titleVi: string; titleEn: string }) =>
     !qLower ||
-    set.titleVi.toLowerCase().includes(qLower) ||
-    set.titleEn.toLowerCase().includes(qLower)
+    localizedSetName(set.id, uiLanguage === 'en' ? set.titleEn : set.titleVi).toLowerCase().includes(qLower) ||
+    set.titleVi.toLowerCase().includes(qLower) || set.titleEn.toLowerCase().includes(qLower)
   const filteredBasicSets = LIBRARY_BUILTIN_SETS.filter(
     (set) => (pickerMode || isSetVisible(set.id)) && matchesQuery(set),
   )
@@ -421,7 +519,7 @@ export function SetsPage() {
   )
 
   const renderHskSetCard = (set: HskCatalogSetMeta) => {
-    const title = i18n.language === 'en' ? set.titleEn : set.titleVi
+    const title = localizedHskTitle(set)
     const checked = isSetVisible(set.id)
     const hskLearnedCount = [...knownIds].filter(
       (id) => id.startsWith(`${set.id}-`) || id.startsWith(`hsk-${set.id}-`),
@@ -462,12 +560,9 @@ export function SetsPage() {
             {t('sets.cardsCount', { count: set.count })}
             {loaded && hskPercent > 0 && ` · ${hskPercent}%`}
           </div>
-          <div
-            className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--qz-surface-muted)]"
-            aria-hidden="true"
-          >
+          <div className={styles.progressTrack} aria-hidden="true">
             <div
-              className="h-full rounded-full bg-[var(--qz-primary)]"
+              className={styles.progressFill}
               style={{ width: `${hskPercent}%` }}
             />
           </div>
@@ -480,7 +575,7 @@ export function SetsPage() {
     const total = set.items.length
     const learned = set.items.filter((item) => knownIds.has(item.id)).length
     const percent = total > 0 ? Math.round((learned / total) * 100) : 0
-    const title = i18n.language === 'en' ? set.titleEn : set.titleVi
+    const title = localizedSetName(set.id, uiLanguage === 'en' ? set.titleEn : set.titleVi)
     const checked = isSetVisible(set.id)
 
     return (
@@ -521,12 +616,9 @@ export function SetsPage() {
             {t('sets.cardsCount', { count: total })}
             {loaded && percent > 0 && ` · ${percent}%`}
           </div>
-          <div
-            className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--qz-surface-muted)]"
-            aria-hidden="true"
-          >
+          <div className={styles.progressTrack} aria-hidden="true">
             <div
-              className="h-full rounded-full bg-[var(--qz-primary)] transition-all"
+              className={styles.progressFill}
               style={{ width: `${percent}%` }}
             />
           </div>
@@ -541,23 +633,23 @@ export function SetsPage() {
         {loadError && (
           <Card className="mb-3 flex flex-wrap items-center justify-between gap-3" role="alert">
             <span className="text-[14px] text-[var(--qz-error)]">
-              Không tải được thư viện bộ chữ.
+              {t('sets.library.loadError')}
             </span>
             <Button size="sm" onClick={() => window.location.reload()}>
-              Thử lại
+              {t('sets.library.retry')}
             </Button>
           </Card>
         )}
         <div className={styles.pageHeader}>
-          <h1>{pickerMode ? 'Chọn bộ chữ hiển thị' : t('sets.title')}</h1>
+          <h1>{pickerMode ? t('sets.library.chooseTitle') : t('sets.title')}</h1>
           <SegmentedControl
-            label="Loại bộ chữ"
+            label={t('sets.library.tabLabel')}
             value={tab}
             onChange={setTab}
             className={styles.tabs}
             options={[
-              { value: 'builtin', label: 'Thư viện' },
-              { value: 'custom', label: `Bộ của tôi (${customDecks.length})` },
+              { value: 'builtin', label: t('sets.library.libraryTab') },
+              { value: 'custom', label: t('sets.library.myTab', { count: customDecks.length }) },
             ]}
           />
         </div>
@@ -574,7 +666,7 @@ export function SetsPage() {
                   type="text"
                   value={pickerQuery}
                   onChange={(e) => setPickerQuery(e.target.value)}
-                  placeholder="Tìm bộ chữ để hiển thị..."
+                  placeholder={t('sets.library.searchPlaceholder')}
                   className={styles.searchInput}
                 />
               </div>
@@ -582,7 +674,7 @@ export function SetsPage() {
 
             <div className={styles.catalogScroll}>
               {!loaded ? (
-                <p className={styles.noResults}>Đang tải thư viện bộ chữ…</p>
+                <p className={styles.noResults}>{t('sets.library.loading')}</p>
               ) : (
                 <>
                   {(['hsk3'] as const).map((standard) => {
@@ -593,7 +685,7 @@ export function SetsPage() {
                     return (
                       <section key={standard} className={styles.catalogSection}>
                         <h2 className={styles.catalogGroupTitle}>
-                          {standard === 'hsk3' ? 'HSK 3.0' : 'HSK 2.0'}
+                          {standard === 'hsk3' ? t('sets.library.hsk3') : t('sets.library.hsk2')}
                         </h2>
                         <div className={styles.setGrid}>{sets.map(renderHskSetCard)}</div>
                       </section>
@@ -602,7 +694,7 @@ export function SetsPage() {
 
                   {filteredKangxiSets.length > 0 && (
                     <section className={styles.catalogSection}>
-                      <h2 className={styles.catalogGroupTitle}>214 Bộ thủ Khang Hy</h2>
+                      <h2 className={styles.catalogGroupTitle}>{t('sets.library.kangxi')}</h2>
                       <div className={styles.setGrid}>
                         {filteredKangxiSets.map(renderBasicSetCard)}
                       </div>
@@ -611,7 +703,7 @@ export function SetsPage() {
 
                   {filteredOtherBuiltinSets.length > 0 && (
                     <section className={styles.catalogSection}>
-                      <h2 className={styles.catalogGroupTitle}>Bộ có sẵn</h2>
+                      <h2 className={styles.catalogGroupTitle}>{t('sets.library.available')}</h2>
                       <div className={styles.setGrid}>
                         {filteredOtherBuiltinSets.map(renderBasicSetCard)}
                       </div>
@@ -620,7 +712,7 @@ export function SetsPage() {
 
                   {filteredHskSets.filter((set) => set.standard === 'hsk2').length > 0 && (
                     <section className={styles.catalogSection}>
-                      <h2 className={styles.catalogGroupTitle}>HSK 2.0</h2>
+                      <h2 className={styles.catalogGroupTitle}>{t('sets.library.hsk2')}</h2>
                       <div className={styles.setGrid}>
                         {filteredHskSets
                           .filter((set) => set.standard === 'hsk2')
@@ -632,8 +724,8 @@ export function SetsPage() {
                   {filteredBasicSets.length === 0 && filteredHskSets.length === 0 && (
                     <p className={styles.noResults}>
                       {pickerMode
-                        ? 'Không tìm thấy bộ chữ phù hợp.'
-                        : 'Chưa có bộ chữ nào được chọn. Chạm kính lúp để chọn bộ.'}
+                        ? t('sets.library.noMatches')
+                        : t('sets.library.noneSelected')}
                     </p>
                   )}
                 </>
@@ -644,7 +736,7 @@ export function SetsPage() {
             {/* FAB Search / Set picker toggle */}
             <IconButton
               type="button"
-              aria-label={pickerMode ? 'Đóng chọn bộ' : 'Chọn bộ chữ hiển thị'}
+              aria-label={pickerMode ? t('sets.library.closePicker') : t('sets.library.chooseVisible')}
               onClick={() => {
                 setPickerMode((v) => !v)
                 setPickerQuery('')
@@ -662,7 +754,7 @@ export function SetsPage() {
                 onClick={() => setActiveFolderId(activeFolder.parentId)}
                 className="cursor-pointer text-[13.5px] font-medium text-[var(--qz-text-secondary)] underline"
               >
-                ← Quay lại · {activeFolder.name}
+                {t('sets.library.backFolder', { name: activeFolder.name })}
               </button>
             )}
 
@@ -670,17 +762,17 @@ export function SetsPage() {
               <div className={styles.emptyState}>
                 <Folder size={32} className="text-[var(--qz-text-secondary)]" />
                 <div className="text-[16px] font-semibold">
-                  Chưa có bộ cá nhân
+                  {t('sets.library.emptyTitle')}
                 </div>
                 <p className="max-w-[250px] text-[13.5px] text-[var(--qz-text-secondary)]">
-                  Tạo bộ chữ riêng từ danh sách từ vựng bạn đang học.
+                  {t('sets.library.emptyDescription')}
                 </p>
                 <Button
                   variant="primary"
                   className="rounded-full"
                   onClick={() => setShowCreateSet(true)}
                 >
-                  Tạo bộ đầu tiên
+                  {t('sets.library.firstSet')}
                 </Button>
               </div>
             ) : (
@@ -703,7 +795,7 @@ export function SetsPage() {
                     </button>
                     <button
                       type="button"
-                      aria-label={`Xóa thư mục ${f.name}`}
+                      aria-label={t('sets.library.deleteFolder', { name: f.name })}
                       onClick={async () => {
                         await studyRepository.deleteFolderSafe(f.folderId)
                         await reload()
@@ -752,7 +844,7 @@ export function SetsPage() {
                         </button>
                         <button
                           type="button"
-                          aria-label={`Tùy chọn cho ${d.name}`}
+                          aria-label={t('sets.library.deckOptions', { name: d.name })}
                           onClick={() => setDeckMenuTarget(d)}
                           className="absolute right-2 top-2 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[var(--qz-text-secondary)] hover:bg-[var(--qz-surface-muted)]"
                         >
@@ -768,7 +860,7 @@ export function SetsPage() {
             {/* FAB + Create menu */}
             <button
               type="button"
-              aria-label="Tạo mới"
+              aria-label={t('sets.library.createNew')}
               onClick={() => setCreateSheetOpen(true)}
               className="fixed bottom-[86px] right-5 z-20 flex h-14 w-14 cursor-pointer items-center justify-center rounded-[18px] bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)] shadow-lg"
             >
@@ -786,7 +878,7 @@ export function SetsPage() {
         totalCount={preview?.totalCount ?? 0}
         learnedCount={preview?.learnedCount ?? 0}
         chips={preview?.chips ?? []}
-        primaryLabel={preview && preview.totalCount > 10 ? 'Học nhóm 1' : 'Học'}
+        primaryLabel={preview && preview.totalCount > 10 ? t('sets.preview.learnGroup') : t('sets.preview.learn')}
         onClose={() => setPreview(null)}
         onPrimary={() => void launchFromPreview('learn')}
         onPractice={() => void launchFromPreview('practice')}
@@ -809,7 +901,13 @@ export function SetsPage() {
             script,
           }).then(() => {
             setPreview(null)
-            navigate(`/study/${sessionId}`, { state: { returnTo: '/sets' } })
+            navigate(`/study/${sessionId}`, {
+              state: {
+                quickPractice: true,
+                returnTo: '/sets',
+                returnState: { reopenSetPreview: preview },
+              },
+            })
           })
         }}
       />
@@ -818,7 +916,7 @@ export function SetsPage() {
       <BottomSheet
         open={createSheetOpen}
         onClose={() => setCreateSheetOpen(false)}
-        title="Tạo mới"
+        title={t('sets.create.new')}
       >
         <div className="space-y-1">
           <button
@@ -830,7 +928,7 @@ export function SetsPage() {
             className="flex w-full cursor-pointer items-center gap-3 rounded-[14px] px-3 py-3 text-left text-[15px] font-medium hover:bg-[var(--qz-surface-muted)]"
           >
             <FolderPlus size={19} />
-            <span>Tạo thư mục</span>
+            <span>{t('sets.create.folder')}</span>
           </button>
           <button
             type="button"
@@ -841,7 +939,7 @@ export function SetsPage() {
             className="flex w-full cursor-pointer items-center gap-3 rounded-[14px] px-3 py-3 text-left text-[15px] font-medium hover:bg-[var(--qz-surface-muted)]"
           >
             <Plus size={19} />
-            <span>Tạo bộ chữ</span>
+            <span>{t('sets.create.deck')}</span>
           </button>
         </div>
       </BottomSheet>
@@ -863,7 +961,7 @@ export function SetsPage() {
             }}
             className="flex w-full cursor-pointer items-center rounded-[14px] px-3 py-3 text-left text-[15px] font-medium hover:bg-[var(--qz-surface-muted)]"
           >
-            Sửa bộ
+            {t('sets.create.editDeck')}
           </button>
           <button
             type="button"
@@ -875,7 +973,7 @@ export function SetsPage() {
             }}
             className="flex w-full cursor-pointer items-center rounded-[14px] px-3 py-3 text-left text-[15px] font-medium hover:bg-[var(--qz-surface-muted)]"
           >
-            Đổi tên
+            {t('sets.create.rename')}
           </button>
           <button
             type="button"
@@ -893,7 +991,7 @@ export function SetsPage() {
             }}
             className="flex w-full cursor-pointer items-center rounded-[14px] px-3 py-3 text-left text-[15px] font-medium hover:bg-[var(--qz-surface-muted)]"
           >
-            Đánh dấu tất cả đã học
+            {t('sets.create.markAll')}
           </button>
           <button
             type="button"
@@ -904,7 +1002,7 @@ export function SetsPage() {
             }}
             className="flex w-full cursor-pointer items-center rounded-[14px] px-3 py-3 text-left text-[15px] font-medium text-[var(--qz-error)] hover:bg-[var(--qz-surface-muted)]"
           >
-            Xóa bộ
+            {t('sets.create.deleteDeck')}
           </button>
         </div>
       </BottomSheet>
@@ -916,7 +1014,7 @@ export function SetsPage() {
           setShowFolderModal(false)
           setFolderError(null)
         }}
-        title="Tạo thư mục mới"
+        title={t('sets.create.newFolder')}
         showCloseButton
         maxWidthClass="max-w-[340px]"
       >
@@ -928,7 +1026,7 @@ export function SetsPage() {
             onKeyDown={(e) => {
               if (e.key === 'Enter') void handleCreateFolder()
             }}
-            placeholder="Ví dụ: Từ vựng giao tiếp"
+            placeholder={t('sets.create.folderPlaceholder')}
             maxLength={80}
             className="w-full rounded-[12px] border border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] px-3 py-2.5 text-[14px]"
           />
@@ -943,14 +1041,14 @@ export function SetsPage() {
               size="sm"
               onClick={() => setShowFolderModal(false)}
             >
-              Hủy
+              {t('sets.create.cancel')}
             </Button>
             <Button
               variant="primary"
               size="sm"
               onClick={() => void handleCreateFolder()}
             >
-              Tạo thư mục
+              {t('sets.create.folder')}
             </Button>
           </div>
         </div>
@@ -960,7 +1058,7 @@ export function SetsPage() {
       <Modal
         open={Boolean(renameTarget)}
         onClose={() => setRenameTarget(null)}
-        title="Đổi tên bộ chữ"
+        title={t('sets.create.renameDeck')}
         showCloseButton
         maxWidthClass="max-w-[340px]"
       >
@@ -978,14 +1076,14 @@ export function SetsPage() {
               size="sm"
               onClick={() => setRenameTarget(null)}
             >
-              Hủy
+              {t('sets.create.cancel')}
             </Button>
             <Button
               variant="primary"
               size="sm"
               onClick={() => void handleRenameDeck()}
             >
-              Lưu
+              {t('sets.create.save')}
             </Button>
           </div>
         </div>
@@ -995,69 +1093,101 @@ export function SetsPage() {
       <Modal
         open={showCreateSet}
         onClose={() => setShowCreateSet(false)}
-        title="Tạo bộ chữ cá nhân"
+        title={t('sets.create.createPersonal')}
         showCloseButton
         maxWidthClass="max-w-[440px]"
       >
-        <div className="space-y-3">
+        <div className="space-y-4">
           <div className="space-y-1">
-            <label className="text-[13px] font-medium">Tên bộ</label>
+            <label className="text-[13px] font-medium">{t('sets.create.setName')}</label>
             <input
               type="text"
               value={setName}
               onChange={(e) => setSetName(e.target.value)}
-              placeholder="Ví dụ: Giao tiếp hàng ngày"
+              placeholder={t('sets.create.setPlaceholder')}
               maxLength={80}
               className="w-full rounded-[12px] border border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] px-3 py-2 text-[14px]"
             />
           </div>
 
           <SegmentedControl
-            label="Cách tách nội dung"
+            label={t('sets.create.splitLabel')}
             value={tokenizeMode}
             onChange={setTokenizeMode}
             options={[
-              { value: 'word', label: 'Theo từ' },
-              { value: 'char', label: 'Từng chữ' },
+              { value: 'word', label: t('sets.create.byWord') },
+              { value: 'char', label: t('sets.create.byCharacter') },
             ]}
           />
 
           <div className="space-y-1">
             <label className="text-[13px] font-medium">
-              Dùng dấu phẩy cho từ ghép.
+              {t('sets.create.commaHint')}
             </label>
             <textarea
               rows={4}
               value={setRawText}
               onChange={(e) => setSetRawText(e.target.value)}
-              placeholder="你好, 一, 世界"
+              placeholder={t('sets.create.textPlaceholder')}
               className="w-full rounded-[12px] border border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] p-3 text-[14px]"
             />
           </div>
 
           {setRawText.trim() && (
-            <div className="space-y-1 rounded-[12px] bg-[var(--qz-surface-muted)] p-3 text-[12.5px]">
+            <section
+              aria-live="polite"
+              className="space-y-3 rounded-[16px] border border-[var(--qz-border)] bg-[var(--qz-surface-muted)] p-3.5 text-[13px]"
+            >
+              {checkingStrokeData && (
+                <p className="text-[var(--qz-text-secondary)]">
+                  {t('sets.create.checkingStrokes')}
+                </p>
+              )}
               {parsedPreview.error ? (
-                <p className="text-[var(--qz-error)]">{parsedPreview.error}</p>
+                <p className="text-[var(--qz-error)]">{localizedParseError(parsedPreview.error)}</p>
               ) : (
                 <>
-                  <div>
-                    <strong>Hợp lệ:</strong> {parsedPreview.validTokens.length}{' '}
-                    thẻ
-                  </div>
-                  <div>
-                    <strong>Trùng (đã lọc):</strong>{' '}
-                    {parsedPreview.duplicateCount}
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="rounded-[10px] bg-[var(--qz-surface)] px-3 py-2">
+                      <strong className="block text-[11px] font-medium text-[var(--qz-text-secondary)]">
+                        {t('sets.create.saveable')}
+                      </strong>
+                      <span className="qz-tabular text-[16px] font-semibold">
+                        {t('sets.create.cards', { count: totalParsedSaveable })}
+                      </span>
+                    </div>
+                    <div className="rounded-[10px] bg-[var(--qz-surface)] px-3 py-2">
+                      <strong className="block text-[11px] font-medium text-[var(--qz-text-secondary)]">
+                        {t('sets.create.duplicates')}
+                      </strong>
+                      <span className="qz-tabular text-[16px] font-semibold">
+                        {parsedPreview.duplicateCount}
+                      </span>
+                    </div>
                   </div>
                   {parsedPreview.missingStrokeTokens.length > 0 && (
-                    <div className="text-[var(--qz-warning)]">
-                      <strong>Thiếu nét:</strong>{' '}
-                      {parsedPreview.missingStrokeTokens.length} mục
+                    <div className="rounded-[10px] border border-[var(--qz-warning)]/30 px-3 py-2 text-[var(--qz-warning)]">
+                      <strong>{t('sets.create.noStrokeTitle')}</strong>
+                      <p className="mt-0.5 text-[12px]">
+                        {t('sets.create.noStrokeDesc', {
+                          items: parsedPreview.missingStrokeTokens.map((token) => token.text).join('、'),
+                        })}
+                      </p>
+                    </div>
+                  )}
+                  {parsedPreview.invalidTokens.length > 0 && (
+                    <div className="rounded-[10px] border border-[var(--qz-error)]/30 px-3 py-2 text-[var(--qz-error)]">
+                      <strong>{t('sets.create.invalidTitle')}</strong>
+                      <p className="mt-0.5 break-words text-[12px]">
+                        {parsedPreview.invalidTokens
+                          .map((token) => `${token.text} · ${localizedParseReason(token.reason ?? '')}`)
+                          .join('；')}
+                      </p>
                     </div>
                   )}
                 </>
               )}
-            </div>
+            </section>
           )}
 
           {saveError && (
@@ -1070,7 +1200,7 @@ export function SetsPage() {
               size="sm"
               onClick={() => setShowCreateSet(false)}
             >
-              Hủy
+              {t('sets.create.cancel')}
             </Button>
             <Button
               variant="primary"
@@ -1078,7 +1208,9 @@ export function SetsPage() {
               disabled={!canCreateSet}
               onClick={() => void handleCreateSet()}
             >
-              Tạo bộ ({totalParsedSaveable})
+              {checkingStrokeData
+                ? t('sets.create.checking')
+                : t('sets.create.createCount', { count: totalParsedSaveable })}
             </Button>
           </div>
         </div>
@@ -1086,10 +1218,13 @@ export function SetsPage() {
 
       <ConfirmDialog
         open={confirmMarkAllPreview}
-        title="Đánh dấu tất cả đã học?"
-        description={`Đánh dấu ${preview?.totalCount ?? 0} thẻ trong "${preview?.title ?? ''}" là đã học. Các thẻ đã có lịch ôn sẽ giữ nguyên.`}
-        cancelLabel="Hủy"
-        confirmLabel="Xác nhận"
+        title={t('sets.preview.confirmMarkTitle')}
+        description={t('sets.preview.confirmMarkDesc', {
+          count: preview?.totalCount ?? 0,
+          title: preview?.title ?? '',
+        })}
+        cancelLabel={t('sets.create.cancel')}
+        confirmLabel={t('sets.preview.confirm')}
         onCancel={() => setConfirmMarkAllPreview(false)}
         onConfirm={async () => {
           setConfirmMarkAllPreview(false)
@@ -1106,10 +1241,10 @@ export function SetsPage() {
 
       <ConfirmDialog
         open={Boolean(confirmDeleteTarget)}
-        title="Xóa bộ chữ này?"
-        description={`Bộ "${confirmDeleteTarget?.name ?? ''}" sẽ bị xóa nhưng toàn bộ lịch sử học của các thẻ bên trong vẫn được giữ nguyên.`}
-        cancelLabel="Hủy"
-        confirmLabel="Xóa bộ"
+        title={t('sets.preview.deleteTitle')}
+        description={t('sets.preview.deleteDesc', { name: confirmDeleteTarget?.name ?? '' })}
+        cancelLabel={t('sets.create.cancel')}
+        confirmLabel={t('sets.preview.delete')}
         onCancel={() => setConfirmDeleteTarget(null)}
         onConfirm={async () => {
           if (confirmDeleteTarget) {

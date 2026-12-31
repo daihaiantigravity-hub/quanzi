@@ -204,6 +204,7 @@ export interface CustomEntryRecord {
   meaningVi: string
   meaningEn: string
   glyphs: string[]
+  strokeCoverage?: 'complete' | 'partial' | 'none'
   source: 'manual'
   createdAt: number
 }

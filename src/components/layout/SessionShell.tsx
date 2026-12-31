@@ -6,7 +6,6 @@ import styles from './SessionShell.module.scss'
 
 export interface SessionShellProps {
   title: string
-  subtitleSlot?: ReactNode
   onBack: () => void
   onOpenMenu?: () => void
   onOpenSettings?: () => void
@@ -15,7 +14,6 @@ export interface SessionShellProps {
 
 export function SessionShell({
   title,
-  subtitleSlot,
   onBack,
   onOpenMenu,
   onOpenSettings,
@@ -41,7 +39,6 @@ export function SessionShell({
           <div className={styles.title} title={title}>
             {title}
           </div>
-          {subtitleSlot}
         </div>
 
         <div className={styles.rightSlot}>

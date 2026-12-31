@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { cn } from "../../utils/cn";
 import { IconButton } from "./IconButton";
 import { registerOverlay } from "./overlayStack";
@@ -25,6 +26,7 @@ export function Modal({
   className,
   headerRight,
 }: ModalProps) {
+  const { t } = useTranslation();
   const titleId = useId();
   const onCloseRef = useRef(onClose);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -91,7 +93,7 @@ export function Modal({
               {showCloseButton && (
                 <IconButton
                   type="button"
-                  aria-label="Đóng"
+                  aria-label={t("nav.close")}
                   onClick={onClose}
                   className="!h-11 !w-11 !shrink-0 !rounded-full !p-0 !text-[var(--qz-text-secondary)] hover:!text-[var(--qz-text)]"
                 >

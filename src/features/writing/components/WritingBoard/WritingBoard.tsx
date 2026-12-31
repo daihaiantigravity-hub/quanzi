@@ -415,10 +415,10 @@ export function WritingBoard({
       }
 
       if (!isSelfCheck) {
-        if (eventType !== 'pointerup') {
-          activeInkStrokeRef.current = null
-          setDraftStroke(null)
-        }
+        // Guided ink is only a live preview. Leaving it on the board after
+        // pointerup makes the user's stroke sit over the full reference glyph.
+        activeInkStrokeRef.current = null
+        setDraftStroke(null)
         return
       }
 
@@ -623,6 +623,7 @@ export function WritingBoard({
         className={styles.wrapper}
         style={maxBoardPx ? { maxWidth: `${maxBoardPx}px` } : undefined}
         data-testid="writing-board"
+        data-grid-style={gridStyle}
         data-pen-only={penOnly ? 'true' : 'false'}
         data-mode={writingMode}
         data-stage={stage}

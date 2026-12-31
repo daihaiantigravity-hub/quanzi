@@ -19,7 +19,7 @@ export interface WritingQuickSettingsProps {
 
 const ALL_MODES: WritingMode[] = ['guidedNeat', 'guidedInk', 'selfCheck']
 const STROKE_TYPES: StrokeVisualType[] = ['calligraphy', 'classic', 'invisible']
-const GRID_STYLES: GridStyle[] = ['rice', 'cross']
+const GRID_STYLES: GridStyle[] = ['rice', 'cross', 'circle']
 
 export function WritingQuickSettings({
   open,
@@ -41,7 +41,7 @@ export function WritingQuickSettings({
   }))
   const gridOptions: SegmentOption<GridStyle>[] = GRID_STYLES.map((grid) => ({
     value: grid,
-    label: grid === 'rice' ? t('writing.settings.gridRice') : t('writing.settings.gridCross'),
+    label: t(`writing.settings.grid${grid[0].toUpperCase()}${grid.slice(1)}`),
   }))
 
   return (

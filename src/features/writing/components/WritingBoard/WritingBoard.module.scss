@@ -23,6 +23,11 @@
   -webkit-touch-callout: none;
 }
 
+.wrapper[data-grid-style='circle'] {
+  border: 2px solid var(--qz-success);
+  border-radius: 0;
+}
+
 .writerHost {
   position: absolute;
   inset: 0;

@@ -31,11 +31,11 @@ export function WritingSessionPage() {
 
   // Set name from itemId prefix
   const setName = useMemo(() => {
-    if (itemId?.startsWith('basic-')) return 'Cơ bản'
+    if (itemId?.startsWith('basic-')) return t('sets.names.basic-core')
     const hskMatch = itemId?.match(/^hsk[23]?-(\d)/)
     if (hskMatch) return `HSK ${hskMatch[1]}`
     return item.simplified
-  }, [itemId, item.simplified])
+  }, [itemId, item.simplified, t])
 
   const [activeGlyphIndex, setActiveGlyphIndex] = useState(0)
   const activeGlyph = item.glyphs[activeGlyphIndex] ?? item.glyphs[0]
@@ -224,7 +224,7 @@ export function WritingSessionPage() {
             <button
               type="button"
               className={styles.iconButton}
-              aria-label="Menu"
+              aria-label={t('writing.menu.more')}
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((v) => !v)}
             >
@@ -277,7 +277,7 @@ export function WritingSessionPage() {
       <div className={styles.infoSection}>
         <div className={styles.pinyin}>{item.pinyin}</div>
         <div className={styles.meaning}>
-          {i18n.language === 'en' ? item.meaningEn : item.meaningVi}
+          {i18n.resolvedLanguage?.split('-')[0] === 'vi' ? item.meaningVi : item.meaningEn}
         </div>
       </div>
 
@@ -312,7 +312,7 @@ export function WritingSessionPage() {
       </div>
 
       {/* ── Bottom Toolbar ───────────────────────────────────────────────────── */}
-      <div className={styles.toolbar} role="toolbar" aria-label="Công cụ viết">
+      <div className={styles.toolbar} role="toolbar" aria-label={t('writing.tools.toolbar')}>
         <button
           type="button"
           onClick={handleErase}

@@ -1,5 +1,6 @@
 import { MinusCircle, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { PageShell } from '../../../components/layout/PageShell'
 import { Button } from '../../../components/ui/Button'
@@ -14,6 +15,7 @@ import { cn } from '../../../utils/cn'
 import { ConfirmDialog } from '../../writing/components/ConfirmDialog/ConfirmDialog'
 
 export function CustomSetEditorPage() {
+  const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
 
@@ -119,7 +121,9 @@ export function CustomSetEditorPage() {
     await studyRepository.addMembersToDeck(deck.deckId, cardIds, customEntries)
     setRawText('')
     setStatusMsg(
-      `Đã thêm ${allTokens.length} mục${parsed.duplicateCount > 0 ? ` · lọc ${parsed.duplicateCount} trùng` : ''}.`,
+      parsed.duplicateCount > 0
+        ? t('sets.editor.addedDuplicates', { count: allTokens.length, duplicates: parsed.duplicateCount })
+        : t('sets.editor.added', { count: allTokens.length }),
     )
     await reload()
   }
@@ -134,11 +138,11 @@ export function CustomSetEditorPage() {
 
   if (loaded && !deck) {
     return (
-      <PageShell title="Sửa bộ chữ" backTo="/sets">
+      <PageShell title={t('sets.editor.title')} backTo="/sets">
         <Card className="space-y-3 py-8 text-center">
-          <p className="text-[14px] text-[var(--qz-text-secondary)]">Không tìm thấy bộ chữ cá nhân.</p>
+          <p className="text-[14px] text-[var(--qz-text-secondary)]">{t('sets.editor.missing')}</p>
           <Button variant="primary" size="sm" onClick={() => navigate('/sets')}>
-            Về Bộ chữ
+            {t('sets.editor.back')}
           </Button>
         </Card>
       </PageShell>
@@ -147,13 +151,13 @@ export function CustomSetEditorPage() {
 
   return (
     <PageShell
-      title={deck?.name ?? 'Sửa bộ chữ'}
+      title={deck?.name ?? t('sets.editor.title')}
       backTo={deck ? `/sets/${deck.deckId}` : '/sets'}
       rightSlot={
         deck ? (
           <button
             type="button"
-            aria-label="Đổi tên bộ"
+            aria-label={t('sets.editor.renameAria')}
             onClick={() => setEditingName((v) => !v)}
             className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--qz-surface-muted)]"
           >
@@ -176,7 +180,7 @@ export function CustomSetEditorPage() {
               className="flex-1 rounded-[10px] border border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] px-3 py-2 text-[14px]"
             />
             <Button size="sm" variant="primary" onClick={() => void handleRename()}>
-              Lưu
+              {t('sets.create.save')}
             </Button>
           </Card>
         )}
@@ -193,7 +197,7 @@ export function CustomSetEditorPage() {
             )}
           >
             <Plus size={15} />
-            <span>Thêm</span>
+            <span>{t('sets.editor.add')}</span>
           </button>
           <button
             type="button"
@@ -206,12 +210,12 @@ export function CustomSetEditorPage() {
             )}
           >
             <MinusCircle size={15} />
-            <span>Xóa ({items.length})</span>
+            <span>{t('sets.editor.remove', { count: items.length })}</span>
           </button>
         </div>
 
         {tab === 'add' ? (
-          <div className="space-y-3">
+          <div className="flex flex-col gap-3">
             <Card className="space-y-3">
               <div className="flex items-center gap-2 text-[12.5px]">
                 <button
@@ -224,7 +228,7 @@ export function CustomSetEditorPage() {
                       : 'border-[var(--qz-border)]',
                   )}
                 >
-                  Theo từ
+                  {t('sets.editor.word')}
                 </button>
                 <button
                   type="button"
@@ -236,14 +240,14 @@ export function CustomSetEditorPage() {
                       : 'border-[var(--qz-border)]',
                   )}
                 >
-                  Từng chữ
+                  {t('sets.editor.character')}
                 </button>
               </div>
               <textarea
                 rows={4}
                 value={rawText}
                 onChange={(e) => setRawText(e.target.value)}
-                placeholder="Nhập chữ/từ, phân cách bằng dấu phẩy, khoảng trắng hoặc xuống dòng"
+                placeholder={t('sets.editor.inputPlaceholder')}
                 className="w-full rounded-[12px] border border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] p-3 text-[14px]"
               />
               {statusMsg && <p className="text-[12.5px] text-[var(--qz-success)]">{statusMsg}</p>}
@@ -253,18 +257,18 @@ export function CustomSetEditorPage() {
                 disabled={saveableCount === 0}
                 onClick={() => void handleAdd()}
               >
-                + Thêm mục {saveableCount > 0 ? `(${saveableCount})` : ''}
+                {t('sets.editor.addItems', { count: saveableCount })}
               </Button>
             </Card>
             <Card className="flex items-center justify-between text-[14px]">
-              <span className="text-[var(--qz-text-secondary)]">Tổng mục hiện có</span>
+              <span className="text-[var(--qz-text-secondary)]">{t('sets.editor.totalItems')}</span>
               <span className="qz-tabular font-bold">{items.length}</span>
             </Card>
           </div>
         ) : (
           <div className="space-y-3">
             <div className="flex items-center justify-between rounded-[14px] border border-[var(--qz-border)] bg-[var(--qz-surface)] px-3.5 py-2.5 text-[13px]">
-              <span className="font-medium">{selectedIds.length} đã chọn</span>
+              <span className="font-medium">{t('sets.editor.selected', { count: selectedIds.length })}</span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -275,7 +279,7 @@ export function CustomSetEditorPage() {
                   }
                   className="cursor-pointer font-medium text-[var(--qz-text-secondary)] underline"
                 >
-                  {selectedIds.length === items.length && items.length > 0 ? 'Bỏ chọn' : 'Chọn tất cả'}
+                  {selectedIds.length === items.length && items.length > 0 ? t('sets.editor.deselect') : t('sets.editor.selectAll')}
                 </button>
                 <Button
                   size="sm"
@@ -284,7 +288,7 @@ export function CustomSetEditorPage() {
                   onClick={() => setConfirmRemove(true)}
                 >
                   <Trash2 size={14} />
-                  <span>Xóa</span>
+                  <span>{t('sets.editor.delete')}</span>
                 </Button>
               </div>
             </div>
@@ -326,10 +330,13 @@ export function CustomSetEditorPage() {
 
       <ConfirmDialog
         open={confirmRemove}
-        title="Gỡ thẻ khỏi bộ?"
-        description={`Gỡ ${selectedIds.length} thẻ khỏi bộ "${deck?.name}". Lịch sử học và tiến độ SRS của các thẻ này vẫn được giữ nguyên.`}
-        cancelLabel="Hủy"
-        confirmLabel="Xóa khỏi bộ"
+        title={t('sets.editor.removeTitle')}
+        description={t('sets.editor.removeDescription', {
+          count: selectedIds.length,
+          name: deck?.name ?? '',
+        })}
+        cancelLabel={t('sets.create.cancel')}
+        confirmLabel={t('sets.editor.removeFromSet')}
         onCancel={() => setConfirmRemove(false)}
         onConfirm={() => void handleRemoveConfirmed()}
       />

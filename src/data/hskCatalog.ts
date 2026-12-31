@@ -159,5 +159,6 @@ export function compactToLexiconEntry(entry: CompactHskEntry): LexiconEntry {
     sourceId: 'complete-hsk-vocabulary',
     isWord: Array.from(entry.s).length > 1,
     strokeCoverage: entry.cs === 1 ? 'complete' : 'none',
+    strokeCoverageTraditional: entry.ct === 1 ? 'complete' : 'none',
   }
 }

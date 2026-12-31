@@ -1,4 +1,5 @@
 import { Flame, Info } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Modal } from '../../../components/ui/Modal'
 import styles from './StreakDialog.module.scss'
 
@@ -21,6 +22,7 @@ export function StreakDialog({
   learnedToday,
   hasActiveGoal,
 }: StreakDialogProps) {
+  const { t } = useTranslation()
   const remaining = Math.max(0, dailyQuota - learnedToday)
 
   return (
@@ -30,31 +32,31 @@ export function StreakDialog({
       title={
         <span className={styles.title}>
           <Flame size={21} fill="currentColor" aria-hidden="true" />
-          Chuỗi ngày học
+          {t('home.streakDialog.title')}
         </span>
       }
       maxWidthClass="max-w-[310px]"
       className={styles.dialog}
     >
       <div className={styles.body}>
-        <p>Chuỗi hiện tại: {currentStreak} ngày</p>
-        <p>Kỷ lục: {bestStreak} ngày</p>
+        <p>{t('home.streakDialog.current', { count: currentStreak })}</p>
+        <p>{t('home.streakDialog.best', { count: bestStreak })}</p>
 
         <div className={styles.notice}>
           <Info size={17} aria-hidden="true" />
           <span>
             {!hasActiveGoal
-              ? 'Đặt mục tiêu trong mục Tiến độ để bắt đầu theo dõi chuỗi ngày học.'
+              ? t('home.streakDialog.setGoal')
               : remaining === 0
-                ? 'Bạn đã hoàn thành mục tiêu hôm nay!'
-                : `Học thêm ${remaining} chữ/từ mới hôm nay để giữ chuỗi.`}
+                ? t('home.streakDialog.goalComplete')
+                : t('home.streakDialog.remaining', { count: remaining })}
           </span>
         </div>
 
-        <p className={styles.note}>Dựa trên mục tiêu tiến độ của bạn</p>
+        <p className={styles.note}>{t('home.streakDialog.note')}</p>
 
         <button type="button" className={styles.close} onClick={onClose}>
-          Đóng
+          {t('home.streakDialog.close')}
         </button>
       </div>
     </Modal>

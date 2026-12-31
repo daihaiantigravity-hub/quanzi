@@ -27,6 +27,7 @@ import {
   getStudyItemById,
   isItemDataAvailable,
 } from '../../../data/basicSet'
+import { compactToPracticeItem, loadHskSetEntries } from '../../../data/hskCatalog'
 import { studyRepository } from '../../../database/repositories/studyRepository'
 import type {
   CommittedAttemptRecord,
@@ -150,11 +151,16 @@ export function HomePage() {
   }, [activeGoal, ledgers, todayStudyDay])
 
   const hasUnlearned = BASIC_SET.items.some((item) => !learnedIds.has(item.id))
-  const hasRealHistory = attempts.length > 0 || learnedIds.size > 0
+  const tutorialItemIds = new Set(attempts.filter((attempt) => attempt.mode === 'tutorial').map((attempt) => attempt.itemId))
+  const hasRealHistory =
+    attempts.some((attempt) => attempt.mode !== 'tutorial') ||
+    progress.some((item) => item.declaredKnownAt !== null) ||
+    Array.from(learnedIds).some((id) => !tutorialItemIds.has(id))
 
   const launchSession = async (
     mode: 'learn' | 'practice' | 'review' | 'endless',
     queue: string[],
+    setId = BASIC_SET.id,
   ) => {
     if (isStarting || queue.length === 0) return
     setIsStarting(true)
@@ -164,7 +170,7 @@ export function HomePage() {
       await studyRepository.createSession({
         sessionId,
         mode,
-        setId: BASIC_SET.id,
+        setId,
         queue,
         script,
       })
@@ -191,6 +197,34 @@ export function HomePage() {
     void launchSession(mode, queue)
   }
 
+  const handleFirstStart = async () => {
+    if (isStarting) return
+    setIsStarting(true)
+    setSessionError(false)
+    try {
+      const entries = await loadHskSetEntries('hsk3-1')
+      const items = entries.map((entry) => compactToPracticeItem(entry, script))
+      const queue = buildSessionQueue({
+        mode: 'learn',
+        setId: 'hsk3-1',
+        learnedItemIds: learnedIds,
+        script,
+        itemsOverride: items,
+      })
+      if (queue.length === 0) {
+        navigate('/sets/hsk3-1')
+        return
+      }
+      const sessionId = makeSessionId('learn')
+      await studyRepository.createSession({ sessionId, mode: 'learn', setId: 'hsk3-1', queue, script })
+      navigate(`/study/${sessionId}`)
+    } catch {
+      setSessionError(true)
+    } finally {
+      setIsStarting(false)
+    }
+  }
+
   const handleEndless = () => {
     const pool = Array.from(learnedIds).filter((id) => {
       const item = getStudyItemById(id, customEntries)
@@ -208,7 +242,7 @@ export function HomePage() {
       <div className={styles.stack}>
         {sessionError && (
           <p role="alert" className="m-0 rounded-[12px] border border-[var(--qz-error)] px-3 py-2 text-[14px] text-[var(--qz-error)]">
-            Không thể mở phiên học. Hãy thử lại.
+            {t('home.sessionError')}
           </p>
         )}
         {/* 1. Dynamic primary CTA */}
@@ -245,16 +279,16 @@ export function HomePage() {
             }
             className={styles.primaryAction}
           >
-            <span>Ôn tập hôm nay ({reviewQueue.totalRunnable} thẻ)</span>
+            <span>{t('home.reviewToday', { count: reviewQueue.totalRunnable })}</span>
             <ArrowRight size={18} />
           </button>
         ) : reviewQueue.totalDue > 0 ? (
           <Card className="space-y-2">
             <p className="m-0 text-[14px] text-[var(--qz-text-secondary)]">
-              Thẻ đến hạn hiện chưa sẵn sàng để luyện.
+              {t('home.dueUnavailable')}
             </p>
             <Link to="/sets" className="text-[14px] font-semibold text-[var(--qz-text)]">
-              Mở Bộ chữ
+              {t('home.openSetsFromReview')}
             </Link>
           </Card>
         ) : !hasRealHistory ? (
@@ -262,20 +296,20 @@ export function HomePage() {
             <button
               type="button"
               disabled={isStarting}
-              onClick={handleStartMain}
+              onClick={() => void handleFirstStart()}
               className={styles.primaryAction}
             >
               <GraduationCap size={18} aria-hidden="true" />
-              <span>Bắt đầu học: Cơ bản</span>
+              <span>{t('home.firstHsk')}</span>
             </button>
             <Link to="/known" className={styles.knownLink}>
-              Tôi đã biết một số chữ
+              {t('home.knownSome')}
             </Link>
           </div>
         ) : (
           <div className={styles.caughtUp}>
             <CheckCircle2 size={22} aria-hidden="true" />
-            <span>Đã ôn hết hôm nay</span>
+            <span>{t('home.caughtUp')}</span>
           </div>
         )}
 
@@ -313,8 +347,8 @@ export function HomePage() {
                   }
                   targetDescription={
                     activeGoal?.mode === 'byDate'
-                      ? 'chữ và từ trước'
-                      : 'chữ và từ mỗi ngày'
+                      ? t('home.goalBefore')
+                      : t('home.goalPerDay')
                   }
                   targetDate={
                     activeGoal?.deadlineDate
@@ -332,8 +366,8 @@ export function HomePage() {
                   }
                   paceLabel={
                     activeGoal?.mode === 'byDate'
-                      ? `${goalProgress.dailyQuota} mỗi ngày`
-                      : `Hôm nay: ${todayLearned}/${goalProgress.dailyQuota}`
+                      ? `${goalProgress.dailyQuota} ${t('home.dailyPace')}`
+                      : t('home.todayPace', { learned: todayLearned, goal: goalProgress.dailyQuota })
                   }
                   onTrack={onTrack}
                 />
@@ -354,11 +388,11 @@ export function HomePage() {
                 <InfinityIcon size={28} aria-hidden="true" />
               </span>
               <div>
-                <div className={styles.actionTitle}>Luyện tự do</div>
+                <div className={styles.actionTitle}>{t('home.endless')}</div>
                 <div className={styles.actionSubtitle}>
                   {learnedIds.size > 0
-                    ? `Luyện ${learnedIds.size} mục đã học`
-                    : 'Học chữ đầu tiên để mở'}
+                    ? t('home.endlessLearned', { count: learnedIds.size })
+                    : t('home.endlessLocked')}
                 </div>
               </div>
             </div>
@@ -381,9 +415,9 @@ export function HomePage() {
                 <Search size={25} aria-hidden="true" />
               </span>
               <div>
-                <div className={styles.actionTitle}>Tra cứu chữ</div>
+                <div className={styles.actionTitle}>{t('home.searchCharacters')}</div>
                 <div className={styles.actionSubtitle}>
-                  Tìm theo Pinyin, chữ Hán hoặc nghĩa
+                  {t('home.searchDescription')}
                 </div>
               </div>
             </div>

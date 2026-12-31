@@ -1,9 +1,11 @@
 import { CheckCircle2, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { PageShell } from '../../../components/layout/PageShell'
 import { Card } from '../../../components/ui/Card'
 import { searchLexicon } from '../../../core/dictionary/searchEngine'
+import { getLocalizedMeaning } from '../../../core/i18n/meaning'
 import { isItemDataAvailable } from '../../../data/basicSet'
 import { compactToLexiconEntry, loadFullLexicon } from '../../../data/hskCatalog'
 import {
@@ -19,7 +21,9 @@ import { CharacterPreviewModal } from '../../sets/components/CharacterPreviewMod
 import { useWritingDemoStore } from '../../writing/stores/writingDemo.store'
 
 export function DictionaryPage() {
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
+  const location = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
   const script = useWritingDemoStore((s) => s.scriptSystem)
   const showHanViet = usePreferencesStore((s) => s.showHanViet)
@@ -30,6 +34,8 @@ export function DictionaryPage() {
   const [progress, setProgress] = useState<ItemProgressRecord[]>([])
   const [overrideMap, setOverrideMap] = useState<Map<string, string>>(new Map())
   const [fullEntries, setFullEntries] = useState<LexiconEntry[]>(STARTER_LEXICON)
+  const [isLoadingEntries, setIsLoadingEntries] = useState(true)
+  const [startError, setStartError] = useState(false)
   const [selectedEntry, setSelectedEntry] = useState<LexiconEntry | null>(null)
 
   useEffect(() => {
@@ -53,6 +59,9 @@ export function DictionaryPage() {
           ...hskRows.filter((r) => !starterSimp.has(r.s)).map(compactToLexiconEntry),
         ])
       }
+      setIsLoadingEntries(false)
+    }).catch(() => {
+      if (!cancelled) setIsLoadingEntries(false)
     })
     return () => {
       cancelled = true
@@ -92,9 +101,34 @@ export function DictionaryPage() {
     [selectedEntry, script],
   )
 
+  const startSelectedItem = async (item: NonNullable<typeof selectedItem>, mode: 'learn' | 'practice') => {
+    setStartError(false)
+    const sessionId = `dictionary-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
+    try {
+      await studyRepository.createSession({
+        sessionId,
+        mode,
+        setId: 'dictionary',
+        queue: [item.id],
+        script,
+      })
+      setSelectedEntry(null)
+      navigate(`/study/${sessionId}`, {
+        state: { returnTo: `${location.pathname}${location.search}` },
+      })
+    } catch {
+      setStartError(true)
+    }
+  }
+
   return (
-    <PageShell title="Tra cứu chữ" backTo="/home">
-      <div className="space-y-4">
+    <PageShell title={t('dictionary.title')} backTo="/home">
+      <div className="flex flex-col gap-4">
+        {startError && (
+          <Card role="alert" className="text-[13px] text-[var(--qz-error)]">
+            {t('dictionary.startError')}
+          </Card>
+        )}
         <div className="space-y-2">
           <div className="relative flex items-center">
             <Search
@@ -110,13 +144,13 @@ export function DictionaryPage() {
                 setQuery(e.currentTarget.value)
               }}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Tìm theo Pinyin, chữ Hán hoặc nghĩa..."
+              placeholder={t('dictionary.placeholder')}
               className="w-full rounded-[14px] border border-[var(--qz-border)] bg-[var(--qz-surface)] py-3 pl-10 pr-10 text-[15px]"
             />
             {query && (
               <button
                 type="button"
-                aria-label="Xóa tìm kiếm"
+                aria-label={t('dictionary.clearSearch')}
                 onClick={() => setQuery('')}
                 className="absolute right-2 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--qz-surface-muted)]"
               >
@@ -133,33 +167,39 @@ export function DictionaryPage() {
                 onChange={(e) => setLearnedOnly(e.target.checked)}
                 className="h-4 w-4 accent-[var(--qz-primary)]"
               />
-              <span>Chỉ hiện chữ đã học</span>
+              <span>{t('dictionary.learnedOnly')}</span>
             </label>
             <span className="text-[12px] text-[var(--qz-text-secondary)]">
-              {fullEntries.length.toLocaleString('vi-VN')} mục
+              {isLoadingEntries
+                ? t('dictionary.loading')
+                : t('dictionary.count', { count: fullEntries.length.toLocaleString(i18n.language) })}
             </span>
           </div>
         </div>
 
         {!query.trim() ? (
           <Card className="space-y-3 py-6 text-[13.5px] text-[var(--qz-text-secondary)]">
-            <p className="font-medium text-[var(--qz-text)]">Tìm theo Pinyin, chữ Hán hoặc nghĩa</p>
+            <p className="font-medium text-[var(--qz-text)]">{t('dictionary.prompt')}</p>
             <div className="space-y-1.5">
               <div>
-                <strong className="text-[var(--qz-text)]">Pinyin:</strong> &quot;ni&quot;, &quot;nihao&quot;, &quot;ni3&quot;
+                <strong className="text-[var(--qz-text)]">{t('dictionary.pinyin')}:</strong> &quot;ni&quot;, &quot;nihao&quot;, &quot;ni3&quot;
               </div>
               <div>
-                <strong className="text-[var(--qz-text)]">Chữ Hán:</strong> &quot;你&quot;, &quot;好&quot;, &quot;你好&quot;
+                <strong className="text-[var(--qz-text)]">{t('dictionary.hanzi')}:</strong> &quot;你&quot;, &quot;好&quot;, &quot;你好&quot;
               </div>
               <div>
-                <strong className="text-[var(--qz-text)]">Nghĩa:</strong> &quot;xin chào&quot;, &quot;tốt&quot;, &quot;study&quot;
+                <strong className="text-[var(--qz-text)]">{t('dictionary.meaning')}:</strong> {t('dictionary.meaningExamples')}
               </div>
             </div>
           </Card>
+        ) : isLoadingEntries ? (
+          <Card className="py-8 text-center text-[14px] text-[var(--qz-text-secondary)]">
+            {t('dictionary.loading')}
+          </Card>
         ) : results.length === 0 ? (
           <Card className="space-y-2 py-8 text-center text-[14px] text-[var(--qz-text-secondary)]">
-            <p>Không tìm thấy kết quả cho &quot;{query}&quot;.</p>
-            <p className="text-[12.5px]">Thử: 你, nǐ hǎo, hello, hoặc bỏ lọc đã học.</p>
+            <p>{t('dictionary.noResults', { query })}</p>
+            <p className="text-[12.5px]">{t('dictionary.try')}</p>
           </Card>
         ) : (
           <div className="space-y-2">
@@ -167,6 +207,8 @@ export function DictionaryPage() {
               const cardId = lexiconToCardId(entry, script)
               const isKnown = knownIds.has(cardId)
               const customVi = overrideMap.get(entry.entryId)
+              const language = (i18n.resolvedLanguage ?? i18n.language).split('-')[0]
+              const meaning = customVi || getLocalizedMeaning(entry, language)
               const activeText = script === 'traditional' ? entry.traditional : entry.simplified
 
               return (
@@ -185,7 +227,7 @@ export function DictionaryPage() {
                       {isKnown && <CheckCircle2 size={14} className="text-[var(--qz-success)]" />}
                     </div>
                     <div className="line-clamp-2 text-[13px] text-[var(--qz-text-secondary)]">
-                      {customVi ?? entry.meaningVi ?? entry.meaningEn}
+                      {meaning}
                     </div>
                     {showHanViet && entry.hanViet && (
                       <div className="text-[11.5px] text-[var(--qz-text-secondary)] opacity-80">
@@ -208,10 +250,7 @@ export function DictionaryPage() {
         runnable={selectedItem ? isItemDataAvailable(selectedItem) : false}
         customMeaning={selectedEntry ? overrideMap.get(selectedEntry.entryId) : undefined}
         onClose={() => setSelectedEntry(null)}
-        onStart={async (item, _mode) => {
-          setSelectedEntry(null)
-          navigate(`/session/${item.id}`)
-        }}
+        onStart={startSelectedItem}
       />
     </PageShell>
   )

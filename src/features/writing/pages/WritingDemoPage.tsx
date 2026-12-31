@@ -186,7 +186,7 @@ export function WritingDemoPage() {
         setInteraction((prev) => ({ ...prev, mistakeCount: prev.mistakeCount + 1 }))
         store.appendLog({
           kind: 'mistake',
-          message: `Sai nét #${(evt.strokeIndex ?? 0) + 1} (lần ${evt.mistakesOnStroke ?? 1})`,
+          message: t('writing.logs.mistake', { stroke: (evt.strokeIndex ?? 0) + 1, attempt: evt.mistakesOnStroke ?? 1 }),
           pointerType: pType,
           durationMs: evt.durationMs,
         })
@@ -196,7 +196,7 @@ export function WritingDemoPage() {
         setInteraction((prev) => ({ ...prev, mistakeCount: prev.mistakeCount + 1 }))
         store.appendLog({
           kind: 'backwards',
-          message: `Ngược chiều nét #${(evt.strokeIndex ?? 0) + 1}`,
+          message: t('writing.logs.backwards', { stroke: (evt.strokeIndex ?? 0) + 1 }),
           pointerType: pType,
           durationMs: evt.durationMs,
         })
@@ -208,8 +208,8 @@ export function WritingDemoPage() {
           kind: evt.kind,
           message:
             evt.kind === 'autoHint'
-              ? `Tự gợi ý nét #${(evt.strokeIndex ?? 0) + 1} sau 3 lỗi`
-              : 'Gợi ý thủ công',
+              ? t('writing.logs.autoHint', { stroke: (evt.strokeIndex ?? 0) + 1 })
+              : t('writing.logs.manualHint'),
           pointerType: pType,
         })
         return
@@ -217,12 +217,12 @@ export function WritingDemoPage() {
       store.appendLog({
         kind: 'correct',
         message:
-          evt.strokeIndex !== undefined ? `Đúng nét #${evt.strokeIndex + 1}` : 'Ghi nhận nét tự viết',
+          evt.strokeIndex !== undefined ? t('writing.logs.correct', { stroke: evt.strokeIndex + 1 }) : t('writing.logs.freeStroke'),
         pointerType: pType,
         durationMs: evt.durationMs,
       })
     },
-    [interaction.generation, store],
+    [interaction.generation, store, t],
   )
 
   const handleGrade = useCallback(
@@ -307,15 +307,7 @@ export function WritingDemoPage() {
 
   return (
     <SessionShell
-      title={`Phòng thử (${activeItemIndex + 1}/${BASIC_ITEMS.length})`}
-      subtitleSlot={
-        <StageIndicator
-          sessionMode="demo"
-          stage={interaction.stage}
-          maxReachedStage="memory"
-          onSelectStage={selectStage}
-        />
-      }
+      title={t('writing.demoTitle', { current: activeItemIndex + 1, total: BASIC_ITEMS.length })}
       onBack={handleBack}
       onOpenMenu={() => setMenuOpen((v) => !v)}
       onOpenSettings={() => setSettingsOpen(true)}
@@ -405,6 +397,14 @@ export function WritingDemoPage() {
         </div>
 
         <div className={styles.boardCol}>
+          <div className={styles.stageIndicatorSlot}>
+            <StageIndicator
+              sessionMode="demo"
+              stage={interaction.stage}
+              maxReachedStage="memory"
+              onSelectStage={selectStage}
+            />
+          </div>
           <WritingBoard
             key={`${activeItem.id}-${activeGlyphIndex}-${interaction.stage}-${interaction.writingMode}-${interaction.generation}`}
             ref={boardRef}
@@ -493,7 +493,7 @@ export function WritingDemoPage() {
                 {glyphEntry.components.map((c, idx) => (
                   <span key={idx} className={styles.componentChip}>
                     <span className={styles.componentGlyph}>{c.symbol}</span>
-                    <span>- {i18n.language === 'en' ? c.meaningEn : c.meaningVi}</span>
+                    <span>- {i18n.resolvedLanguage?.split('-')[0] === 'vi' ? c.meaningVi : c.meaningEn}</span>
                   </span>
                 ))}
               </>

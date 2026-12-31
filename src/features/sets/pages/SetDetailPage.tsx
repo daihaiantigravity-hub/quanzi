@@ -1,18 +1,18 @@
 import {
   BookOpen,
   CheckCircle2,
-  ChevronDown,
   ChevronRight,
-  ChevronUp,
   RotateCw,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { PageShell } from "../../../components/layout/PageShell";
 import { Button } from "../../../components/ui/Button";
 import { Card } from "../../../components/ui/Card";
+import { SegmentedControl } from "../../../components/ui/SegmentedControl";
 import { usePreferencesStore } from "../../../core/preferences/preferencesStore";
+import { getLocalizedMeaning } from "../../../core/i18n/meaning";
 import {
   buildStudySetItems,
   chunkIntoGroups,
@@ -45,6 +45,7 @@ export function SetDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const script = useWritingDemoStore((s) => s.scriptSystem);
   const groupSize = usePreferencesStore((s) => s.groupSize);
 
@@ -129,6 +130,18 @@ export function SetDetailPage() {
     () => chunkIntoGroups(items, groupSize),
     [items, groupSize],
   );
+  const allWordsSorted = useMemo(
+    () =>
+      items
+        .map((item, index) => ({ item, index }))
+        .sort((a, b) => {
+          const learnedDiff =
+            Number(knownIds.has(b.item.id)) - Number(knownIds.has(a.item.id));
+          return learnedDiff || a.index - b.index;
+        })
+        .map(({ item }) => item),
+    [items, knownIds],
+  );
   const inGroupDetail =
     selectedGroupIdx !== null && selectedGroupIdx < groups.length;
   const displayItems = inGroupDetail
@@ -140,7 +153,7 @@ export function SetDetailPage() {
       <PageShell title={t("sets.title")} backTo="/sets">
         <Card className="space-y-3 text-center">
           <p className="text-[14px] text-[var(--qz-text-secondary)]">
-            {t("writing.invalidSessionDesc")}
+            {t("sets.detail.invalidSession")}
           </p>
           <Button variant="primary" onClick={() => navigate("/sets")}>
             {t("sets.backToSets")}
@@ -150,24 +163,28 @@ export function SetDetailPage() {
     );
   }
 
+  const language = i18n.resolvedLanguage?.split("-")[0] ?? "vi";
   const baseTitle = builtinSet
-    ? i18n.language === "en"
-      ? builtinSet.titleEn
-      : builtinSet.titleVi
+    ? t(`sets.names.${builtinSet.id}`, {
+        defaultValue: language === "en" ? builtinSet.titleEn : builtinSet.titleVi,
+      })
     : hskMeta
-      ? i18n.language === "en"
+      ? language === "en"
         ? hskMeta.titleEn
-        : hskMeta.titleVi
+        : language === "zh"
+          ? `${hskMeta.titleVi}（${hskMeta.standard === "hsk3" ? "3.0" : "2.0"}）`
+          : hskMeta.titleVi
       : (customDeck?.name ?? t("sets.title"));
 
   const pageTitle = inGroupDetail
-    ? `${baseTitle} · Nhóm ${(selectedGroupIdx ?? 0) + 1}`
+    ? `${baseTitle} · ${t("sets.detail.group", { number: (selectedGroupIdx ?? 0) + 1 })}`
     : baseTitle;
 
   const launchSession = async (
     mode: "learn" | "practice",
     queue: string[],
     groupId?: string,
+    quickPractice = false,
   ) => {
     if (busy || queue.length === 0 || !id) return;
     setBusy(true);
@@ -182,7 +199,14 @@ export function SetDetailPage() {
         script,
         groupId,
       });
-      navigate(`/study/${sessionId}`);
+      navigate(`/study/${sessionId}`, {
+        state: quickPractice
+          ? {
+              quickPractice: true,
+              returnTo: `${location.pathname}${location.search}`,
+            }
+          : undefined,
+      });
     } catch {
       setSessionError(true);
     } finally {
@@ -210,22 +234,22 @@ export function SetDetailPage() {
             variant="ghost"
             onClick={() => navigate(`/sets/${customDeck.deckId}/edit`)}
           >
-            Sửa
+            {t("sets.detail.edit")}
           </Button>
         ) : undefined
       }
     >
-      <div className="space-y-4 pb-28">
+      <div className="flex flex-col gap-4 pb-28">
         {loadError && (
           <Card
             role="alert"
             className="flex flex-wrap items-center justify-between gap-3"
           >
             <span className="text-[14px] text-[var(--qz-error)]">
-              Không tải được nội dung bộ chữ.
+              {t("sets.detail.loadError")}
             </span>
             <Button size="sm" onClick={() => window.location.reload()}>
-              Thử lại
+              {t("sets.detail.retry")}
             </Button>
           </Card>
         )}
@@ -234,19 +258,20 @@ export function SetDetailPage() {
             role="alert"
             className="m-0 rounded-[12px] border border-[var(--qz-error)] px-3 py-2 text-[14px] text-[var(--qz-error)]"
           >
-            Không thể mở phiên học. Hãy thử lại.
+            {t("sets.detail.loadError")}
           </p>
         )}
         {!inGroupDetail && groups.length > 1 && (
           <div className="flex justify-center">
-            <button
-              type="button"
-              onClick={() => setShowGroups((v) => !v)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--qz-border)] bg-[var(--qz-surface)] px-4 py-1.5 text-[13px] font-medium text-[var(--qz-text)]"
-            >
-              {showGroups ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              <span>{showGroups ? "Ẩn nhóm" : "Hiện nhóm"}</span>
-            </button>
+            <SegmentedControl
+              label={t("sets.detail.viewByGroup")}
+              value={showGroups ? "groups" : "words"}
+              onChange={(view) => setShowGroups(view === "groups")}
+              options={[
+                { value: "groups", label: t("sets.detail.viewByGroup") },
+                { value: "words", label: t("sets.detail.viewAllCharacters") },
+              ]}
+            />
           </div>
         )}
 
@@ -265,7 +290,7 @@ export function SetDetailPage() {
                 >
                   <div className="flex w-full items-center justify-between gap-3">
                     <span className="text-[14.5px] font-semibold">
-                      Nhóm {idx + 1}
+                      {t("sets.detail.group", { number: idx + 1 })}
                     </span>
                     <span className="flex items-center gap-2">
                       <span className="qz-tabular text-[12.5px] font-medium text-[var(--qz-text-secondary)]">
@@ -312,8 +337,8 @@ export function SetDetailPage() {
             {(inGroupDetail
               ? displayItems
               : groups.length === 1
-                ? items
-                : items.slice(0, 120)
+                ? allWordsSorted
+                : allWordsSorted.slice(0, 120)
             ).map((item) => {
               const isKnown = knownIds.has(item.id);
               const runnable = isItemDataAvailable(item);
@@ -345,7 +370,9 @@ export function SetDetailPage() {
                     {item.pinyin || "—"}
                   </span>
                   <span className="mt-0.5 max-w-full truncate text-[10.5px] opacity-75">
-                    {!runnable ? "Thiếu nét" : item.meaningVi || item.meaningEn}
+                    {!runnable
+                      ? t("sets.detail.missingStrokes")
+                      : getLocalizedMeaning(item, language)}
                   </span>
                 </button>
               );
@@ -374,7 +401,7 @@ export function SetDetailPage() {
                 }
               >
                 <BookOpen size={15} />
-                <span>Chế độ học ({learnQueue.length})</span>
+                <span>{t("sets.detail.learnMode", { count: learnQueue.length })}</span>
               </Button>
               <Button
                 variant="secondary"
@@ -391,7 +418,7 @@ export function SetDetailPage() {
                 }
               >
                 <RotateCw size={15} />
-                <span>Luyện tất cả</span>
+                <span>{t("sets.detail.practiceAll")}</span>
               </Button>
             </div>
             {inGroupDetail && (selectedGroupIdx ?? 0) < groups.length - 1 && (
@@ -402,7 +429,7 @@ export function SetDetailPage() {
                   setSelectedGroupIdx((idx) => (idx === null ? 0 : idx + 1))
                 }
               >
-                → Tiếp theo: Nhóm {(selectedGroupIdx ?? 0) + 2}
+                → {t("sets.detail.nextGroup", { number: (selectedGroupIdx ?? 0) + 2 })}
               </Button>
             )}
           </div>

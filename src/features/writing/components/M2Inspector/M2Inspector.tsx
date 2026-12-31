@@ -100,7 +100,7 @@ export function M2Inspector({ strokeCount, defaultOpen = false }: M2InspectorPro
                   className="inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-[var(--qz-text-secondary)] hover:bg-[var(--qz-surface-muted)]"
                 >
                   <Trash2 size={12} />
-                  <span>Xóa</span>
+                  <span>{t('writing.inspector.clearLog')}</span>
                 </button>
               )}
             </div>

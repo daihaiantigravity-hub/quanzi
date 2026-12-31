@@ -19,9 +19,10 @@ import { SettingsPage } from '../features/settings/pages/SettingsPage'
 import { StudySessionPage } from '../features/study/pages/StudySessionPage'
 import { WritingDemoPage } from '../features/writing/pages/WritingDemoPage'
 import { WritingSessionPage } from '../features/writing/pages/WritingSessionPage'
+import { RootRedirect } from './RootRedirect'
 
 export const router = createBrowserRouter([
-  { path: '/', element: <Navigate to="/sets" replace /> },
+  { path: '/', element: <RootRedirect /> },
   { path: '/onboarding', element: <OnboardingPage /> },
   { path: '/home', element: <HomePage /> },
   { path: '/sets', element: <SetsPage /> },

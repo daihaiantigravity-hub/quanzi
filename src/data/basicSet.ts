@@ -633,7 +633,11 @@ export function getStudyItemById(
     (c) => c.entryId === itemId || `custom-${c.simplified}` === itemId,
   )
   if (custom) {
-    const hasAll = custom.glyphs.every((g) => STARTER_STROKE_GLYPHS.has(g))
+    const hasAll =
+      custom.strokeCoverage === 'complete' ||
+      custom.glyphs.every(
+        (g) => STARTER_STROKE_GLYPHS.has(g) || isHskGlyphAvailable(g),
+      )
     return {
       id: custom.entryId,
       simplified: custom.simplified,
@@ -652,7 +656,9 @@ export function getStudyItemById(
   if (itemId.startsWith('custom-')) {
     const text = itemId.slice('custom-'.length)
     const glyphs = Array.from(text)
-    const hasAll = glyphs.every((g) => STARTER_STROKE_GLYPHS.has(g))
+    const hasAll = glyphs.every(
+      (g) => STARTER_STROKE_GLYPHS.has(g) || isHskGlyphAvailable(g),
+    )
     return {
       id: itemId,
       simplified: text,

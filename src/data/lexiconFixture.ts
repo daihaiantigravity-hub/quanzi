@@ -17,6 +17,7 @@ export interface LexiconEntry {
   sourceId: string
   isWord: boolean
   strokeCoverage: 'complete' | 'partial' | 'none'
+  strokeCoverageTraditional?: 'complete' | 'partial' | 'none'
 }
 
 export interface StrokeRuleEntry {
@@ -440,7 +441,12 @@ export function lexiconToCardId(entry: LexiconEntry, script: ScriptSystem): stri
 export function lexiconToPracticeItem(entry: LexiconEntry, script: ScriptSystem): PracticeItem {
   const glyphs = script === 'traditional' ? entry.glyphsTraditional : entry.glyphsSimplified
   const isShared = entry.glyphsSimplified.join('') === entry.glyphsTraditional.join('')
-  const hasAllStrokes = glyphs.every((g) => STARTER_STROKE_GLYPHS.has(g))
+  const coverage =
+    script === 'traditional'
+      ? (entry.strokeCoverageTraditional ?? entry.strokeCoverage)
+      : entry.strokeCoverage
+  const hasAllStrokes =
+    coverage === 'complete' || glyphs.every((g) => STARTER_STROKE_GLYPHS.has(g))
 
   return {
     id: lexiconToCardId(entry, script),
@@ -454,7 +460,7 @@ export function lexiconToPracticeItem(entry: LexiconEntry, script: ScriptSystem)
     isCompound: glyphs.length > 1,
     scriptTrack: isShared ? 'shared' : script,
     sourceId: entry.sourceId,
-    strokeCoverage: hasAllStrokes ? 'complete' : 'none',
+    strokeCoverage: hasAllStrokes ? 'complete' : coverage,
   }
 }
 

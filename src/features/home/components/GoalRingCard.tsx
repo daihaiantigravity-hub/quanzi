@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import styles from './GoalRingCard.module.scss'
 
 export interface GoalRingCardProps {
@@ -20,6 +21,7 @@ export function GoalRingCard({
   paceLabel,
   onTrack = true,
 }: GoalRingCardProps) {
+  const { t } = useTranslation()
   const clamped = Math.max(0, Math.min(100, Math.round(percent)))
   const radius = 68
   const circumference = 2 * Math.PI * radius
@@ -39,9 +41,9 @@ export function GoalRingCard({
           </>
         ) : (
           <>
-            <strong className={styles.unsetTitle}>Chưa đặt mục tiêu</strong>
+            <strong className={styles.unsetTitle}>{t('home.noGoal')}</strong>
             <span className={styles.description}>
-              Chạm để thiết lập nhịp học mỗi ngày
+              {t('home.setGoalHint')}
             </span>
           </>
         )}
@@ -50,7 +52,7 @@ export function GoalRingCard({
       <div
         className={styles.ring}
         aria-label={
-          hasGoal ? `Đã đạt ${clamped}% mục tiêu` : 'Chưa có mục tiêu'
+          hasGoal ? `${clamped}% ${t('home.achieved')} ${t('home.goal')}` : t('home.noGoal')
         }
       >
         <svg viewBox="0 0 152 152" aria-hidden="true">
@@ -82,11 +84,11 @@ export function GoalRingCard({
             {hasGoal ? `${clamped}%` : '—'}
           </strong>
           <span className={styles.there}>
-            {hasGoal ? 'đã đạt' : 'mục tiêu'}
+            {hasGoal ? t('home.achieved') : t('home.goal')}
           </span>
           {hasGoal && (
             <span className={styles.status}>
-              {onTrack ? 'đúng tiến độ' : 'cần cố gắng'}
+              {onTrack ? t('home.onPace') : t('home.needsWork')}
             </span>
           )}
         </div>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '../../../components/ui/Button'
 import { Modal } from '../../../components/ui/Modal'
 
@@ -17,12 +18,13 @@ function EditDefinitionForm({
   onClose,
   onSave,
 }: Pick<EditDefinitionDialogProps, 'defaultMeaning' | 'initialValue' | 'onClose' | 'onSave'>) {
+  const { t } = useTranslation()
   const [draft, setDraft] = useState(initialValue)
 
   return (
     <div className="space-y-3">
       <p className="text-[12.5px] text-[var(--qz-text-secondary)]">
-        Để trống rồi bấm Lưu để quay về nghĩa mặc định. Thao tác này không làm mất nét đang vẽ.
+        {t('writing.definitionDialog.hint')}
       </p>
       <textarea
         rows={3}
@@ -34,7 +36,7 @@ function EditDefinitionForm({
       />
       <div className="flex justify-end gap-2">
         <Button variant="secondary" size="sm" onClick={onClose}>
-          Hủy
+          {t('writing.definitionDialog.cancel')}
         </Button>
         <Button
           variant="primary"
@@ -44,7 +46,7 @@ function EditDefinitionForm({
             onClose()
           }}
         >
-          Lưu
+          {t('writing.definitionDialog.save')}
         </Button>
       </div>
     </div>
@@ -59,8 +61,9 @@ export function EditDefinitionDialog({
   onClose,
   onSave,
 }: EditDefinitionDialogProps) {
+  const { t } = useTranslation()
   return (
-    <Modal open={open} onClose={onClose} title={`Sửa nghĩa riêng · ${title}`} showCloseButton maxWidthClass="max-w-[380px]">
+    <Modal open={open} onClose={onClose} title={t('writing.definitionDialog.title', { title })} showCloseButton maxWidthClass="max-w-[380px]">
       {open && (
         <EditDefinitionForm
           key={`${title}-${initialValue}`}

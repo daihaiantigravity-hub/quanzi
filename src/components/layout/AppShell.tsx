@@ -21,7 +21,7 @@ import { ProfileDrawer } from './ProfileDrawer'
 export interface AppShellProps {
   children: ReactNode
   mainClassName?: string
-  variant?: 'default' | 'home' | 'sets'
+  variant?: 'default' | 'home' | 'sets' | 'progress'
 }
 
 interface BeforeInstallPromptEvent extends Event {
@@ -112,7 +112,7 @@ export function AppShell({
           <button
             type="button"
             className={styles.avatar}
-            aria-label="Mở menu hồ sơ"
+            aria-label={t('nav.openMenu')}
             onClick={() => setDrawerOpen(true)}
           >
             {avatarDataUrl ? (
@@ -122,7 +122,7 @@ export function AppShell({
                 className="h-full w-full rounded-full object-cover"
               />
             ) : (
-              <img src="/logo.png" alt="Qu�nz�" className="h-full w-full rounded-full object-cover" />
+              <img src="/logo.png" alt={t('app.name')} className="h-full w-full rounded-full object-cover" />
             )}
           </button>
           <span className={styles.brandName}>{t('app.name')}</span>
@@ -132,7 +132,7 @@ export function AppShell({
           <button
             type="button"
             className={styles.streakPill}
-            aria-label={`Chuỗi ${streakInfo.current} ngày`}
+            aria-label={t('home.streakDialog.open', { count: streakInfo.current })}
             onClick={() => setStreakOpen(true)}
           >
             <Flame size={15} className="text-[#C2410C]" />
@@ -154,6 +154,7 @@ export function AppShell({
           styles.main,
           variant === 'home' && styles.homeMain,
           variant === 'sets' && styles.setsMain,
+          variant === 'progress' && styles.progressMain,
           mainClassName,
         )}
       >

@@ -1,9 +1,9 @@
 import { create } from 'zustand'
 import { quanziDb } from '../../database/db'
 import { DEFAULT_VISIBLE_BUILTIN_SET_IDS } from './defaultVisibleSetIds'
-import type { StrokeVisualType, WritingMode } from '../../types/domain.types'
+import type { LocaleCode, ScriptSystem, StrokeVisualType, WritingMode } from '../../types/domain.types'
 
-export type GridStyle = 'rice' | 'cross'
+export type GridStyle = 'rice' | 'cross' | 'circle'
 
 export type ThemeMode = 'system' | 'light' | 'dark' | 'duotone'
 export type BgPreset = 'rice' | 'white' | 'cream' | 'bamboo'
@@ -11,6 +11,8 @@ export type AccentPreset = 'ink' | 'indigo' | 'bamboo' | 'vermilion'
 
 export interface AppPreferences {
   onboardingCompleted: boolean
+  locale: LocaleCode
+  scriptSystem: ScriptSystem
   themeMode: ThemeMode
   bgPreset: BgPreset
   accentPreset: AccentPreset
@@ -38,6 +40,8 @@ export interface AppPreferences {
 
 const DEFAULT_PREFS: AppPreferences = {
   onboardingCompleted: false,
+  locale: 'vi',
+  scriptSystem: 'simplified',
   themeMode: 'duotone',
   bgPreset: 'rice',
   accentPreset: 'ink',
@@ -67,6 +71,7 @@ interface PreferencesState extends AppPreferences {
   hydrated: boolean
   hydrate: () => Promise<void>
   update: <K extends keyof AppPreferences>(key: K, value: AppPreferences[K]) => Promise<void>
+  completeOnboarding: (locale: LocaleCode, scriptSystem: ScriptSystem) => Promise<void>
   pushRecentSet: (setId: string) => Promise<void>
 }
 
@@ -96,6 +101,20 @@ export const usePreferencesStore = create<PreferencesState>((set, get) => ({
     } catch {
       // Keep UI responsive even in restricted test sandboxes
     }
+  },
+
+  completeOnboarding: async (locale, scriptSystem) => {
+    const values: Array<[keyof AppPreferences, AppPreferences[keyof AppPreferences]]> = [
+      ['locale', locale],
+      ['scriptSystem', scriptSystem],
+      ['onboardingCompleted', true],
+    ]
+    await quanziDb.transaction('rw', quanziDb.preferences, async () => {
+      for (const [key, value] of values) {
+        await quanziDb.preferences.put({ key, value, updatedAt: Date.now() })
+      }
+    })
+    set({ locale, scriptSystem, onboardingCompleted: true })
   },
 
   pushRecentSet: async (setId) => {

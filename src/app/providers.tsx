@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { KonstaProvider } from "konsta/react";
 import {
   usePreferencesStore,
@@ -45,12 +46,16 @@ const ACCENT_HEX: Record<AccentPreset, string> = {
 };
 
 export function AppProviders({ children }: { children: ReactNode }) {
+  const { i18n } = useTranslation();
   const [prefersDark, setPrefersDark] = useState(() =>
     typeof window !== "undefined" &&
     typeof window.matchMedia === "function" &&
     window.matchMedia("(prefers-color-scheme: dark)").matches,
   );
-  const locale = useWritingDemoStore((s) => s.locale);
+  const locale = usePreferencesStore((s) => s.locale);
+  const scriptSystem = usePreferencesStore((s) => s.scriptSystem);
+  const setDemoLocale = useWritingDemoStore((s) => s.setLocale);
+  const setDemoScript = useWritingDemoStore((s) => s.setScriptSystem);
   const themeMode = usePreferencesStore((s) => s.themeMode);
   const bgPreset = usePreferencesStore((s) => s.bgPreset);
   const accentPreset = usePreferencesStore((s) => s.accentPreset);
@@ -74,41 +79,67 @@ export function AppProviders({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     const effectiveDark =
       themeMode === "dark" || (themeMode === "system" && prefersDark);
-
-    if (effectiveDark) {
-      root.setAttribute("data-theme", "dark");
-      root.classList.add("dark");
-      root.style.removeProperty("--qz-bg");
-      root.style.removeProperty("--qz-surface");
-      root.style.removeProperty("--qz-surface-muted");
-      root.style.removeProperty("--qz-border");
-      root.style.removeProperty("--qz-text");
-      root.style.removeProperty("--qz-primary");
-      root.style.removeProperty("--qz-primary-contrast");
-      return;
-    }
-
     const bg = BG_HEX[bgPreset] ?? BG_HEX.rice;
-    root.classList.remove("dark");
     const accent = ACCENT_HEX[accentPreset] ?? ACCENT_HEX.ink;
     root.setAttribute(
       "data-theme",
-      bgPreset === "white"
-        ? "white"
-        : bgPreset === "bamboo"
-          ? "bamboo"
-          : "rice",
+      effectiveDark
+        ? "dark"
+        : bgPreset === "white"
+          ? "white"
+          : bgPreset === "bamboo"
+            ? "bamboo"
+            : "rice",
     );
+    root.classList.toggle("dark", effectiveDark);
 
     if (invertColors) {
       root.style.setProperty("--qz-bg", accent);
       root.style.setProperty("--qz-surface", "#1D1D1D");
       root.style.setProperty("--qz-surface-muted", "#2A2A2A");
-      root.style.setProperty("--qz-border", "#3A3A3A");
+      root.style.setProperty("--qz-surface-elevated", "#242424");
+      root.style.setProperty("--qz-border", "#3A3934");
+      root.style.setProperty("--qz-border-strong", "#999287");
+      root.style.setProperty("--qz-grid", "#514E47");
+      root.style.setProperty("--qz-grid-outer", "#CFC9BD");
+      root.style.setProperty("--qz-outline", "#69655C");
+      root.style.setProperty("--qz-accent", "#D46358");
+      root.style.setProperty("--qz-success", "#79A782");
+      root.style.setProperty("--qz-error", "#E06D62");
+      root.style.setProperty("--qz-warning", "#D7A85C");
+      root.style.setProperty("--qz-overlay", "rgba(0, 0, 0, 0.7)");
       root.style.setProperty("--qz-text", bg.bg);
+      root.style.setProperty("--qz-text-secondary", "#B6B1A6");
       root.style.setProperty("--qz-primary", bg.bg);
       root.style.setProperty("--qz-primary-contrast", accent);
+      root.style.setProperty("--qz-ink", bg.bg);
+      root.style.setProperty("--qz-ink-hint", "#D46358");
     } else {
+      for (const property of [
+        "--qz-bg",
+        "--qz-surface",
+        "--qz-surface-muted",
+        "--qz-surface-elevated",
+        "--qz-border",
+        "--qz-border-strong",
+        "--qz-grid",
+        "--qz-grid-outer",
+        "--qz-outline",
+        "--qz-accent",
+        "--qz-success",
+        "--qz-error",
+        "--qz-warning",
+        "--qz-overlay",
+        "--qz-text",
+        "--qz-text-secondary",
+        "--qz-primary",
+        "--qz-primary-contrast",
+        "--qz-ink",
+        "--qz-ink-hint",
+      ]) {
+        root.style.removeProperty(property);
+      }
+      if (effectiveDark) return;
       root.style.setProperty("--qz-bg", bg.bg);
       root.style.setProperty("--qz-surface", bg.surface);
       root.style.setProperty("--qz-surface-muted", bg.muted);
@@ -121,7 +152,10 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.setAttribute("lang", locale);
-  }, [locale]);
+    void i18n.changeLanguage(locale);
+    setDemoLocale(locale);
+    setDemoScript(scriptSystem);
+  }, [i18n, locale, scriptSystem, setDemoLocale, setDemoScript]);
 
   return (
     <KonstaProvider

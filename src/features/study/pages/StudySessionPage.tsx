@@ -6,6 +6,7 @@ import { SessionShell } from "../../../components/layout/SessionShell";
 import { Button } from "../../../components/ui/Button";
 import { Card } from "../../../components/ui/Card";
 import { speakChinese } from "../../../core/audio/tts";
+import { getLocalizedMeaning } from "../../../core/i18n/meaning";
 import {
   getAllowedWritingModes,
   nextStageIndex,
@@ -84,6 +85,11 @@ export function StudySessionPage() {
   const location = useLocation();
   const returnTo =
     (location.state as { returnTo?: string } | null)?.returnTo ?? null;
+  const quickPractice =
+    (location.state as { quickPractice?: boolean } | null)?.quickPractice ??
+    false;
+  const returnState =
+    (location.state as { returnState?: unknown } | null)?.returnState ?? null;
   const prefs = useWritingDemoStore();
   const writingPrefs = usePreferencesStore();
   const boardRef = useRef<WritingBoardHandle | null>(null);
@@ -498,7 +504,12 @@ export function StudySessionPage() {
               ? { ...prev, status: "finished", cursorIndex: prev.queue.length }
               : prev,
           );
-          if (session.mode === "tutorial") {
+          if (quickPractice) {
+            navigate(returnTo ?? "/sets", {
+              replace: true,
+              state: returnState,
+            });
+          } else if (session.mode === "tutorial") {
             navigate("/sets", { replace: true });
           } else {
             setSummaryOpen(true);
@@ -553,7 +564,16 @@ export function StudySessionPage() {
         isCommittingRef.current = false;
       }
     },
-    [session, interaction.writingMode, navigate, writingPrefs.writingMode, t],
+    [
+      session,
+      interaction.writingMode,
+      navigate,
+      writingPrefs.writingMode,
+      quickPractice,
+      returnTo,
+      returnState,
+      t,
+    ],
   );
 
   const handleGrade = useCallback(
@@ -718,19 +738,21 @@ export function StudySessionPage() {
 
       if (
         isFinalStageOfCard &&
-        writingPrefs.autoAdvance &&
-        interaction.writingMode !== "selfCheck" &&
-        !interaction.usedReveal
+        (quickPractice ||
+          session.mode === "tutorial" ||
+          (writingPrefs.autoAdvance &&
+            interaction.writingMode !== "selfCheck" &&
+            !interaction.usedReveal))
       ) {
         const payload: PendingCommit = {
           attemptId: activeAttemptId,
           itemId: activeItem.id,
           verdict: "correct",
-          inputEvidence: "engine_complete",
+          inputEvidence: deriveInputEvidence(interaction, true),
           durationMs: Math.max(0, Date.now() - cardStartedAtRef.current),
           stageMistakes,
           hintCount: interaction.hintCount,
-          usedReveal: false,
+          usedReveal: interaction.usedReveal,
           roundsCompleted:
             session.mode === "practice" ||
             session.mode === "review" ||
@@ -751,6 +773,7 @@ export function StudySessionPage() {
     },
     [
       session,
+      quickPractice,
       activeItem,
       interaction,
       activeGlyphIndex,
@@ -909,7 +932,7 @@ export function StudySessionPage() {
       await studyRepository.finishSession(session.sessionId);
     }
     setSummaryOpen(false);
-    navigate(returnTo ?? (session?.mode === "tutorial" ? "/sets" : "/home"));
+    navigate(session?.mode === "tutorial" ? "/sets" : returnTo ?? "/home");
   }, [session, navigate, returnTo]);
 
   const handleStrokeDataLoaded = useCallback((_data: CharacterStrokeData) => {
@@ -981,16 +1004,6 @@ export function StudySessionPage() {
   return (
     <SessionShell
       title={headerTitle}
-      subtitleSlot={
-        isRelearnCard || shouldShowStageDots(session.mode) ? (
-          <StageIndicator
-            sessionMode={isRelearnCard ? "learn" : session.mode}
-            stage={interaction.stage}
-            maxReachedStage={maxReachedStage}
-            onSelectStage={handleSelectStage}
-          />
-        ) : undefined
-      }
       onBack={handleBack}
       onOpenMenu={() => setMenuOpen((v) => !v)}
       onOpenSettings={() => setSettingsOpen(true)}
@@ -1042,7 +1055,7 @@ export function StudySessionPage() {
                 }}
               >
                 <Check size={16} />
-                <span>Tôi đã biết chữ này</span>
+                <span>{t("known.confirmSingle.menu")}</span>
               </button>
             )}
           </div>
@@ -1106,6 +1119,16 @@ export function StudySessionPage() {
         </div>
 
         <div className={styles.boardCol}>
+          {isRelearnCard || shouldShowStageDots(session.mode) ? (
+            <div className={styles.stageIndicatorSlot}>
+              <StageIndicator
+                sessionMode={isRelearnCard ? "learn" : session.mode}
+                stage={interaction.stage}
+                maxReachedStage={maxReachedStage}
+                onSelectStage={handleSelectStage}
+              />
+            </div>
+          ) : null}
           <WritingBoard
             key={`${activeItem.id}-${activeGlyphIndex}-${interaction.stage}-${interaction.writingMode}-${interaction.generation}`}
             ref={boardRef}
@@ -1181,7 +1204,7 @@ export function StudySessionPage() {
             onHint={() => boardRef.current?.hint()}
             onCheck={handleCheck}
             onToggleReveal={handleToggleReveal}
-            onGrade={handleGrade}
+            onGrade={quickPractice ? undefined : handleGrade}
           />
 
           <div className={styles.componentsRow}>
@@ -1198,7 +1221,7 @@ export function StudySessionPage() {
                   <span key={idx} className={styles.componentChip}>
                     <span className={styles.componentGlyph}>{c.symbol}</span>
                     <span>
-                      - {i18n.language === "en" ? c.meaningEn : c.meaningVi}
+                      - {getLocalizedMeaning(c, i18n.resolvedLanguage ?? i18n.language)}
                     </span>
                   </span>
                 ))}
@@ -1228,10 +1251,10 @@ export function StudySessionPage() {
 
       <ConfirmDialog
         open={confirmKnownOpen}
-        title="Tôi đã biết chữ này?"
-        description="Sẽ đánh dấu thủ công (không qua kiểm tra viết), xếp ôn vào ngày mai và không cộng mục tiêu học mới."
-        cancelLabel="Hủy"
-        confirmLabel="Xác nhận"
+        title={t("known.confirmSingle.title")}
+        description={t("known.confirmSingle.description")}
+        cancelLabel={t("progress.cancel")}
+        confirmLabel={t("known.confirmSingle.confirm")}
         onCancel={() => setConfirmKnownOpen(false)}
         onConfirm={async () => {
           setConfirmKnownOpen(false);
@@ -1253,7 +1276,7 @@ export function StudySessionPage() {
       <EditDefinitionDialog
         open={editDefOpen}
         title={activeItem.simplified}
-        defaultMeaning={activeItem.meaningVi || activeItem.meaningEn}
+        defaultMeaning={getLocalizedMeaning(activeItem, i18n.resolvedLanguage ?? i18n.language)}
         initialValue={
           customMeaningMap.get(`lex-${activeItem.simplified}`) ?? ""
         }

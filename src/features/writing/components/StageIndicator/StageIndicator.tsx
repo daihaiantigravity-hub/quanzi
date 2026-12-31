@@ -24,7 +24,7 @@ export function StageIndicator({
 
   return (
     <div
-      className={cn('flex items-center justify-center gap-1', className)}
+      className={cn('flex items-center justify-center gap-0', className)}
       role="group"
       aria-label={t('writing.stageGroupAria')}
     >
@@ -52,7 +52,7 @@ export function StageIndicator({
             }
             aria-current={isCurrent ? 'step' : undefined}
             title={unlocked ? label : t('writing.stageLockedAria', { stage: label })}
-            className="inline-flex h-[44px] w-[44px] -my-3 items-center justify-center rounded-full disabled:cursor-not-allowed cursor-pointer disabled:opacity-45"
+            className="inline-flex h-[44px] w-[14px] flex-none -my-3 items-center justify-center rounded-full disabled:cursor-not-allowed cursor-pointer disabled:opacity-45"
           >
             <span
               className={cn(

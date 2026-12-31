@@ -1,4 +1,5 @@
 import { Button } from '../../../components/ui/Button'
+import { useTranslation } from 'react-i18next'
 
 export interface GoalGaugeProps {
   percent: number
@@ -8,13 +9,14 @@ export interface GoalGaugeProps {
 }
 
 export function GoalGauge({ percent, targetText, subtitle, onEditGoal }: GoalGaugeProps) {
+  const { t } = useTranslation()
   const clamped = Math.max(0, Math.min(100, Math.round(percent)))
   const radius = 84
   const circumference = Math.PI * radius
   const dashOffset = circumference - (clamped / 100) * circumference
 
   return (
-    <div className="flex flex-col items-center py-2">
+    <div className="flex flex-col items-center pt-2">
       <div className="relative h-[126px] w-[220px]">
         <svg viewBox="0 0 220 120" className="h-full w-full" aria-hidden="true">
           <path
@@ -45,7 +47,7 @@ export function GoalGauge({ percent, targetText, subtitle, onEditGoal }: GoalGau
       )}
 
       <Button variant="secondary" size="sm" className="mt-3 rounded-full" onClick={onEditGoal}>
-        Chỉnh mục tiêu
+        {t('progress.editGoal')}
       </Button>
     </div>
   )

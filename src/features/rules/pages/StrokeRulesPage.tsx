@@ -1,6 +1,7 @@
 import HanziWriter, { type CharacterJson } from 'hanzi-writer'
 import { ChevronLeft, ChevronRight, PenTool, Play, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { PageShell } from '../../../components/layout/PageShell'
 import { Button } from '../../../components/ui/Button'
@@ -17,6 +18,7 @@ import { useWritingDemoStore } from '../../writing/stores/writingDemo.store'
  * Uses local Hanzi Writer data exclusively — never records SRS progress or fake attempts.
  */
 export function StrokeRulesPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const script = useWritingDemoStore((s) => s.scriptSystem)
   const hostRef = useRef<HTMLDivElement | null>(null)
@@ -94,8 +96,8 @@ export function StrokeRulesPage() {
   }
 
   return (
-    <PageShell title="Quy tắc bút thuận" backTo="/home">
-      <div className="space-y-4">
+    <PageShell title={t('strokeRules.title')} backTo="/home">
+      <div className="flex flex-col gap-4">
         <div className="flex gap-2 overflow-x-auto pb-1">
           {STROKE_RULES.map((rule) => (
             <button
@@ -110,7 +112,7 @@ export function StrokeRulesPage() {
               )}
             >
               <span className="qz-hanzi-serif text-[18px]">{rule.exampleChar}</span>
-              <span className="whitespace-nowrap">{rule.titleVi}</span>
+              <span className="whitespace-nowrap">{t(`strokeRules.items.${rule.id}.title`, { defaultValue: rule.titleVi })}</span>
             </button>
           ))}
         </div>
@@ -130,22 +132,24 @@ export function StrokeRulesPage() {
             </div>
 
             <div className="flex-1 space-y-2.5 text-center sm:text-left">
-              <h2 className="text-[20px] font-bold">{activeRule.titleVi}</h2>
+              <h2 className="text-[20px] font-bold">{t(`strokeRules.items.${activeRule.id}.title`, { defaultValue: activeRule.titleVi })}</h2>
               <p className="text-[14px] leading-relaxed text-[var(--qz-text)]">
-                {activeRule.descVi}
+                {t(`strokeRules.items.${activeRule.id}.desc`, { defaultValue: activeRule.descVi })}
               </p>
-              <p className="text-[12.5px] text-[var(--qz-text-secondary)]">{activeRule.noteVi}</p>
+              <p className="text-[12.5px] text-[var(--qz-text-secondary)]">
+                {t(`strokeRules.items.${activeRule.id}.note`, { defaultValue: activeRule.noteVi })}
+              </p>
 
               <div className="flex flex-wrap items-center justify-center gap-2 pt-2 sm:justify-start">
                 <Button size="sm" variant="primary" onClick={handleAnimateAll}>
                   <Play size={14} />
-                  <span>Phát lại</span>
+                  <span>{t('strokeRules.replay')}</span>
                 </Button>
                 <Button size="sm" variant="secondary" onClick={() => handleStep(stepIdx - 1)}>
                   <ChevronLeft size={15} />
                 </Button>
                 <span className="qz-tabular text-[13px] font-medium">
-                  Nét {strokeCount > 0 ? stepIdx + 1 : 0}/{strokeCount}
+                  {t('strokeRules.strokeCount', { current: strokeCount > 0 ? stepIdx + 1 : 0, total: strokeCount })}
                 </span>
                 <Button size="sm" variant="secondary" onClick={() => handleStep(stepIdx + 1)}>
                   <ChevronRight size={15} />
@@ -153,7 +157,7 @@ export function StrokeRulesPage() {
                 <select
                   value={speed}
                   onChange={(e) => setSpeed(Number(e.target.value))}
-                  aria-label="Tốc độ animation"
+                  aria-label={t('strokeRules.speed')}
                   className="rounded-[8px] border border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] px-2 py-1.5 text-[12.5px]"
                 >
                   <option value={0.5}>0.5x</option>
@@ -166,11 +170,11 @@ export function StrokeRulesPage() {
               <div className="flex flex-wrap items-center justify-center gap-2 pt-2 sm:justify-start">
                 <Button size="sm" variant="secondary" onClick={() => void handlePracticeExample()}>
                   <PenTool size={14} />
-                  <span>Luyện viết chữ {activeRule.exampleChar}</span>
+                  <span>{t('strokeRules.practice', { character: activeRule.exampleChar })}</span>
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => handleStep(0)}>
                   <RotateCcw size={14} />
-                  <span>Về nét 1</span>
+                  <span>{t('strokeRules.firstStroke')}</span>
                 </Button>
               </div>
             </div>

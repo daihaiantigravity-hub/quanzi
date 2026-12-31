@@ -10,6 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, NavLink } from "react-router-dom";
 import { usePreferencesStore } from "../../core/preferences/preferencesStore";
 import { cn } from "../../utils/cn";
@@ -84,6 +85,7 @@ export function ProfileDrawer({
   onInstallApp,
   canInstallApp = false,
 }: ProfileDrawerProps) {
+  const { t } = useTranslation();
   const displayName = usePreferencesStore((s) => s.profileDisplayName);
   const avatarDataUrl = usePreferencesStore((s) => s.profileAvatarDataUrl);
   const onCloseRef = useRef(onClose);
@@ -110,7 +112,7 @@ export function ProfileDrawer({
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label="Menu hồ sơ"
+        aria-label={t("profile.menu.dialogLabel")}
         className="k-ios flex h-full w-[304px] max-w-[88vw] flex-col border-r border-[var(--qz-border)] bg-[var(--qz-bg)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pt-[env(safe-area-inset-top)] text-[var(--qz-text)] shadow-2xl sm:w-[320px]"
         onClick={(event) => event.stopPropagation()}
       >
@@ -136,13 +138,13 @@ export function ProfileDrawer({
                 {displayName}
               </span>
               <span className="mt-0.5 block text-[12px] text-[var(--qz-text-secondary)]">
-                Hồ sơ người học
+                {t("profile.menu.learnerProfile")}
               </span>
             </span>
           </Link>
           <IconButton
             type="button"
-            aria-label="Đóng menu"
+            aria-label={t("profile.menu.close")}
             onClick={onClose}
             className="!h-11 !w-11 !shrink-0 !rounded-full !p-0"
           >
@@ -151,34 +153,34 @@ export function ProfileDrawer({
         </header>
 
         <nav
-          aria-label="Menu hồ sơ"
+          aria-label={t("profile.menu.dialogLabel")}
           className="flex-1 space-y-6 overflow-y-auto px-4 py-5"
         >
-          <DrawerSection title="Dữ liệu & tiến độ">
+          <DrawerSection title={t("profile.menu.dataProgress")}>
             <DrawerItem
               to="/backup"
-              label="Sao lưu dữ liệu"
+              label={t("profile.menu.backup")}
               icon={Database}
               onClick={onClose}
             />
             <DrawerItem
               to="/history"
-              label="Lịch sử luyện"
+              label={t("profile.menu.history")}
               icon={History}
               onClick={onClose}
             />
             <DrawerItem
               to="/known"
-              label="Đánh dấu đã học"
+              label={t("profile.menu.known")}
               icon={CheckSquare}
               onClick={onClose}
             />
           </DrawerSection>
 
-          <DrawerSection title="Hỗ trợ">
+          <DrawerSection title={t("profile.menu.support")}>
             <DrawerItem
               to="/help"
-              label="Trợ giúp"
+              label={t("profile.menu.help")}
               icon={HelpCircle}
               onClick={onClose}
             />
@@ -196,11 +198,11 @@ export function ProfileDrawer({
                   strokeWidth={1.9}
                   className="shrink-0 text-[var(--qz-text-secondary)]"
                 />
-                <span className="flex-1">Cài ứng dụng</span>
+                <span className="flex-1">{t("profile.menu.install")}</span>
               </button>
             )}
             <a
-              href="mailto:feedback@quanzi.app?subject=Góp%20ý%20MíngQuán"
+              href={`mailto:feedback@quanzi.app?subject=${encodeURIComponent(t("profile.menu.feedbackSubject"))}`}
               onClick={onClose}
               className="flex min-h-12 items-center gap-3 rounded-[12px] px-3 text-[14.5px] font-medium text-[var(--qz-text)] no-underline hover:bg-[var(--qz-surface-muted)]"
             >
@@ -209,7 +211,7 @@ export function ProfileDrawer({
                 strokeWidth={1.9}
                 className="shrink-0 text-[var(--qz-text-secondary)]"
               />
-              <span className="flex-1">Gửi phản hồi</span>
+              <span className="flex-1">{t("profile.menu.feedback")}</span>
               <ChevronRight
                 size={16}
                 className="shrink-0 text-[var(--qz-text-secondary)]"
@@ -220,7 +222,7 @@ export function ProfileDrawer({
       </aside>
       <button
         className="min-w-0 flex-1 cursor-default"
-        aria-label="Đóng menu"
+        aria-label={t("profile.menu.close")}
         onClick={onClose}
       />
     </div>

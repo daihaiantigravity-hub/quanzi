@@ -1,5 +1,6 @@
 import { ArrowRight, BookOpen, RotateCw } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '../../../components/ui/Button'
 import { Card } from '../../../components/ui/Card'
@@ -14,12 +15,13 @@ import { loadLocalStrokeData } from '../../../core/stroke-engine/strokeDataLoade
 import type { CharacterStrokeData } from '../../../core/stroke-engine/strokeEngine.types'
 import { studyRepository } from '../../../database/repositories/studyRepository'
 import type { ItemProgressRecord, ScriptSystem } from '../../../types/domain.types'
+import { getVisualConfusableCopy } from '../../../locales/visualConfusablesContent'
 import { useWritingDemoStore } from '../../writing/stores/writingDemo.store'
 
-const CATEGORY_META: Array<{ id: VisualConfusableCategory; title: string; description: string }> = [
-  { id: 'stroke-shape', title: 'Chữ sinh đôi', description: 'Khác một nét, độ dài hoặc độ hở.' },
-  { id: 'phonetic-family', title: 'Họ chữ', description: 'Chung phần biểu âm, khác bộ thủ gợi nghĩa.' },
-  { id: 'structure-position', title: 'Đảo cấu trúc', description: 'Phân biệt vị trí bộ và hướng giao nét.' },
+const CATEGORY_META: Array<{ id: VisualConfusableCategory }> = [
+  { id: 'stroke-shape' },
+  { id: 'phonetic-family' },
+  { id: 'structure-position' },
 ]
 
 function makeSessionId(): string {
@@ -31,6 +33,8 @@ function characterForScript(simplified: string, traditional: string, script: Scr
 }
 
 export function VisualConfusablesPage() {
+  const { t, i18n } = useTranslation()
+  const language = (i18n.resolvedLanguage ?? i18n.language).split('-')[0]
   const { clusterId } = useParams<{ clusterId?: string }>()
   const navigate = useNavigate()
   const script = useWritingDemoStore((state) => state.scriptSystem)
@@ -96,8 +100,8 @@ export function VisualConfusablesPage() {
 
   if (clusterId && !cluster) {
     return (
-      <PageShell title="Chống nhầm lẫn" backTo="/sets/visual-confusables">
-        <Card className="text-center text-[14px] text-[var(--qz-text-secondary)]">Không tìm thấy cụm chữ này.</Card>
+      <PageShell title={t('confusables.title')} backTo="/sets/visual-confusables">
+        <Card className="text-center text-[14px] text-[var(--qz-text-secondary)]">{t('confusables.invalidCluster')}</Card>
       </PageShell>
     )
   }
@@ -106,12 +110,12 @@ export function VisualConfusablesPage() {
     const clusters = VISUAL_CONFUSABLE_CLUSTERS.filter((entry) => entry.category === category)
     const selectedMeta = CATEGORY_META.find((entry) => entry.id === category)!
     return (
-      <PageShell title="Chống nhầm lẫn" backTo="/sets">
+      <PageShell title={t('confusables.title')} backTo="/sets">
         <div className="flex flex-col gap-5 pb-8">
           <Card className="space-y-1">
-            <h2 className="m-0 text-[17px] font-semibold">Luyện phân biệt chữ gần giống</h2>
+            <h2 className="m-0 text-[17px] font-semibold">{t('confusables.introTitle')}</h2>
             <p className="m-0 text-[13px] leading-relaxed text-[var(--qz-text-secondary)]">
-              Xem điểm khác nhau trong cụm, rồi viết từng chữ theo thứ tự trộn.
+              {t('confusables.intro')}
             </p>
           </Card>
           <div className="grid grid-cols-3 gap-2 rounded-full bg-[var(--qz-surface-muted)] p-1">
@@ -123,14 +127,17 @@ export function VisualConfusablesPage() {
                 onClick={() => setCategory(entry.id)}
                 className={`min-h-10 cursor-pointer rounded-full px-2 text-[12px] font-semibold sm:text-[13px] ${category === entry.id ? 'bg-[var(--qz-surface)] text-[var(--qz-text)] shadow-sm' : 'text-[var(--qz-text-secondary)]'}`}
               >
-                {entry.title}
+                {t(`confusables.categories.${entry.id}.title`)}
               </button>
             ))}
           </div>
-          <p className="m-0 text-[13px] text-[var(--qz-text-secondary)]">{selectedMeta.description}</p>
+          <p className="m-0 text-[13px] text-[var(--qz-text-secondary)]">
+            {t(`confusables.categories.${selectedMeta.id}.description`)}
+          </p>
           <div className="flex flex-col gap-3">
             {clusters.map((entry) => {
               const learned = entry.items.filter(({ item }) => knownIds.has(item.id)).length
+              const copy = getVisualConfusableCopy(language, entry.id)
               return (
                 <button
                   key={entry.id}
@@ -139,9 +146,11 @@ export function VisualConfusablesPage() {
                   className="grid min-h-[96px] w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 rounded-[18px] border border-[var(--qz-border)] bg-[var(--qz-surface)] px-4 py-3 text-left transition-colors hover:bg-[var(--qz-surface-elevated)] sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center sm:gap-y-0"
                 >
                   <span className="min-w-0">
-                    <span className="mb-1 block text-[15px] font-semibold">{entry.titleVi}</span>
-                    <span className="block break-words text-[13px] leading-snug text-[var(--qz-text-secondary)]">{entry.mnemonicVi}</span>
-                    <span className="mt-1.5 block text-[11px] text-[var(--qz-text-secondary)]">{learned}/{entry.items.length} đã học · {entry.items.length} chữ</span>
+                    <span className="mb-1 block text-[15px] font-semibold">{copy?.title ?? entry.titleVi}</span>
+                    <span className="block break-words text-[13px] leading-snug text-[var(--qz-text-secondary)]">{copy?.mnemonic ?? entry.mnemonicVi}</span>
+                    <span className="mt-1.5 block text-[11px] text-[var(--qz-text-secondary)]">
+                      {t('confusables.learnedCount', { learned, total: entry.items.length })}
+                    </span>
                   </span>
                   <span className="col-start-2 row-start-1 flex h-8 w-8 items-center justify-center justify-self-end rounded-full text-[var(--qz-text-secondary)] sm:col-start-3 sm:h-10 sm:w-10">
                     <ArrowRight size={18} />
@@ -165,17 +174,20 @@ export function VisualConfusablesPage() {
     )
   }
 
+  const clusterCopy = getVisualConfusableCopy(language, cluster.id)
+
   return (
-    <PageShell title={cluster.titleVi} backTo="/sets/visual-confusables">
+    <PageShell title={clusterCopy?.title ?? cluster.titleVi} backTo="/sets/visual-confusables">
       <div className="flex flex-col gap-5 pb-32">
         <Card className="border-[var(--qz-border-strong)] bg-[var(--qz-surface-elevated)] p-5">
-          <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--qz-text-secondary)]">Mẹo ghi nhớ</div>
-          {cluster.rootChar && <div className="mb-1 text-[13px] text-[var(--qz-text-secondary)]">Thành phần biểu âm: <span className="qz-hanzi-serif text-[18px] text-[var(--qz-text)]">{cluster.rootChar}</span></div>}
-          <p className="m-0 text-[15px] leading-relaxed">{cluster.mnemonicVi}</p>
+          <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--qz-text-secondary)]">{t('confusables.memoryTip')}</div>
+          {cluster.rootChar && <div className="mb-1 text-[13px] text-[var(--qz-text-secondary)]">{t('confusables.root')}: <span className="qz-hanzi-serif text-[18px] text-[var(--qz-text)]">{cluster.rootChar}</span></div>}
+          <p className="m-0 text-[15px] leading-relaxed">{clusterCopy?.mnemonic ?? cluster.mnemonicVi}</p>
         </Card>
 
         <div className={`grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3`}>
           {cluster.items.map(({ item, noteVi, highlightStrokeIndexes }) => {
+            const itemCopy = clusterCopy?.items[item.simplified]
             const glyph = characterForScript(item.simplified, item.traditional, script)
             const data = strokeData.get(glyph)
             // The supplied indices describe simplified stroke order. Traditional
@@ -187,7 +199,7 @@ export function VisualConfusablesPage() {
             return (
               <Card key={item.id} className="flex min-w-0 flex-col items-center gap-3 p-4 text-center">
                 {data ? (
-                  <svg viewBox="0 0 1024 1024" role="img" aria-label={safeHighlightIndexes.length ? `${glyph}, một số nét được tô màu` : glyph} className="h-[clamp(82px,17vw,132px)] w-[clamp(82px,17vw,132px)]">
+                  <svg viewBox="0 0 1024 1024" role="img" aria-label={safeHighlightIndexes.length ? t('confusables.highlighted', { character: glyph }) : glyph} className="h-[clamp(82px,17vw,132px)] w-[clamp(82px,17vw,132px)]">
                     <path d="M 512 96 V 928 M 96 512 H 928 M 180 180 L 844 844 M 844 180 L 180 844" fill="none" stroke="var(--qz-border)" strokeWidth="8" opacity="0.35" />
                     <g transform="translate(0 1024) scale(1 -1)">
                       {data.strokes.map((path, index) => (
@@ -198,12 +210,14 @@ export function VisualConfusablesPage() {
                 ) : (
                   <span className="qz-hanzi-serif text-[82px] leading-none">{glyph}</span>
                 )}
-                <div className="text-[13px] font-semibold">{item.pinyin} · {item.hanViet}</div>
-                <div className="min-h-10 text-[13px] leading-snug text-[var(--qz-text-secondary)]">{item.meaningVi}</div>
-                <div className="w-full rounded-[12px] bg-[var(--qz-surface-muted)] px-3 py-2.5 text-[12px] leading-relaxed text-[var(--qz-text)]">
-                  {noteVi}
+                <div className="text-[13px] font-semibold">
+                  {item.pinyin}{language === 'vi' ? ` · ${item.hanViet}` : ''}
                 </div>
-                {learned && <span className="text-[11px] font-medium text-[var(--qz-success)]">Đã học</span>}
+                <div className="min-h-10 text-[13px] leading-snug text-[var(--qz-text-secondary)]">{itemCopy?.meaning ?? item.meaningVi}</div>
+                <div className="w-full rounded-[12px] bg-[var(--qz-surface-muted)] px-3 py-2.5 text-[12px] leading-relaxed text-[var(--qz-text)]">
+                  {itemCopy?.note ?? noteVi}
+                </div>
+                {learned && <span className="text-[11px] font-medium text-[var(--qz-success)]">{t('confusables.learned')}</span>}
               </Card>
             )
           })}
@@ -211,19 +225,19 @@ export function VisualConfusablesPage() {
 
         {strokeError && (
           <Card role="alert" className="border-[var(--qz-error)] text-[13px] text-[var(--qz-error)]">
-            Cụm này đang thiếu dữ liệu nét local nên chưa thể bắt đầu luyện.
+            {t('confusables.strokeUnavailable')}
           </Card>
         )}
-        {sessionError && <p role="alert" className="m-0 text-center text-[13px] text-[var(--qz-error)]">Không thể tạo phiên luyện. Hãy thử lại.</p>}
+        {sessionError && <p role="alert" className="m-0 text-center text-[13px] text-[var(--qz-error)]">{t('confusables.sessionError')}</p>}
         <div className="fixed bottom-0 left-0 right-0 z-20 border-t border-[var(--qz-border)] bg-[var(--qz-bg)] px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
           <div className="mx-auto grid max-w-[620px] grid-cols-1 gap-2 sm:grid-cols-2">
             <Button variant="primary" className="rounded-full" disabled={!strokesReady || busy} onClick={() => void startDrill()}>
               <RotateCw size={16} />
-              <span>{busy ? 'Đang mở…' : `Luyện trộn (${cluster.items.length * 2} lượt)`}</span>
+              <span>{busy ? t('confusables.opening') : t('confusables.drill', { count: cluster.items.length * 2 })}</span>
             </Button>
             <Button variant="secondary" className="rounded-full" onClick={() => navigate('/sets/visual-confusables')}>
               <BookOpen size={16} />
-              <span>Chọn cụm khác</span>
+              <span>{t('confusables.chooseAnother')}</span>
             </Button>
           </div>
         </div>

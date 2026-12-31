@@ -1,6 +1,7 @@
 import { applySrs, isCardKnown } from '../../core/srs/srsEngine'
 import {
   DEFAULT_STUDY_TIMEZONE,
+  addCalendarDays,
   getStudyDay,
   resolveSafeTimeZone,
 } from '../../core/srs/studyCalendar'
@@ -498,6 +499,30 @@ export class StudyRepository {
   // ---- Goals & DayLedger (PR4) ----
   async saveGoal(goal: GoalRecord): Promise<void> {
     await this.db.goals.put(goal)
+  }
+
+  async ensureFirstRunGoal(nowMs = Date.now()): Promise<GoalRecord | undefined> {
+    return this.db.transaction('rw', this.db.goals, this.db.itemProgress, async () => {
+      const existing = await this.db.goals.orderBy('effectiveDay').last()
+      if (existing) return existing
+      const progress = await this.db.itemProgress.toArray()
+      const baselineLearned = progress.filter(
+        (item) => item.firstLearnedAt != null || item.declaredKnownAt != null,
+      ).length
+      const effectiveDay = getStudyDay(nowMs, DEFAULT_STUDY_TIMEZONE)
+      const goal: GoalRecord = {
+        goalId: `first-run-${effectiveDay}`,
+        mode: 'byDate',
+        targetAdditional: 100,
+        baselineLearned,
+        effectiveDay,
+        deadlineDate: addCalendarDays(effectiveDay, 30),
+        timeZone: DEFAULT_STUDY_TIMEZONE,
+        createdAt: nowMs,
+      }
+      await this.db.goals.add(goal)
+      return goal
+    })
   }
 
   async listGoals(): Promise<GoalRecord[]> {

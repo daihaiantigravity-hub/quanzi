@@ -35,6 +35,16 @@
   align-items: center;
 }
 
+.stageIndicatorSlot {
+  width: 100%;
+  max-width: var(--qz-board-desktop);
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 4px;
+}
+
 .sideCol {
   width: 100%;
   display: flex;
@@ -44,8 +54,12 @@
 }
 
 @media (max-width: 767px) {
+  .workspace {
+    gap: 20px;
+  }
+
   .sideCol {
-    margin-top: 28px;
+    margin-top: 8px;
   }
 }
 
