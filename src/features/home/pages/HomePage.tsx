@@ -60,6 +60,7 @@ export function HomePage() {
   const [ledgers, setLedgers] = useState<DayLedgerRecord[]>([])
   const [customEntries, setCustomEntries] = useState<CustomEntryRecord[]>([])
   const [isStarting, setIsStarting] = useState(false)
+  const [sessionError, setSessionError] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -150,8 +151,6 @@ export function HomePage() {
 
   const hasUnlearned = BASIC_SET.items.some((item) => !learnedIds.has(item.id))
   const hasRealHistory = attempts.length > 0 || learnedIds.size > 0
-  const showRecentBasicSet =
-    hasRealHistory || activeSession?.setId === BASIC_SET.id
 
   const launchSession = async (
     mode: 'learn' | 'practice' | 'review' | 'endless',
@@ -159,6 +158,7 @@ export function HomePage() {
   ) => {
     if (isStarting || queue.length === 0) return
     setIsStarting(true)
+    setSessionError(false)
     try {
       const sessionId = makeSessionId(mode)
       await studyRepository.createSession({
@@ -169,6 +169,8 @@ export function HomePage() {
         script,
       })
       navigate(`/study/${sessionId}`)
+    } catch {
+      setSessionError(true)
     } finally {
       setIsStarting(false)
     }
@@ -204,6 +206,11 @@ export function HomePage() {
   return (
     <AppShell variant="home">
       <div className={styles.stack}>
+        {sessionError && (
+          <p role="alert" className="m-0 rounded-[12px] border border-[var(--qz-error)] px-3 py-2 text-[14px] text-[var(--qz-error)]">
+            Không thể mở phiên học. Hãy thử lại.
+          </p>
+        )}
         {/* 1. Dynamic primary CTA */}
         {loadState === 'loading' ? (
           <Card className="py-8 text-center text-[14px] text-[var(--qz-text-secondary)]">
@@ -226,7 +233,7 @@ export function HomePage() {
             <span>{t('home.continueLearning')}</span>
             <ArrowRight size={18} />
           </Link>
-        ) : reviewQueue.totalDue > 0 ? (
+        ) : reviewQueue.totalDue > 0 && reviewQueue.runnableBatch.length > 0 ? (
           <button
             type="button"
             disabled={isStarting || reviewQueue.runnableBatch.length === 0}
@@ -241,6 +248,15 @@ export function HomePage() {
             <span>Ôn tập hôm nay ({reviewQueue.totalRunnable} thẻ)</span>
             <ArrowRight size={18} />
           </button>
+        ) : reviewQueue.totalDue > 0 ? (
+          <Card className="space-y-2">
+            <p className="m-0 text-[14px] text-[var(--qz-text-secondary)]">
+              Thẻ đến hạn hiện chưa sẵn sàng để luyện.
+            </p>
+            <Link to="/sets" className="text-[14px] font-semibold text-[var(--qz-text)]">
+              Mở Bộ chữ
+            </Link>
+          </Card>
         ) : !hasRealHistory ? (
           <div className={styles.firstStart}>
             <button
@@ -380,35 +396,6 @@ export function HomePage() {
         )}
 
         {/* 5. Recent Sets */}
-        {loadState === 'ready' && showRecentBasicSet && (
-          <section className={styles.recent}>
-            <h2>{t('home.recentSets')}</h2>
-            <Link to={`/sets/${BASIC_SET.id}`} className={styles.recentCard}>
-              <div className={styles.recentCopy}>
-                <span className={`${styles.recentHanzi} qz-hanzi-serif`}>
-                  {BASIC_SET.coverChar}
-                </span>
-                <div>
-                  <div className={styles.recentTitle}>
-                    {i18n.language === 'en'
-                      ? BASIC_SET.titleEn
-                      : BASIC_SET.titleVi}
-                  </div>
-                  <div className={styles.recentSubtitle}>
-                    {i18n.language === 'en'
-                      ? `${BASIC_SET.items.length} cards`
-                      : `${BASIC_SET.items.length} thẻ`}
-                  </div>
-                </div>
-              </div>
-              <ChevronRight
-                size={26}
-                className={styles.chevron}
-                aria-hidden="true"
-              />
-            </Link>
-          </section>
-        )}
       </div>
     </AppShell>
   )

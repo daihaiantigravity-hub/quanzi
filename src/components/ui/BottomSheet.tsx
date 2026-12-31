@@ -1,36 +1,42 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { cn } from '../../utils/cn'
-import { registerOverlay } from './overlayStack'
+import { useEffect, useId, useRef, type ReactNode } from "react";
+import { cn } from "../../utils/cn";
+import { registerOverlay } from "./overlayStack";
 
 export interface BottomSheetProps {
-  open: boolean
-  onClose: () => void
-  title?: string
-  children: ReactNode
-  className?: string
+  open: boolean;
+  onClose: () => void;
+  title?: string;
+  children: ReactNode;
+  className?: string;
 }
 
-export function BottomSheet({ open, onClose, title, children, className }: BottomSheetProps) {
-  const titleId = useId()
-  const onCloseRef = useRef(onClose)
-  const previousFocusRef = useRef<HTMLElement | null>(null)
+export function BottomSheet({
+  open,
+  onClose,
+  title,
+  children,
+  className,
+}: BottomSheetProps) {
+  const titleId = useId();
+  const onCloseRef = useRef(onClose);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    onCloseRef.current = onClose
-  }, [onClose])
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
-    if (!open) return
-    previousFocusRef.current = document.activeElement as HTMLElement | null
-    const token = Symbol('bottom-sheet')
-    const unregister = registerOverlay(token, () => onCloseRef.current())
+    if (!open) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const token = Symbol("bottom-sheet");
+    const unregister = registerOverlay(token, () => onCloseRef.current());
     return () => {
-      unregister()
-      previousFocusRef.current?.focus?.()
-    }
-  }, [open])
+      unregister();
+      previousFocusRef.current?.focus?.();
+    };
+  }, [open]);
 
-  if (!open) return null
+  if (!open) return null;
 
   return (
     <div
@@ -42,7 +48,7 @@ export function BottomSheet({ open, onClose, title, children, className }: Botto
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
         className={cn(
-          'w-full max-w-[440px] rounded-t-[28px] border border-[var(--qz-border)] bg-[var(--qz-surface)] px-4 pb-6 pt-3 text-[var(--qz-text)] shadow-xl sm:rounded-[28px]',
+          "max-h-[88dvh] w-full max-w-[440px] overflow-y-auto rounded-t-[28px] border border-[var(--qz-border)] bg-[var(--qz-surface)] px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3 text-[var(--qz-text)] shadow-xl sm:rounded-[28px] sm:pb-6",
           className,
         )}
         onClick={(e) => e.stopPropagation()}
@@ -52,12 +58,15 @@ export function BottomSheet({ open, onClose, title, children, className }: Botto
           aria-hidden="true"
         />
         {title && (
-          <h2 id={titleId} className="mb-2 px-2 text-[15px] font-semibold text-[var(--qz-text-secondary)]">
+          <h2
+            id={titleId}
+            className="mb-2 px-2 text-[15px] font-semibold text-[var(--qz-text-secondary)]"
+          >
             {title}
           </h2>
         )}
         {children}
       </div>
     </div>
-  )
+  );
 }

@@ -1,21 +1,21 @@
-import { Volume2 } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
-import type { PracticeItem } from '../../../../types/domain.types'
-import { cn } from '../../../../utils/cn'
+import { Volume2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import type { PracticeItem } from "../../../../types/domain.types";
+import { cn } from "../../../../utils/cn";
 
 export interface CharacterInfoProps {
-  item: PracticeItem
-  activeGlyphIndex: number
-  hideAnswerInChrome: boolean
-  completedGlyphIndices: number[]
-  showPinyin: boolean
-  showMeaning: boolean
-  showHanViet: boolean
-  isCurrentCompleted?: boolean
-  customMeaning?: string
-  onEditMeaning?: () => void
-  onSpeak?: () => void
-  onSelectGlyph?: (index: number) => void
+  item: PracticeItem;
+  activeGlyphIndex: number;
+  hideAnswerInChrome: boolean;
+  completedGlyphIndices: number[];
+  showPinyin: boolean;
+  showMeaning: boolean;
+  showHanViet: boolean;
+  isCurrentCompleted?: boolean;
+  customMeaning?: string;
+  onEditMeaning?: () => void;
+  onSpeak?: () => void;
+  onSelectGlyph?: (index: number) => void;
 }
 
 /**
@@ -37,9 +37,9 @@ export function CharacterInfo({
   onSpeak,
   onSelectGlyph,
 }: CharacterInfoProps) {
-  const { t, i18n } = useTranslation()
-  const baseMeaning = i18n.language === 'en' ? item.meaningEn : item.meaningVi
-  const meaningText = customMeaning || baseMeaning
+  const { t, i18n } = useTranslation();
+  const baseMeaning = i18n.language === "en" ? item.meaningEn : item.meaningVi;
+  const meaningText = customMeaning || baseMeaning;
 
   return (
     <div className="flex min-h-[126px] flex-col items-center justify-center gap-1 text-center">
@@ -84,7 +84,7 @@ export function CharacterInfo({
 
       {showHanViet ? (
         <div className="text-[12px] font-medium text-[var(--qz-text-secondary)]">
-          {t('writing.hanVietLabel')}:{' '}
+          {t("writing.hanVietLabel")}:{" "}
           <span className="text-[var(--qz-text)]">{item.hanViet}</span>
         </div>
       ) : (
@@ -94,10 +94,11 @@ export function CharacterInfo({
       {/* Glyph indicator boxes: strictly empty when hideAnswerInChrome is true */}
       <div className="mt-1 flex items-center justify-center gap-2">
         {item.glyphs.map((glyph, idx) => {
-          const isActive = idx === activeGlyphIndex
+          const isActive = idx === activeGlyphIndex;
           const isDone =
-            completedGlyphIndices.includes(idx) || (isActive && Boolean(isCurrentCompleted))
-          const revealGlyph = isDone || !hideAnswerInChrome
+            completedGlyphIndices.includes(idx) ||
+            (isActive && Boolean(isCurrentCompleted));
+          const revealGlyph = isDone || !hideAnswerInChrome;
 
           return (
             <button
@@ -105,46 +106,39 @@ export function CharacterInfo({
               type="button"
               onClick={() => onSelectGlyph?.(idx)}
               disabled={!onSelectGlyph || item.glyphs.length <= 1}
-              aria-label={t('writing.glyphPositionAria', {
+              aria-label={t("writing.glyphPositionAria", {
                 index: idx + 1,
                 total: item.glyphs.length,
               })}
-              aria-current={isActive ? 'true' : undefined}
+              aria-current={isActive ? "true" : undefined}
               className={cn(
-                'qz-hanzi-serif flex h-11 w-11 items-center justify-center rounded-[10px] border text-[24px] leading-none transition-colors',
-                item.glyphs.length > 1 && onSelectGlyph ? 'cursor-pointer' : 'cursor-default',
+                "qz-hanzi-serif flex h-11 w-11 items-center justify-center rounded-[10px] border text-[24px] leading-none transition-colors",
+                item.glyphs.length > 1 && onSelectGlyph
+                  ? "cursor-pointer"
+                  : "cursor-default",
                 isDone
-                  ? 'border-[var(--qz-primary)] bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]'
+                  ? "border-[var(--qz-primary)] bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]"
                   : isActive
-                    ? 'border-2 border-[var(--qz-border-strong)] bg-[var(--qz-surface-elevated)] text-[var(--qz-text)]'
-                    : 'border-[var(--qz-border)] bg-[var(--qz-surface)] text-[var(--qz-text-secondary)]',
+                    ? "border-2 border-[var(--qz-border-strong)] bg-[var(--qz-surface-elevated)] text-[var(--qz-text)]"
+                    : "border-[var(--qz-border)] bg-[var(--qz-surface)] text-[var(--qz-text-secondary)]",
               )}
             >
               {revealGlyph ? (
-                <span className={cn(!isDone && 'opacity-75')}>{glyph}</span>
+                <span className={cn(!isDone && "opacity-75")}>{glyph}</span>
               ) : (
                 <span className="sr-only">
-                  {t('writing.glyphPositionAria', {
+                  {t("writing.glyphPositionAria", {
                     index: idx + 1,
                     total: item.glyphs.length,
                   })}
                 </span>
               )}
             </button>
-          )
+          );
         })}
       </div>
 
-      {item.isCompound ? (
-        <div className="text-[11.5px] text-[var(--qz-text-secondary)]">
-          {t('writing.compoundHint', {
-            index: activeGlyphIndex + 1,
-            total: item.glyphs.length,
-          })}
-        </div>
-      ) : (
-        <div className="h-[14px]" aria-hidden="true" />
-      )}
+      <div className="h-[14px]" aria-hidden="true" />
     </div>
-  )
+  );
 }

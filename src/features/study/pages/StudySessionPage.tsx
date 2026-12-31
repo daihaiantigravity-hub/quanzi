@@ -1,18 +1,18 @@
-import { AlertCircle, Check, HelpCircle, Play, RotateCcw } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { SessionShell } from '../../../components/layout/SessionShell'
-import { Button } from '../../../components/ui/Button'
-import { Card } from '../../../components/ui/Card'
-import { speakChinese } from '../../../core/audio/tts'
+import { Check, Play, RotateCcw } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { SessionShell } from "../../../components/layout/SessionShell";
+import { Button } from "../../../components/ui/Button";
+import { Card } from "../../../components/ui/Card";
+import { speakChinese } from "../../../core/audio/tts";
 import {
   getAllowedWritingModes,
   nextStageIndex,
   shouldAutoAdvanceStageOnComplete,
   shouldShowStageDots,
-} from '../../../core/session/sessionMachine'
-import { computeStudySummary } from '../../../core/session/studyMetrics'
+} from "../../../core/session/sessionMachine";
+import { computeStudySummary } from "../../../core/session/studyMetrics";
 import {
   canCommitGrade,
   createInitialInteractionState,
@@ -20,13 +20,20 @@ import {
   selectBoardDisplayState,
   transitionOnModeChange,
   type InteractionState,
-} from '../../../core/session/writingContract'
-import { DEFAULT_STUDY_TIMEZONE } from '../../../core/srs/studyCalendar'
-import { STAGE_ORDER, type CharacterStrokeData } from '../../../core/stroke-engine/strokeEngine.types'
-import { getStudyItemById, STUDY_SETS } from '../../../data/basicSet'
-import { loadFullLexicon, loadHskCatalog, type HskCatalogSetMeta } from '../../../data/hskCatalog'
-import { M2_CHAR_MAP } from '../../../data/m2Characters'
-import { studyRepository } from '../../../database/repositories/studyRepository'
+} from "../../../core/session/writingContract";
+import { DEFAULT_STUDY_TIMEZONE } from "../../../core/srs/studyCalendar";
+import {
+  STAGE_ORDER,
+  type CharacterStrokeData,
+} from "../../../core/stroke-engine/strokeEngine.types";
+import { getStudyItemById, STUDY_SETS } from "../../../data/basicSet";
+import {
+  loadFullLexicon,
+  loadHskCatalog,
+  type HskCatalogSetMeta,
+} from "../../../data/hskCatalog";
+import { M2_CHAR_MAP } from "../../../data/m2Characters";
+import { studyRepository } from "../../../database/repositories/studyRepository";
 import type {
   CommittedAttemptRecord,
   CustomEntryRecord,
@@ -35,105 +42,125 @@ import type {
   StageMistakes,
   WritingMode,
   WritingStage,
-} from '../../../types/domain.types'
-import { CharacterInfo } from '../../writing/components/CharacterInfo/CharacterInfo'
-import { ConfirmDialog } from '../../writing/components/ConfirmDialog/ConfirmDialog'
-import { EditDefinitionDialog } from '../../writing/components/EditDefinitionDialog'
-import { SessionSummaryDialog } from '../../writing/components/SessionSummaryDialog/SessionSummaryDialog'
-import { StageIndicator } from '../../writing/components/StageIndicator/StageIndicator'
-import { WritingBoard, type WritingBoardHandle } from '../../writing/components/WritingBoard/WritingBoard'
-import { WritingQuickSettings } from '../../writing/components/WritingQuickSettings/WritingQuickSettings'
-import { WritingToolbar } from '../../writing/components/WritingToolbar/WritingToolbar'
-import { useWritingDemoStore } from '../../writing/stores/writingDemo.store'
-import styles from './StudySessionPage.module.scss'
+} from "../../../types/domain.types";
+import { CharacterInfo } from "../../writing/components/CharacterInfo/CharacterInfo";
+import { ConfirmDialog } from "../../writing/components/ConfirmDialog/ConfirmDialog";
+import { EditDefinitionDialog } from "../../writing/components/EditDefinitionDialog";
+import { SessionSummaryDialog } from "../../writing/components/SessionSummaryDialog/SessionSummaryDialog";
+import { StageIndicator } from "../../writing/components/StageIndicator/StageIndicator";
+import {
+  WritingBoard,
+  type WritingBoardHandle,
+} from "../../writing/components/WritingBoard/WritingBoard";
+import { WritingQuickSettings } from "../../writing/components/WritingQuickSettings/WritingQuickSettings";
+import { WritingToolbar } from "../../writing/components/WritingToolbar/WritingToolbar";
+import { useWritingDemoStore } from "../../writing/stores/writingDemo.store";
+import styles from "./StudySessionPage.module.scss";
 
 function makeAttemptId(): string {
-  return `att-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
+  return `att-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
 interface PendingCommit {
-  attemptId: string
-  itemId: string
-  verdict: GradeVerdict
-  inputEvidence: 'none' | 'engine_complete' | 'self_check_ink'
-  durationMs: number
-  stageMistakes: StageMistakes
-  hintCount: number
-  usedReveal: boolean
-  roundsCompleted: number
-  glyphs: string[]
-  isRelearn?: boolean
-  triggerAttemptId?: string | null
+  attemptId: string;
+  itemId: string;
+  verdict: GradeVerdict;
+  inputEvidence: "none" | "engine_complete" | "self_check_ink";
+  durationMs: number;
+  stageMistakes: StageMistakes;
+  hintCount: number;
+  usedReveal: boolean;
+  roundsCompleted: number;
+  glyphs: string[];
+  isRelearn?: boolean;
+  triggerAttemptId?: string | null;
 }
 
 export function StudySessionPage() {
-  const { id: sessionId } = useParams<{ id: string }>()
-  const { t, i18n } = useTranslation()
-  const navigate = useNavigate()
-  const location = useLocation()
-  const returnTo = (location.state as { returnTo?: string } | null)?.returnTo ?? null
-  const prefs = useWritingDemoStore()
-  const boardRef = useRef<WritingBoardHandle | null>(null)
+  const { id: sessionId } = useParams<{ id: string }>();
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const returnTo =
+    (location.state as { returnTo?: string } | null)?.returnTo ?? null;
+  const prefs = useWritingDemoStore();
+  const boardRef = useRef<WritingBoardHandle | null>(null);
 
-  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading')
-  const [session, setSession] = useState<SessionRecord | null>(null)
-  const [customEntries, setCustomEntries] = useState<CustomEntryRecord[]>([])
-  const [committedAttempts, setCommittedAttempts] = useState<CommittedAttemptRecord[]>([])
-  const [activeAttemptId, setActiveAttemptId] = useState<string>('')
-  const [activeGlyphIndex, setActiveGlyphIndex] = useState(0)
-  const [restoredStartStroke, setRestoredStartStroke] = useState(0)
-  const [completedGlyphIndices, setCompletedGlyphIndices] = useState<number[]>([])
-  const [maxReachedStage, setMaxReachedStage] = useState<WritingStage>('trace')
-  const [isRelearnCard, setIsRelearnCard] = useState(false)
-  const [relearnTriggerId, setRelearnTriggerId] = useState<string | null>(null)
+  const [loadState, setLoadState] = useState<
+    "loading" | "ready" | "missing" | "error"
+  >("loading");
+  const [session, setSession] = useState<SessionRecord | null>(null);
+  const [customEntries, setCustomEntries] = useState<CustomEntryRecord[]>([]);
+  const [committedAttempts, setCommittedAttempts] = useState<
+    CommittedAttemptRecord[]
+  >([]);
+  const [activeAttemptId, setActiveAttemptId] = useState<string>("");
+  const [activeGlyphIndex, setActiveGlyphIndex] = useState(0);
+  const [restoredStartStroke, setRestoredStartStroke] = useState(0);
+  const [completedGlyphIndices, setCompletedGlyphIndices] = useState<number[]>(
+    [],
+  );
+  const [maxReachedStage, setMaxReachedStage] = useState<WritingStage>("trace");
+  const [isRelearnCard, setIsRelearnCard] = useState(false);
+  const [relearnTriggerId, setRelearnTriggerId] = useState<string | null>(null);
   const [stageMistakes, setStageMistakes] = useState<StageMistakes>({
     trace: 0,
     outline: 0,
     memory: 0,
-  })
+  });
   const [interaction, setInteraction] = useState<InteractionState>(() =>
     createInitialInteractionState({
-      sessionMode: 'learn',
-      stage: 'trace',
-      writingMode: 'guidedNeat',
-      attemptId: 'init',
+      sessionMode: "learn",
+      stage: "trace",
+      writingMode: "guidedNeat",
+      attemptId: "init",
     }),
-  )
+  );
 
-  const [settingsOpen, setSettingsOpen] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [summaryOpen, setSummaryOpen] = useState(false)
-  const [pendingModeConfirm, setPendingModeConfirm] = useState<WritingMode | null>(null)
-  const [confirmKnownOpen, setConfirmKnownOpen] = useState(false)
-  const [saveError, setSaveError] = useState<string | null>(null)
-  const [staleConflict, setStaleConflict] = useState(false)
-  const [pendingCommit, setPendingCommit] = useState<PendingCommit | null>(null)
-  const [editDefOpen, setEditDefOpen] = useState(false)
-  const [hskSetMeta, setHskSetMeta] = useState<HskCatalogSetMeta | null>(null)
-  const [customMeaningMap, setCustomMeaningMap] = useState<Map<string, string>>(new Map())
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [summaryOpen, setSummaryOpen] = useState(false);
+  const [pendingModeConfirm, setPendingModeConfirm] =
+    useState<WritingMode | null>(null);
+  const [confirmKnownOpen, setConfirmKnownOpen] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [staleConflict, setStaleConflict] = useState(false);
+  const [pendingCommit, setPendingCommit] = useState<PendingCommit | null>(
+    null,
+  );
+  const [editDefOpen, setEditDefOpen] = useState(false);
+  const [hskSetMeta, setHskSetMeta] = useState<HskCatalogSetMeta | null>(null);
+  const [customMeaningMap, setCustomMeaningMap] = useState<Map<string, string>>(
+    new Map(),
+  );
 
   useEffect(() => {
-    studyRepository.listOverrides().then((rows) => {
-      const m = new Map<string, string>()
-      for (const r of rows) {
-        if (r.locale === 'vi') m.set(r.entryId, r.customMeaning)
-      }
-      setCustomMeaningMap(m)
-    })
-  }, [])
+    studyRepository
+      .listOverrides()
+      .then((rows) => {
+        const m = new Map<string, string>();
+        for (const r of rows) {
+          if (r.locale === "vi") m.set(r.entryId, r.customMeaning);
+        }
+        setCustomMeaningMap(m);
+      })
+      .catch(() => {
+        setCustomMeaningMap(new Map());
+      });
+  }, []);
 
-  const revisionRef = useRef(0)
-  const cardStartedAtRef = useRef(0)
-  const isCommittingRef = useRef(false)
-  const autoAdvanceTimerRef = useRef<number | null>(null)
-  const checkpointChainRef = useRef<Promise<void>>(Promise.resolve())
+  const revisionRef = useRef(0);
+  const cardStartedAtRef = useRef(0);
+  const isCommittingRef = useRef(false);
+  const autoAdvanceTimerRef = useRef<number | null>(null);
+  const checkpointChainRef = useRef<Promise<void>>(Promise.resolve());
 
   const clearAutoTimer = useCallback(() => {
     if (autoAdvanceTimerRef.current !== null) {
-      window.clearTimeout(autoAdvanceTimerRef.current)
-      autoAdvanceTimerRef.current = null
+      window.clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
     }
-  }, [])
+  }, []);
 
   const applyHydrated = useCallback(
     (
@@ -142,49 +169,58 @@ export function StudySessionPage() {
       attempts: CommittedAttemptRecord[],
       customs: CustomEntryRecord[],
     ) => {
-      setCustomEntries(customs)
+      setCustomEntries(customs);
       const itemId =
-        draft?.itemId ?? sess.queue[Math.min(sess.cursorIndex, Math.max(0, sess.queue.length - 1))]
+        draft?.itemId ??
+        sess.queue[
+          Math.min(sess.cursorIndex, Math.max(0, sess.queue.length - 1))
+        ];
       if (!itemId) {
-        setSession(sess)
-        setCommittedAttempts(attempts)
-        setLoadState('ready')
-        setSummaryOpen(true)
-        return
+        setSession(sess);
+        setCommittedAttempts(attempts);
+        setLoadState("ready");
+        setSummaryOpen(true);
+        return;
       }
 
       const defaultStage: WritingStage =
-        sess.mode === 'practice' || sess.mode === 'review' || sess.mode === 'endless'
-          ? 'memory'
-          : 'trace'
-      const initialStage: WritingStage = draft?.stage ?? defaultStage
-      const attemptId = draft?.attemptId ?? makeAttemptId()
+        sess.mode === "practice" ||
+        sess.mode === "review" ||
+        sess.mode === "endless"
+          ? "memory"
+          : "trace";
+      const initialStage: WritingStage = draft?.stage ?? defaultStage;
+      const attemptId = draft?.attemptId ?? makeAttemptId();
       const writingMode: WritingMode =
-        sess.mode === 'practice' ||
-        sess.mode === 'review' ||
-        sess.mode === 'endless' ||
-        initialStage === 'memory'
+        sess.mode === "practice" ||
+        sess.mode === "review" ||
+        sess.mode === "endless" ||
+        initialStage === "memory"
           ? prefs.writingMode
-          : prefs.writingMode === 'selfCheck'
-            ? 'guidedNeat'
-            : prefs.writingMode
+          : prefs.writingMode === "selfCheck"
+            ? "guidedNeat"
+            : prefs.writingMode;
 
-      revisionRef.current = sess.revision
-      cardStartedAtRef.current = Date.now() - (draft?.elapsedMs ?? 0)
+      revisionRef.current = sess.revision;
+      cardStartedAtRef.current = Date.now() - (draft?.elapsedMs ?? 0);
 
-      setSession(sess)
-      setCommittedAttempts(attempts)
-      setActiveAttemptId(attemptId)
-      setActiveGlyphIndex(draft?.glyphIndex ?? 0)
-      setRestoredStartStroke(draft?.completedStrokes ?? 0)
-      setCompletedGlyphIndices(Array.from({ length: draft?.glyphIndex ?? 0 }, (_, idx) => idx))
-      setMaxReachedStage(initialStage)
-      setIsRelearnCard(Boolean(draft?.isRelearn))
-      setRelearnTriggerId(draft?.triggerAttemptId ?? null)
-      setStageMistakes(draft?.stageMistakes ?? { trace: 0, outline: 0, memory: 0 })
+      setSession(sess);
+      setCommittedAttempts(attempts);
+      setActiveAttemptId(attemptId);
+      setActiveGlyphIndex(draft?.glyphIndex ?? 0);
+      setRestoredStartStroke(draft?.completedStrokes ?? 0);
+      setCompletedGlyphIndices(
+        Array.from({ length: draft?.glyphIndex ?? 0 }, (_, idx) => idx),
+      );
+      setMaxReachedStage(initialStage);
+      setIsRelearnCard(Boolean(draft?.isRelearn));
+      setRelearnTriggerId(draft?.triggerAttemptId ?? null);
+      setStageMistakes(
+        draft?.stageMistakes ?? { trace: 0, outline: 0, memory: 0 },
+      );
       setInteraction(
         createInitialInteractionState({
-          sessionMode: draft?.isRelearn ? 'learn' : sess.mode,
+          sessionMode: draft?.isRelearn ? "learn" : sess.mode,
           stage: initialStage,
           writingMode,
           attemptId,
@@ -195,118 +231,120 @@ export function StudySessionPage() {
             (draft?.stageMistakes.memory ?? 0),
           hintCount: draft?.hintCount ?? 0,
         }),
-      )
-      setStaleConflict(false)
-      setSaveError(null)
-      setPendingCommit(null)
-      setLoadState('ready')
+      );
+      setStaleConflict(false);
+      setSaveError(null);
+      setPendingCommit(null);
+      setLoadState("ready");
     },
     [prefs.writingMode],
-  )
+  );
 
   const reloadSessionNow = useCallback(async () => {
     if (!sessionId) {
-      setLoadState('missing')
-      return
+      setLoadState("missing");
+      return;
     }
     try {
-      const sess = await studyRepository.getSession(sessionId)
+      const sess = await studyRepository.getSession(sessionId);
       if (!sess) {
-        setLoadState('missing')
-        return
+        setLoadState("missing");
+        return;
       }
       const [draft, attempts, customs] = await Promise.all([
         studyRepository.getDraft(sessionId),
         studyRepository.listSessionAttempts(sessionId),
         studyRepository.listCustomEntries(),
-      ])
+      ]);
       if (sess.queue.some((itemId) => !getStudyItemById(itemId, customs))) {
-        await loadFullLexicon()
+        await loadFullLexicon();
       }
-      applyHydrated(sess, draft, attempts, customs)
+      applyHydrated(sess, draft, attempts, customs);
     } catch {
-      setLoadState('error')
+      setLoadState("error");
     }
-  }, [sessionId, applyHydrated])
+  }, [sessionId, applyHydrated]);
 
   useEffect(() => {
-    let cancelled = false
+    let cancelled = false;
     const run = async () => {
       if (!sessionId) {
-        if (!cancelled) setLoadState('missing')
-        return
+        if (!cancelled) setLoadState("missing");
+        return;
       }
       try {
-        const sess = await studyRepository.getSession(sessionId)
-        if (cancelled) return
+        const sess = await studyRepository.getSession(sessionId);
+        if (cancelled) return;
         if (!sess) {
-          setLoadState('missing')
-          return
+          setLoadState("missing");
+          return;
         }
         const [draft, attempts, customs] = await Promise.all([
           studyRepository.getDraft(sessionId),
           studyRepository.listSessionAttempts(sessionId),
           studyRepository.listCustomEntries(),
-        ])
+        ]);
         if (sess.queue.some((itemId) => !getStudyItemById(itemId, customs))) {
-          await loadFullLexicon()
+          await loadFullLexicon();
         }
-        if (cancelled) return
-        applyHydrated(sess, draft, attempts, customs)
+        if (cancelled) return;
+        applyHydrated(sess, draft, attempts, customs);
         void loadHskCatalog().then((catalog) => {
-          if (cancelled || !catalog) return
-          const meta = catalog.sets.find((s) => s.id === sess.setId)
-          if (meta) setHskSetMeta(meta)
-        })
+          if (cancelled || !catalog) return;
+          const meta = catalog.sets.find((s) => s.id === sess.setId);
+          if (meta) setHskSetMeta(meta);
+        });
       } catch {
-        if (!cancelled) setLoadState('error')
+        if (!cancelled) setLoadState("error");
       }
-    }
-    void run()
+    };
+    void run();
     return () => {
-      cancelled = true
-      clearAutoTimer()
-    }
+      cancelled = true;
+      clearAutoTimer();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionId])
+  }, [sessionId]);
 
   const queueCheckpoint = useCallback(
     (patch: {
-      attemptId?: string
-      itemId?: string
-      stage?: WritingStage
-      glyphIndex?: number
-      completedStrokes?: number
-      stageMistakes?: StageMistakes
-      hintCount?: number
-      usedReveal?: boolean
-      isRelearn?: boolean
-      triggerAttemptId?: string | null
+      attemptId?: string;
+      itemId?: string;
+      stage?: WritingStage;
+      glyphIndex?: number;
+      completedStrokes?: number;
+      stageMistakes?: StageMistakes;
+      hintCount?: number;
+      usedReveal?: boolean;
+      isRelearn?: boolean;
+      triggerAttemptId?: string | null;
     }) => {
-      if (!session || session.status === 'finished') return
-      checkpointChainRef.current = checkpointChainRef.current.then(async () => {
-        if (isCommittingRef.current) return
-        const res = await studyRepository.saveDraftCheckpoint({
-          sessionId: session.sessionId,
-          expectedRevision: revisionRef.current,
-          attemptId: patch.attemptId ?? activeAttemptId,
-          itemId: patch.itemId ?? session.queue[session.cursorIndex],
-          stage: patch.stage ?? interaction.stage,
-          glyphIndex: patch.glyphIndex ?? activeGlyphIndex,
-          completedStrokes: patch.completedStrokes ?? 0,
-          stageMistakes: patch.stageMistakes ?? stageMistakes,
-          hintCount: patch.hintCount ?? interaction.hintCount,
-          usedReveal: patch.usedReveal ?? interaction.usedReveal,
-          elapsedMs: Math.max(0, Date.now() - cardStartedAtRef.current),
-          isRelearn: patch.isRelearn ?? isRelearnCard,
-          triggerAttemptId: patch.triggerAttemptId ?? relearnTriggerId,
-        })
-        if (res.status === 'saved') {
-          revisionRef.current = res.revision
-        } else if (res.status === 'stale_revision') {
-          setStaleConflict(true)
-        }
-      })
+      if (!session || session.status === "finished") return;
+      checkpointChainRef.current = checkpointChainRef.current
+        .catch(() => undefined)
+        .then(async () => {
+          if (isCommittingRef.current) return;
+          const res = await studyRepository.saveDraftCheckpoint({
+            sessionId: session.sessionId,
+            expectedRevision: revisionRef.current,
+            attemptId: patch.attemptId ?? activeAttemptId,
+            itemId: patch.itemId ?? session.queue[session.cursorIndex],
+            stage: patch.stage ?? interaction.stage,
+            glyphIndex: patch.glyphIndex ?? activeGlyphIndex,
+            completedStrokes: patch.completedStrokes ?? 0,
+            stageMistakes: patch.stageMistakes ?? stageMistakes,
+            hintCount: patch.hintCount ?? interaction.hintCount,
+            usedReveal: patch.usedReveal ?? interaction.usedReveal,
+            elapsedMs: Math.max(0, Date.now() - cardStartedAtRef.current),
+            isRelearn: patch.isRelearn ?? isRelearnCard,
+            triggerAttemptId: patch.triggerAttemptId ?? relearnTriggerId,
+          });
+          if (res.status === "saved") {
+            revisionRef.current = res.revision;
+          } else if (res.status === "stale_revision") {
+            setStaleConflict(true);
+          }
+        });
     },
     [
       session,
@@ -319,40 +357,55 @@ export function StudySessionPage() {
       isRelearnCard,
       relearnTriggerId,
     ],
-  )
+  );
 
   const activeItemId = session
-    ? session.queue[Math.min(session.cursorIndex, Math.max(0, session.queue.length - 1))]
-    : undefined
-  const activeItem = activeItemId ? getStudyItemById(activeItemId, customEntries) : undefined
-  const activeGlyph = activeItem?.glyphs[activeGlyphIndex] ?? activeItem?.glyphs[0] ?? '一'
-  const glyphEntry = M2_CHAR_MAP[activeGlyph]
+    ? session.queue[
+        Math.min(session.cursorIndex, Math.max(0, session.queue.length - 1))
+      ]
+    : undefined;
+  const activeItem = activeItemId
+    ? getStudyItemById(activeItemId, customEntries)
+    : undefined;
+  const activeGlyph =
+    activeItem?.glyphs[activeGlyphIndex] ?? activeItem?.glyphs[0] ?? "一";
+  const glyphEntry = M2_CHAR_MAP[activeGlyph];
 
-  const display = useMemo(() => selectBoardDisplayState(interaction), [interaction])
-  const summaryStats = useMemo(() => computeStudySummary(committedAttempts), [committedAttempts])
+  const display = useMemo(
+    () => selectBoardDisplayState(interaction),
+    [interaction],
+  );
+  const summaryStats = useMemo(
+    () => computeStudySummary(committedAttempts),
+    [committedAttempts],
+  );
 
   const executeCommit = useCallback(
     async (payload: PendingCommit) => {
-      if (!session || isCommittingRef.current) return
-      isCommittingRef.current = true
-      setSaveError(null)
-      setInteraction((s) => ({ ...s, phase: 'committing' }))
+      if (!session || isCommittingRef.current) return;
+      isCommittingRef.current = true;
+      setSaveError(null);
+      setInteraction((s) => ({ ...s, phase: "committing" }));
 
       try {
-        const nextIndex = session.cursorIndex + 1
+        const nextIndex = session.cursorIndex + 1;
         const isLast =
-          session.mode === 'endless' ? false : nextIndex >= session.queue.length
+          session.mode === "endless"
+            ? false
+            : nextIndex >= session.queue.length;
         const nextItemId =
-          session.mode === 'endless'
+          session.mode === "endless"
             ? session.queue[nextIndex % session.queue.length]
             : isLast
               ? undefined
-              : session.queue[nextIndex]
+              : session.queue[nextIndex];
         const nextStage: WritingStage =
-          session.mode === 'practice' || session.mode === 'review' || session.mode === 'endless'
-            ? 'memory'
-            : 'trace'
-        const nextAttemptId = makeAttemptId()
+          session.mode === "practice" ||
+          session.mode === "review" ||
+          session.mode === "endless"
+            ? "memory"
+            : "trace";
+        const nextAttemptId = makeAttemptId();
 
         const result = await studyRepository.commitAttempt({
           sessionId: session.sessionId,
@@ -369,7 +422,7 @@ export function StudySessionPage() {
           inputEvidence: payload.inputEvidence,
           durationMs: payload.durationMs,
           timeZone: DEFAULT_STUDY_TIMEZONE,
-          isSelfCheck: interaction.writingMode === 'selfCheck',
+          isSelfCheck: interaction.writingMode === "selfCheck",
           isRelearn: payload.isRelearn,
           triggerAttemptId: payload.triggerAttemptId,
           nextCursor:
@@ -381,98 +434,103 @@ export function StudySessionPage() {
                   stage: nextStage,
                 },
           finishSession: isLast,
-        })
+        });
 
-        if (result.status === 'stale_revision') {
-          setStaleConflict(true)
-          setPendingCommit(payload)
-          setInteraction((s) => ({ ...s, phase: 'comparing' }))
-          return
+        if (result.status === "stale_revision") {
+          setStaleConflict(true);
+          setPendingCommit(payload);
+          setInteraction((s) => ({ ...s, phase: "comparing" }));
+          return;
         }
-        if (result.status === 'conflict') {
-          setSaveError(t('writing.status.staleSession'))
-          setInteraction((s) => ({ ...s, phase: 'complete' }))
-          return
+        if (result.status === "conflict") {
+          setSaveError(t("writing.status.staleSession"));
+          setInteraction((s) => ({ ...s, phase: "complete" }));
+          return;
         }
-        if (result.status === 'session_missing') {
-          setLoadState('missing')
-          return
+        if (result.status === "session_missing") {
+          setLoadState("missing");
+          return;
         }
 
-        if (result.status === 'committed') {
-          revisionRef.current = result.nextRevision
-          setCommittedAttempts((prev) => [...prev, result.record])
+        if (result.status === "committed") {
+          revisionRef.current = result.nextRevision;
+          setCommittedAttempts((prev) => [...prev, result.record]);
 
           // PR4 §4.4: Immediate single relearn pass inside session on Memory fail/reveal
           if (result.needsRelearnNow) {
-            const relearnId = `relearn-${payload.attemptId}`
-            cardStartedAtRef.current = Date.now()
-            setPendingCommit(null)
-            setActiveAttemptId(relearnId)
-            setActiveGlyphIndex(0)
-            setRestoredStartStroke(0)
-            setCompletedGlyphIndices([])
-            setMaxReachedStage('trace')
-            setIsRelearnCard(true)
-            setRelearnTriggerId(payload.attemptId)
-            setStageMistakes({ trace: 0, outline: 0, memory: 0 })
+            const relearnId = `relearn-${payload.attemptId}`;
+            cardStartedAtRef.current = Date.now();
+            setPendingCommit(null);
+            setActiveAttemptId(relearnId);
+            setActiveGlyphIndex(0);
+            setRestoredStartStroke(0);
+            setCompletedGlyphIndices([]);
+            setMaxReachedStage("trace");
+            setIsRelearnCard(true);
+            setRelearnTriggerId(payload.attemptId);
+            setStageMistakes({ trace: 0, outline: 0, memory: 0 });
             setInteraction((prev) =>
               createInitialInteractionState({
-                sessionMode: 'learn',
-                stage: 'trace',
-                writingMode: prev.writingMode === 'selfCheck' ? 'guidedNeat' : prev.writingMode,
+                sessionMode: "learn",
+                stage: "trace",
+                writingMode:
+                  prev.writingMode === "selfCheck"
+                    ? "guidedNeat"
+                    : prev.writingMode,
                 attemptId: relearnId,
                 generation: prev.generation + 1,
               }),
-            )
-            return
+            );
+            return;
           }
         }
 
-        setPendingCommit(null)
+        setPendingCommit(null);
 
         if (isLast) {
           setSession((prev) =>
-            prev ? { ...prev, status: 'finished', cursorIndex: prev.queue.length } : prev,
-          )
-          if (session.mode === 'tutorial') {
-            navigate('/sets', { replace: true })
+            prev
+              ? { ...prev, status: "finished", cursorIndex: prev.queue.length }
+              : prev,
+          );
+          if (session.mode === "tutorial") {
+            navigate("/sets", { replace: true });
           } else {
-            setSummaryOpen(true)
+            setSummaryOpen(true);
           }
-          return
+          return;
         }
 
         const nextMode: WritingMode =
-          session.mode === 'practice' ||
-          session.mode === 'review' ||
-          session.mode === 'endless' ||
-          nextStage === 'memory'
+          session.mode === "practice" ||
+          session.mode === "review" ||
+          session.mode === "endless" ||
+          nextStage === "memory"
             ? prefs.writingMode
-            : prefs.writingMode === 'selfCheck'
-              ? 'guidedNeat'
-              : prefs.writingMode
+            : prefs.writingMode === "selfCheck"
+              ? "guidedNeat"
+              : prefs.writingMode;
 
-        cardStartedAtRef.current = Date.now()
+        cardStartedAtRef.current = Date.now();
         setSession((prev) =>
           prev
             ? {
                 ...prev,
                 cursorIndex:
-                  prev.mode === 'endless'
+                  prev.mode === "endless"
                     ? (prev.cursorIndex + 1) % prev.queue.length
                     : nextIndex,
               }
             : prev,
-        )
-        setActiveAttemptId(nextAttemptId)
-        setActiveGlyphIndex(0)
-        setRestoredStartStroke(0)
-        setCompletedGlyphIndices([])
-        setMaxReachedStage(nextStage)
-        setIsRelearnCard(false)
-        setRelearnTriggerId(null)
-        setStageMistakes({ trace: 0, outline: 0, memory: 0 })
+        );
+        setActiveAttemptId(nextAttemptId);
+        setActiveGlyphIndex(0);
+        setRestoredStartStroke(0);
+        setCompletedGlyphIndices([]);
+        setMaxReachedStage(nextStage);
+        setIsRelearnCard(false);
+        setRelearnTriggerId(null);
+        setStageMistakes({ trace: 0, outline: 0, memory: 0 });
         setInteraction((prev) =>
           createInitialInteractionState({
             sessionMode: session.mode,
@@ -481,43 +539,45 @@ export function StudySessionPage() {
             attemptId: nextAttemptId,
             generation: prev.generation + 1,
           }),
-        )
+        );
       } catch {
-        setPendingCommit(payload)
-        setSaveError(t('writing.status.saveError'))
-        setInteraction((s) => ({ ...s, phase: 'comparing' }))
+        setPendingCommit(payload);
+        setSaveError(t("writing.status.saveError"));
+        setInteraction((s) => ({ ...s, phase: "comparing" }));
       } finally {
-        isCommittingRef.current = false
+        isCommittingRef.current = false;
       }
     },
     [session, interaction.writingMode, navigate, prefs.writingMode, t],
-  )
+  );
 
   const handleGrade = useCallback(
     (verdict: GradeVerdict) => {
-      if (!session || !activeItem) return
+      if (!session || !activeItem) return;
       const guard = canCommitGrade({
         state: interaction,
         attemptId: activeAttemptId,
         verdict,
         engineCompleted: interaction.engineCompleted,
-      })
-      if (!guard.allowed) return
+      });
+      if (!guard.allowed) return;
 
       const payload: PendingCommit = {
         attemptId: activeAttemptId,
         itemId: activeItem.id,
         verdict,
         inputEvidence:
-          verdict === 'forgot'
-            ? 'none'
+          verdict === "forgot"
+            ? "none"
             : deriveInputEvidence(interaction, interaction.engineCompleted),
         durationMs: Math.max(0, Date.now() - cardStartedAtRef.current),
         stageMistakes,
         hintCount: interaction.hintCount,
         usedReveal: interaction.usedReveal,
         roundsCompleted:
-          session.mode === 'practice' || session.mode === 'review' || session.mode === 'endless'
+          session.mode === "practice" ||
+          session.mode === "review" ||
+          session.mode === "endless"
             ? isRelearnCard
               ? 3
               : 1
@@ -525,87 +585,117 @@ export function StudySessionPage() {
         glyphs: activeItem.glyphs,
         isRelearn: isRelearnCard,
         triggerAttemptId: relearnTriggerId,
-      }
-      void executeCommit(payload)
+      };
+      void executeCommit(payload);
     },
-    [session, activeItem, interaction, activeAttemptId, stageMistakes, isRelearnCard, relearnTriggerId, executeCommit],
-  )
+    [
+      session,
+      activeItem,
+      interaction,
+      activeAttemptId,
+      stageMistakes,
+      isRelearnCard,
+      relearnTriggerId,
+      executeCommit,
+    ],
+  );
 
   const advanceWithinCard = useCallback(
     (completedGen: number) => {
-      if (!session || !activeItem) return
-      if (completedGen !== interaction.generation) return
+      if (!session || !activeItem) return;
+      if (completedGen !== interaction.generation) return;
 
-      const nextGlyph = activeGlyphIndex + 1
+      const nextGlyph = activeGlyphIndex + 1;
       if (nextGlyph < activeItem.glyphs.length) {
         setCompletedGlyphIndices((prev) =>
           prev.includes(activeGlyphIndex) ? prev : [...prev, activeGlyphIndex],
-        )
-        setActiveGlyphIndex(nextGlyph)
-        setRestoredStartStroke(0)
+        );
+        setActiveGlyphIndex(nextGlyph);
+        setRestoredStartStroke(0);
         setInteraction((prev) => ({
           ...prev,
-          phase: 'drawing',
-          reveal: 'none',
+          phase: "drawing",
+          reveal: "none",
           acceptedInkCount: 0,
           engineCompleted: false,
           generation: prev.generation + 1,
-        }))
-        queueCheckpoint({ glyphIndex: nextGlyph, completedStrokes: 0 })
-        return
+        }));
+        queueCheckpoint({ glyphIndex: nextGlyph, completedStrokes: 0 });
+        return;
       }
 
-      const nextStage = nextStageIndex(interaction.stage)
-      if (nextStage && (isRelearnCard || (session.mode !== 'practice' && session.mode !== 'review' && session.mode !== 'endless'))) {
-        const curMaxIdx = STAGE_ORDER.indexOf(maxReachedStage)
-        const nextIdx = STAGE_ORDER.indexOf(nextStage)
+      const nextStage = nextStageIndex(interaction.stage);
+      if (
+        nextStage &&
+        (isRelearnCard ||
+          (session.mode !== "practice" &&
+            session.mode !== "review" &&
+            session.mode !== "endless"))
+      ) {
+        const curMaxIdx = STAGE_ORDER.indexOf(maxReachedStage);
+        const nextIdx = STAGE_ORDER.indexOf(nextStage);
         if (nextIdx > curMaxIdx) {
-          setMaxReachedStage(nextStage)
+          setMaxReachedStage(nextStage);
         }
-        setActiveGlyphIndex(0)
-        setRestoredStartStroke(0)
-        setCompletedGlyphIndices([])
+        setActiveGlyphIndex(0);
+        setRestoredStartStroke(0);
+        setCompletedGlyphIndices([]);
         const nextWritingMode: WritingMode =
-          nextStage === 'memory'
+          nextStage === "memory"
             ? interaction.writingMode
-            : interaction.writingMode === 'selfCheck'
-              ? 'guidedNeat'
-              : interaction.writingMode
+            : interaction.writingMode === "selfCheck"
+              ? "guidedNeat"
+              : interaction.writingMode;
 
         setInteraction((prev) => ({
           ...prev,
           stage: nextStage,
           writingMode: nextWritingMode,
-          phase: 'drawing',
-          reveal: 'none',
+          phase: "drawing",
+          reveal: "none",
           acceptedInkCount: 0,
           engineCompleted: false,
           generation: prev.generation + 1,
-        }))
-        queueCheckpoint({ stage: nextStage, glyphIndex: 0, completedStrokes: 0 })
+        }));
+        queueCheckpoint({
+          stage: nextStage,
+          glyphIndex: 0,
+          completedStrokes: 0,
+        });
       }
     },
-    [session, activeItem, interaction, activeGlyphIndex, isRelearnCard, maxReachedStage, queueCheckpoint],
-  )
+    [
+      session,
+      activeItem,
+      interaction,
+      activeGlyphIndex,
+      isRelearnCard,
+      maxReachedStage,
+      queueCheckpoint,
+    ],
+  );
 
   const handleEngineCompleted = useCallback(
     (gen: number) => {
-      if (!session || !activeItem) return
-      if (gen !== interaction.generation) return
+      if (!session || !activeItem) return;
+      if (gen !== interaction.generation) return;
 
-      const isFinalGlyphOfStage = activeGlyphIndex >= activeItem.glyphs.length - 1
+      const isFinalGlyphOfStage =
+        activeGlyphIndex >= activeItem.glyphs.length - 1;
       const isFinalStageOfCard =
-        interaction.stage === 'memory' ||
+        interaction.stage === "memory" ||
         (!isRelearnCard &&
-          (session.mode === 'practice' || session.mode === 'review' || session.mode === 'endless'))
+          (session.mode === "practice" ||
+            session.mode === "review" ||
+            session.mode === "endless"));
 
       setInteraction((prev) => ({
         ...prev,
         engineCompleted: true,
-        phase: 'comparing',
-      }))
+        phase: "comparing",
+      }));
 
-      const effectiveMode = isRelearnCard ? 'learn' : session.mode
+      const effectiveMode = isRelearnCard ? "learn" : session.mode;
       if (
         shouldAutoAdvanceStageOnComplete({
           sessionMode: effectiveMode,
@@ -614,30 +704,32 @@ export function StudySessionPage() {
         }) ||
         !isFinalGlyphOfStage
       ) {
-        clearAutoTimer()
+        clearAutoTimer();
         autoAdvanceTimerRef.current = window.setTimeout(() => {
-          advanceWithinCard(gen)
-        }, 460)
-        return
+          advanceWithinCard(gen);
+        }, 460);
+        return;
       }
 
       if (
         isFinalStageOfCard &&
         prefs.autoAdvance &&
-        interaction.writingMode !== 'selfCheck' &&
+        interaction.writingMode !== "selfCheck" &&
         !interaction.usedReveal
       ) {
         const payload: PendingCommit = {
           attemptId: activeAttemptId,
           itemId: activeItem.id,
-          verdict: 'correct',
-          inputEvidence: 'engine_complete',
+          verdict: "correct",
+          inputEvidence: "engine_complete",
           durationMs: Math.max(0, Date.now() - cardStartedAtRef.current),
           stageMistakes,
           hintCount: interaction.hintCount,
           usedReveal: false,
           roundsCompleted:
-            session.mode === 'practice' || session.mode === 'review' || session.mode === 'endless'
+            session.mode === "practice" ||
+            session.mode === "review" ||
+            session.mode === "endless"
               ? isRelearnCard
                 ? 3
                 : 1
@@ -645,11 +737,11 @@ export function StudySessionPage() {
           glyphs: activeItem.glyphs,
           isRelearn: isRelearnCard,
           triggerAttemptId: relearnTriggerId,
-        }
-        clearAutoTimer()
+        };
+        clearAutoTimer();
         autoAdvanceTimerRef.current = window.setTimeout(() => {
-          void executeCommit(payload)
-        }, 450)
+          void executeCommit(payload);
+        }, 450);
       }
     },
     [
@@ -666,177 +758,218 @@ export function StudySessionPage() {
       clearAutoTimer,
       executeCommit,
     ],
-  )
+  );
 
   const handleStrokeEvent = useCallback(
     (evt: {
-      generation: number
-      kind: 'correct' | 'mistake' | 'backwards' | 'autoHint' | 'hint' | 'blocked'
-      strokeIndex?: number
+      generation: number;
+      kind:
+        "correct" | "mistake" | "backwards" | "autoHint" | "hint" | "blocked";
+      strokeIndex?: number;
     }) => {
-      if (evt.generation !== interaction.generation) return
-      if (evt.kind === 'mistake' || evt.kind === 'backwards') {
+      if (evt.generation !== interaction.generation) return;
+      if (evt.kind === "mistake" || evt.kind === "backwards") {
         const nextMistakes: StageMistakes = {
           ...stageMistakes,
           [interaction.stage]: stageMistakes[interaction.stage] + 1,
-        }
-        setStageMistakes(nextMistakes)
-        setInteraction((prev) => ({ ...prev, mistakeCount: prev.mistakeCount + 1 }))
-        queueCheckpoint({ stageMistakes: nextMistakes })
-      } else if (evt.kind === 'hint' || evt.kind === 'autoHint') {
-        const nextHint = interaction.hintCount + 1
-        setInteraction((prev) => ({ ...prev, hintCount: nextHint }))
-        queueCheckpoint({ hintCount: nextHint })
-      } else if (evt.kind === 'correct' && evt.strokeIndex !== undefined) {
-        queueCheckpoint({ completedStrokes: evt.strokeIndex + 1 })
+        };
+        setStageMistakes(nextMistakes);
+        setInteraction((prev) => ({
+          ...prev,
+          mistakeCount: prev.mistakeCount + 1,
+        }));
+        queueCheckpoint({ stageMistakes: nextMistakes });
+      } else if (evt.kind === "hint" || evt.kind === "autoHint") {
+        const nextHint = interaction.hintCount + 1;
+        setInteraction((prev) => ({ ...prev, hintCount: nextHint }));
+        queueCheckpoint({ hintCount: nextHint });
+      } else if (evt.kind === "correct" && evt.strokeIndex !== undefined) {
+        queueCheckpoint({ completedStrokes: evt.strokeIndex + 1 });
       }
     },
-    [interaction.generation, interaction.stage, interaction.hintCount, stageMistakes, queueCheckpoint],
-  )
+    [
+      interaction.generation,
+      interaction.stage,
+      interaction.hintCount,
+      stageMistakes,
+      queueCheckpoint,
+    ],
+  );
 
   const handleRequestModeChange = useCallback(
     (nextMode: WritingMode) => {
-      const res = transitionOnModeChange(interaction, nextMode, false)
+      const res = transitionOnModeChange(interaction, nextMode, false);
       if (res.needsConfirm) {
-        setPendingModeConfirm(nextMode)
-        return
+        setPendingModeConfirm(nextMode);
+        return;
       }
-      prefs.setWritingMode(nextMode)
-      setInteraction(res.nextState)
+      prefs.setWritingMode(nextMode);
+      setInteraction(res.nextState);
     },
     [interaction, prefs],
-  )
+  );
 
   const handleConfirmModeChange = useCallback(() => {
-    if (!pendingModeConfirm) return
-    const res = transitionOnModeChange(interaction, pendingModeConfirm, true)
-    prefs.setWritingMode(pendingModeConfirm)
-    setInteraction(res.nextState)
-    setPendingModeConfirm(null)
-    setSettingsOpen(false)
-  }, [pendingModeConfirm, interaction, prefs])
+    if (!pendingModeConfirm) return;
+    const res = transitionOnModeChange(interaction, pendingModeConfirm, true);
+    prefs.setWritingMode(pendingModeConfirm);
+    setInteraction(res.nextState);
+    setPendingModeConfirm(null);
+    setSettingsOpen(false);
+  }, [pendingModeConfirm, interaction, prefs]);
 
   const handleSelectStage = useCallback(
     (targetStage: WritingStage) => {
-      clearAutoTimer()
-      setActiveGlyphIndex(0)
-      setRestoredStartStroke(0)
-      setCompletedGlyphIndices([])
+      clearAutoTimer();
+      setActiveGlyphIndex(0);
+      setRestoredStartStroke(0);
+      setCompletedGlyphIndices([]);
       setInteraction((prev) => ({
         ...prev,
         stage: targetStage,
         writingMode:
-          targetStage === 'memory' || prev.writingMode !== 'selfCheck'
+          targetStage === "memory" || prev.writingMode !== "selfCheck"
             ? prev.writingMode
-            : 'guidedNeat',
-        phase: 'drawing',
-        reveal: 'none',
+            : "guidedNeat",
+        phase: "drawing",
+        reveal: "none",
         acceptedInkCount: 0,
         engineCompleted: false,
         generation: prev.generation + 1,
-      }))
-      queueCheckpoint({ stage: targetStage, glyphIndex: 0, completedStrokes: 0 })
+      }));
+      queueCheckpoint({
+        stage: targetStage,
+        glyphIndex: 0,
+        completedStrokes: 0,
+      });
     },
     [clearAutoTimer, queueCheckpoint],
-  )
+  );
 
   const handleToggleReveal = useCallback(() => {
     setInteraction((prev) => {
-      const nextReveal = prev.reveal === 'full' ? 'none' : 'full'
-      const nextUsedReveal = prev.usedReveal || nextReveal === 'full'
+      const nextReveal = prev.reveal === "full" ? "none" : "full";
+      const nextUsedReveal = prev.usedReveal || nextReveal === "full";
       if (nextUsedReveal && !prev.usedReveal) {
-        queueCheckpoint({ usedReveal: true })
+        queueCheckpoint({ usedReveal: true });
       }
       return {
         ...prev,
         reveal: nextReveal,
         usedReveal: nextUsedReveal,
-      }
-    })
-  }, [queueCheckpoint])
+      };
+    });
+  }, [queueCheckpoint]);
 
   const handleCheck = useCallback(() => {
-    if (interaction.writingMode !== 'selfCheck' || interaction.acceptedInkCount <= 0) return
+    if (
+      interaction.writingMode !== "selfCheck" ||
+      interaction.acceptedInkCount <= 0
+    )
+      return;
     setInteraction((prev) => ({
       ...prev,
-      phase: 'comparing',
-      reveal: 'full',
+      phase: "comparing",
+      reveal: "full",
       usedReveal: true,
-    }))
-    queueCheckpoint({ usedReveal: true })
-  }, [interaction.writingMode, interaction.acceptedInkCount, queueCheckpoint])
+    }));
+    queueCheckpoint({ usedReveal: true });
+  }, [interaction.writingMode, interaction.acceptedInkCount, queueCheckpoint]);
 
   const handleBack = useCallback(() => {
     if (committedAttempts.length > 0 && !summaryOpen) {
-      setSummaryOpen(true)
-      return
+      setSummaryOpen(true);
+      return;
     }
-    navigate(returnTo ?? (session?.mode === 'tutorial' || session?.mode === 'review' || session?.mode === 'endless' ? '/home' : '/sets'))
-  }, [committedAttempts.length, summaryOpen, navigate, session?.mode])
+    navigate(
+      returnTo ??
+        (session?.mode === "tutorial" ||
+        session?.mode === "review" ||
+        session?.mode === "endless"
+          ? "/home"
+          : "/sets"),
+    );
+  }, [
+    committedAttempts.length,
+    summaryOpen,
+    navigate,
+    returnTo,
+    session?.mode,
+  ]);
 
   const handleFinishSession = useCallback(async () => {
-    if (session && session.status !== 'finished') {
-      await studyRepository.finishSession(session.sessionId)
+    if (session && session.status !== "finished") {
+      await studyRepository.finishSession(session.sessionId);
     }
-    setSummaryOpen(false)
-    navigate(returnTo ?? (session?.mode === 'tutorial' ? '/sets' : '/home'))
-  }, [session, navigate])
+    setSummaryOpen(false);
+    navigate(returnTo ?? (session?.mode === "tutorial" ? "/sets" : "/home"));
+  }, [session, navigate, returnTo]);
 
   const handleStrokeDataLoaded = useCallback((_data: CharacterStrokeData) => {
     // Verified locally
-  }, [])
+  }, []);
 
   useEffect(() => {
-    if (!menuOpen) return
+    if (!menuOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [menuOpen])
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
-  if (loadState === 'loading') {
+  if (loadState === "loading") {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-[var(--qz-bg)] text-[14px] text-[var(--qz-text-secondary)]">
-        {t('progress.loading')}
+        {t("progress.loading")}
       </div>
-    )
+    );
   }
 
-  if (loadState === 'missing' || loadState === 'error' || !session || !activeItem) {
+  if (
+    loadState === "missing" ||
+    loadState === "error" ||
+    !session ||
+    !activeItem
+  ) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-[var(--qz-bg)] p-4">
         <Card className="w-full max-w-[360px] space-y-3 text-center">
-          <h1 className="text-[19px] font-bold">{t('writing.invalidSessionTitle')}</h1>
+          <h1 className="text-[19px] font-bold">
+            {t("writing.invalidSessionTitle")}
+          </h1>
           <p className="text-[14px] text-[var(--qz-text-secondary)]">
-            {t('writing.invalidSessionDesc')}
+            {t("writing.invalidSessionDesc")}
           </p>
-          <Button variant="primary" onClick={() => navigate('/home')}>
-            {t('writing.backHome')}
+          <Button variant="primary" onClick={() => navigate("/home")}>
+            {t("writing.backHome")}
           </Button>
         </Card>
       </div>
-    )
+    );
   }
 
-  const studySet = STUDY_SETS.find((s) => s.id === session.setId)
+  const studySet = STUDY_SETS.find((s) => s.id === session.setId);
   const modeHeaderMap: Record<string, string> = {
     review: `Ôn tập (${Math.min(session.cursorIndex + 1, session.queue.length)}/${session.queue.length})`,
     endless: `Luyện tự do (${committedAttempts.length + 1}/∞)`,
-  }
-  const setLabel = i18n.language === 'en'
-    ? (studySet?.titleEn ?? hskSetMeta?.titleEn)
-    : (studySet?.titleVi ?? hskSetMeta?.titleVi)
+  };
+  const setLabel =
+    i18n.language === "en"
+      ? (studySet?.titleEn ?? hskSetMeta?.titleEn)
+      : (studySet?.titleVi ?? hskSetMeta?.titleVi);
   const headerTitle = isRelearnCard
-    ? 'Học lại'
+    ? "Học lại"
     : (modeHeaderMap[session.mode] ??
-      `${setLabel ?? 'MíngQuán'} (${Math.min(session.cursorIndex + 1, session.queue.length)}/${session.queue.length})`)
+      `${setLabel ?? "MíngQuán"} (${Math.min(session.cursorIndex + 1, session.queue.length)}/${session.queue.length})`);
   const showComponents =
-    prefs.showComponents && !display.hideAnswerInChrome && Boolean(glyphEntry?.components?.length)
+    prefs.showComponents &&
+    !display.hideAnswerInChrome &&
+    Boolean(glyphEntry?.components?.length);
   const allowedModes = getAllowedWritingModes(
-    isRelearnCard ? 'learn' : session.mode,
+    isRelearnCard ? "learn" : session.mode,
     interaction.stage,
-  )
+  );
 
   return (
     <SessionShell
@@ -844,7 +977,7 @@ export function StudySessionPage() {
       subtitleSlot={
         isRelearnCard || shouldShowStageDots(session.mode) ? (
           <StageIndicator
-            sessionMode={isRelearnCard ? 'learn' : session.mode}
+            sessionMode={isRelearnCard ? "learn" : session.mode}
             stage={interaction.stage}
             maxReachedStage={maxReachedStage}
             onSelectStage={handleSelectStage}
@@ -856,7 +989,11 @@ export function StudySessionPage() {
       onOpenSettings={() => setSettingsOpen(true)}
     >
       {menuOpen && (
-        <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} role="presentation">
+        <div
+          className="fixed inset-0 z-40"
+          onClick={() => setMenuOpen(false)}
+          role="presentation"
+        >
           <div
             className="absolute right-12 top-12 w-56 rounded-[16px] border border-[var(--qz-border)] bg-[var(--qz-surface)] p-1.5"
             role="menu"
@@ -867,70 +1004,72 @@ export function StudySessionPage() {
               role="menuitem"
               className="flex min-h-[44px] w-full cursor-pointer items-center gap-2 rounded-[10px] px-3 text-left text-[14px] hover:bg-[var(--qz-surface-muted)]"
               onClick={() => {
-                boardRef.current?.animate()
-                setMenuOpen(false)
+                boardRef.current?.animate();
+                setMenuOpen(false);
               }}
             >
               <Play size={16} />
-              <span>{t('writing.menu.animate')}</span>
+              <span>{t("writing.menu.animate")}</span>
             </button>
             <button
               type="button"
               role="menuitem"
               className="flex min-h-[44px] w-full cursor-pointer items-center gap-2 rounded-[10px] px-3 text-left text-[14px] hover:bg-[var(--qz-surface-muted)]"
               onClick={() => {
-                setRestoredStartStroke(0)
-                boardRef.current?.erase()
-                setMenuOpen(false)
+                setRestoredStartStroke(0);
+                boardRef.current?.erase();
+                setMenuOpen(false);
               }}
             >
               <RotateCcw size={16} />
-              <span>{t('writing.menu.restartStage')}</span>
+              <span>{t("writing.menu.restartStage")}</span>
             </button>
-            {(session.mode === 'learn' || session.mode === 'tutorial') && (
+            {(session.mode === "learn" || session.mode === "tutorial") && (
               <button
                 type="button"
                 role="menuitem"
                 className="flex min-h-[44px] w-full cursor-pointer items-center gap-2 rounded-[10px] px-3 text-left text-[14px] hover:bg-[var(--qz-surface-muted)]"
                 onClick={() => {
-                  setMenuOpen(false)
-                  setConfirmKnownOpen(true)
+                  setMenuOpen(false);
+                  setConfirmKnownOpen(true);
                 }}
               >
                 <Check size={16} />
                 <span>Tôi đã biết chữ này</span>
               </button>
             )}
-            <button
-              type="button"
-              role="menuitem"
-              className="flex min-h-[44px] w-full cursor-pointer items-center gap-2 rounded-[10px] px-3 text-left text-[14px] text-[var(--qz-error)] hover:bg-[var(--qz-surface-muted)]"
-              onClick={() => {
-                setMenuOpen(false)
-                handleGrade('forgot')
-              }}
-            >
-              <AlertCircle size={16} />
-              <span>{t('writing.menu.forgot')}</span>
-            </button>
           </div>
         </div>
       )}
 
       {staleConflict && (
-        <div className={`${styles.bannerBox} ${styles.bannerWarn}`} role="alert">
-          <span>{t('writing.status.staleSession')}</span>
-          <Button size="sm" variant="secondary" onClick={() => void reloadSessionNow()}>
-            {t('writing.status.reloadSession')}
+        <div
+          className={`${styles.bannerBox} ${styles.bannerWarn}`}
+          role="alert"
+        >
+          <span>{t("writing.status.staleSession")}</span>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => void reloadSessionNow()}
+          >
+            {t("writing.status.reloadSession")}
           </Button>
         </div>
       )}
 
       {saveError && pendingCommit && (
-        <div className={`${styles.bannerBox} ${styles.bannerError}`} role="alert">
+        <div
+          className={`${styles.bannerBox} ${styles.bannerError}`}
+          role="alert"
+        >
           <span>{saveError}</span>
-          <Button size="sm" variant="primary" onClick={() => void executeCommit(pendingCommit)}>
-            {t('writing.status.retrySave')}
+          <Button
+            size="sm"
+            variant="primary"
+            onClick={() => void executeCommit(pendingCommit)}
+          >
+            {t("writing.status.retrySave")}
           </Button>
         </div>
       )}
@@ -950,7 +1089,9 @@ export function StudySessionPage() {
             onEditMeaning={() => setEditDefOpen(true)}
             onSpeak={() =>
               speakChinese(
-                session.script === 'traditional' ? activeItem.traditional : activeItem.simplified,
+                session.script === "traditional"
+                  ? activeItem.traditional
+                  : activeItem.simplified,
                 session.script,
               )
             }
@@ -976,7 +1117,7 @@ export function StudySessionPage() {
               setInteraction((prev) => ({
                 ...prev,
                 acceptedInkCount: count,
-                phase: count === 0 ? 'drawing' : prev.phase,
+                phase: count === 0 ? "drawing" : prev.phase,
               }))
             }
             onEngineCompleted={handleEngineCompleted}
@@ -997,11 +1138,15 @@ export function StudySessionPage() {
               showMeaning={prefs.showMeaning}
               showHanViet={prefs.showHanViet}
               isCurrentCompleted={display.showCheckmarkBadge}
-              customMeaning={customMeaningMap.get(`lex-${activeItem.simplified}`)}
+              customMeaning={customMeaningMap.get(
+                `lex-${activeItem.simplified}`,
+              )}
               onEditMeaning={() => setEditDefOpen(true)}
               onSpeak={() =>
                 speakChinese(
-                  session.script === 'traditional' ? activeItem.traditional : activeItem.simplified,
+                  session.script === "traditional"
+                    ? activeItem.traditional
+                    : activeItem.simplified,
                   session.script,
                 )
               }
@@ -1010,19 +1155,21 @@ export function StudySessionPage() {
 
           <WritingToolbar
             display={display}
-            canErase={interaction.acceptedInkCount > 0 || display.showCheckmarkBadge}
-            isCommitting={interaction.phase === 'committing'}
+            canErase={
+              interaction.acceptedInkCount > 0 || display.showCheckmarkBadge
+            }
+            isCommitting={interaction.phase === "committing"}
             onErase={() => {
-              clearAutoTimer()
-              setRestoredStartStroke(0)
-              boardRef.current?.erase()
+              clearAutoTimer();
+              setRestoredStartStroke(0);
+              boardRef.current?.erase();
               setInteraction((prev) => ({
                 ...prev,
-                phase: 'drawing',
-                reveal: 'none',
+                phase: "drawing",
+                reveal: "none",
                 acceptedInkCount: 0,
                 engineCompleted: false,
-              }))
+              }));
             }}
             onHint={() => boardRef.current?.hint()}
             onCheck={handleCheck}
@@ -1034,29 +1181,22 @@ export function StudySessionPage() {
             {showComponents && glyphEntry?.components ? (
               <>
                 <span className={styles.componentChip}>
-                  <span>{t('writing.radicalLabel')}:</span>
-                  <span className={styles.componentGlyph}>{glyphEntry.radical}</span>
+                  <span>{t("writing.radicalLabel")}:</span>
+                  <span className={styles.componentGlyph}>
+                    {glyphEntry.radical}
+                  </span>
                   <span>({glyphEntry.radicalNameVi})</span>
                 </span>
                 {glyphEntry.components.map((c, idx) => (
                   <span key={idx} className={styles.componentChip}>
                     <span className={styles.componentGlyph}>{c.symbol}</span>
-                    <span>- {i18n.language === 'en' ? c.meaningEn : c.meaningVi}</span>
+                    <span>
+                      - {i18n.language === "en" ? c.meaningEn : c.meaningVi}
+                    </span>
                   </span>
                 ))}
               </>
-            ) : (
-              interaction.stage === 'memory' && (
-                <button
-                  type="button"
-                  onClick={() => handleGrade('forgot')}
-                  className="inline-flex cursor-pointer items-center gap-1 text-[12px] text-[var(--qz-text-secondary)] underline underline-offset-2 hover:text-[var(--qz-text)]"
-                >
-                  <HelpCircle size={13} />
-                  <span>{t('writing.tools.forgot')}</span>
-                </button>
-              )
-            )}
+            ) : null}
           </div>
         </div>
       </div>
@@ -1071,10 +1211,10 @@ export function StudySessionPage() {
 
       <ConfirmDialog
         open={pendingModeConfirm !== null}
-        title={t('writing.modeConfirm.title')}
-        description={t('writing.modeConfirm.description')}
-        cancelLabel={t('writing.modeConfirm.cancel')}
-        confirmLabel={t('writing.modeConfirm.confirm')}
+        title={t("writing.modeConfirm.title")}
+        description={t("writing.modeConfirm.description")}
+        cancelLabel={t("writing.modeConfirm.cancel")}
+        confirmLabel={t("writing.modeConfirm.confirm")}
         onCancel={() => setPendingModeConfirm(null)}
         onConfirm={handleConfirmModeChange}
       />
@@ -1087,18 +1227,18 @@ export function StudySessionPage() {
         confirmLabel="Xác nhận"
         onCancel={() => setConfirmKnownOpen(false)}
         onConfirm={async () => {
-          setConfirmKnownOpen(false)
-          if (!activeItem || !session) return
+          setConfirmKnownOpen(false);
+          if (!activeItem || !session) return;
           await studyRepository.declareKnownBatch({
             itemIds: [activeItem.id],
             script: session.script,
-          })
-          const nextIdx = session.cursorIndex + 1
+          });
+          const nextIdx = session.cursorIndex + 1;
           if (nextIdx >= session.queue.length) {
-            await handleFinishSession()
+            await handleFinishSession();
           } else {
-            await studyRepository.finishSession(session.sessionId)
-            navigate('/sets')
+            await studyRepository.finishSession(session.sessionId);
+            navigate("/sets");
           }
         }}
       />
@@ -1107,24 +1247,26 @@ export function StudySessionPage() {
         open={editDefOpen}
         title={activeItem.simplified}
         defaultMeaning={activeItem.meaningVi || activeItem.meaningEn}
-        initialValue={customMeaningMap.get(`lex-${activeItem.simplified}`) ?? ''}
+        initialValue={
+          customMeaningMap.get(`lex-${activeItem.simplified}`) ?? ""
+        }
         onClose={() => setEditDefOpen(false)}
         onSave={async (val) => {
-          const entryId = `lex-${activeItem.simplified}`
-          const next = new Map(customMeaningMap)
+          const entryId = `lex-${activeItem.simplified}`;
+          const next = new Map(customMeaningMap);
           if (!val) {
-            await studyRepository.deleteOverride(entryId, 'vi')
-            next.delete(entryId)
+            await studyRepository.deleteOverride(entryId, "vi");
+            next.delete(entryId);
           } else {
             await studyRepository.saveOverride({
               entryId,
-              locale: 'vi',
+              locale: "vi",
               customMeaning: val,
               updatedAt: Date.now(),
-            })
-            next.set(entryId, val)
+            });
+            next.set(entryId, val);
           }
-          setCustomMeaningMap(next)
+          setCustomMeaningMap(next);
         }}
       />
 
@@ -1138,10 +1280,13 @@ export function StudySessionPage() {
         forgotCount={summaryStats.forgotCount}
         totalMistakes={summaryStats.totalMistakes}
         totalDurationMs={summaryStats.totalDurationMs}
-        hasUnfinishedCard={session.cursorIndex < session.queue.length && session.mode !== 'endless'}
+        hasUnfinishedCard={
+          session.cursorIndex < session.queue.length &&
+          session.mode !== "endless"
+        }
         onClose={() => setSummaryOpen(false)}
         onDone={() => void handleFinishSession()}
       />
     </SessionShell>
-  )
+  );
 }

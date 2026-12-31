@@ -7,17 +7,75 @@ import {
   History,
   MessageSquare,
   X,
-} from 'lucide-react'
-import { useEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
-import { usePreferencesStore } from '../../core/preferences/preferencesStore'
-import { registerOverlay } from '../ui/overlayStack'
+  type LucideIcon,
+} from "lucide-react";
+import { useEffect, useRef } from "react";
+import { Link, NavLink } from "react-router-dom";
+import { usePreferencesStore } from "../../core/preferences/preferencesStore";
+import { cn } from "../../utils/cn";
+import { IconButton } from "../ui/IconButton";
+import { ListSection } from "../ui/SettingsRows";
+import { registerOverlay } from "../ui/overlayStack";
 
 export interface ProfileDrawerProps {
-  open: boolean
-  onClose: () => void
-  onInstallApp?: () => void
-  canInstallApp?: boolean
+  open: boolean;
+  onClose: () => void;
+  onInstallApp?: () => void;
+  canInstallApp?: boolean;
+}
+
+interface DrawerItemProps {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+  onClick: () => void;
+}
+
+function DrawerItem({ to, label, icon: Icon, onClick }: DrawerItemProps) {
+  return (
+    <NavLink
+      to={to}
+      onClick={onClick}
+      className={({ isActive }) =>
+        cn(
+          "flex min-h-12 items-center gap-3 rounded-[12px] px-3 text-[14.5px] font-medium no-underline transition-colors",
+          isActive
+            ? "bg-[var(--qz-surface-muted)] text-[var(--qz-text)]"
+            : "text-[var(--qz-text)] hover:bg-[var(--qz-surface-muted)]",
+        )
+      }
+    >
+      <Icon
+        size={19}
+        strokeWidth={1.9}
+        className="shrink-0 text-[var(--qz-text-secondary)]"
+      />
+      <span className="min-w-0 flex-1">{label}</span>
+      <ChevronRight
+        size={16}
+        className="shrink-0 text-[var(--qz-text-secondary)]"
+      />
+    </NavLink>
+  );
+}
+
+function DrawerSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section>
+      <h2 className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--qz-text-secondary)]">
+        {title}
+      </h2>
+      <ListSection>
+        <div className="space-y-0.5 p-1">{children}</div>
+      </ListSection>
+    </section>
+  );
 }
 
 export function ProfileDrawer({
@@ -26,23 +84,23 @@ export function ProfileDrawer({
   onInstallApp,
   canInstallApp = false,
 }: ProfileDrawerProps) {
-  const displayName = usePreferencesStore((s) => s.profileDisplayName)
-  const avatarDataUrl = usePreferencesStore((s) => s.profileAvatarDataUrl)
-  const onCloseRef = useRef(onClose)
+  const displayName = usePreferencesStore((s) => s.profileDisplayName);
+  const avatarDataUrl = usePreferencesStore((s) => s.profileAvatarDataUrl);
+  const onCloseRef = useRef(onClose);
 
   useEffect(() => {
-    onCloseRef.current = onClose
-  }, [onClose])
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
-    if (!open) return
-    const token = Symbol('profile-drawer')
-    return registerOverlay(token, () => onCloseRef.current())
-  }, [open])
+    if (!open) return;
+    const token = Symbol("profile-drawer");
+    return registerOverlay(token, () => onCloseRef.current());
+  }, [open]);
 
-  if (!open) return null
+  if (!open) return null;
 
-  const initial = (displayName.trim()[0] ?? 'Q').toUpperCase()
+  const initial = (displayName.trim()[0] ?? "Q").toUpperCase();
 
   return (
     <div
@@ -53,10 +111,10 @@ export function ProfileDrawer({
         role="dialog"
         aria-modal="true"
         aria-label="Menu hồ sơ"
-        className="flex h-full w-[290px] max-w-[82vw] flex-col border-r border-[var(--qz-border)] bg-[var(--qz-bg)] text-[var(--qz-text)] shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
+        className="k-ios flex h-full w-[304px] max-w-[88vw] flex-col border-r border-[var(--qz-border)] bg-[var(--qz-bg)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pt-[env(safe-area-inset-top)] text-[var(--qz-text)] shadow-2xl sm:w-[320px]"
+        onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[var(--qz-border)] px-4 py-4">
+        <header className="flex min-h-[76px] items-center gap-3 border-b border-[var(--qz-border)] px-4 py-3">
           <Link
             to="/profile"
             onClick={onClose}
@@ -65,7 +123,7 @@ export function ProfileDrawer({
             {avatarDataUrl ? (
               <img
                 src={avatarDataUrl}
-                alt={displayName}
+                alt=""
                 className="h-11 w-11 shrink-0 rounded-full border border-[var(--qz-border)] object-cover"
               />
             ) : (
@@ -73,115 +131,98 @@ export function ProfileDrawer({
                 {initial}
               </span>
             )}
-            <div className="min-w-0">
-              <div className="truncate text-[15px] font-semibold text-[var(--qz-text)]">
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[15px] font-semibold text-[var(--qz-text)]">
                 {displayName}
-              </div>
-              <div className="text-[12px] text-[var(--qz-text-secondary)]">
-                Chạm để sửa hồ sơ
-              </div>
-            </div>
+              </span>
+              <span className="mt-0.5 block text-[12px] text-[var(--qz-text-secondary)]">
+                Hồ sơ người học
+              </span>
+            </span>
           </Link>
-          <button
+          <IconButton
             type="button"
             aria-label="Đóng menu"
             onClick={onClose}
-            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--qz-text-secondary)] hover:bg-[var(--qz-surface-muted)]"
+            className="!h-11 !w-11 !shrink-0 !rounded-full !p-0"
           >
-            <X size={18} />
-          </button>
-        </div>
+            <X size={19} />
+          </IconButton>
+        </header>
 
-        <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
-          <div>
-            <div className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--qz-text-secondary)]">
-              Dữ liệu & tiến độ
-            </div>
-            <div className="space-y-0.5">
-              <Link
-                to="/backup"
-                onClick={onClose}
-                className="flex items-center justify-between rounded-[12px] px-3 py-2.5 text-[14.5px] font-medium text-[var(--qz-text)] no-underline hover:bg-[var(--qz-surface-muted)]"
-              >
-                <span className="flex items-center gap-3">
-                  <Database size={18} className="text-[var(--qz-text-secondary)]" />
-                  <span>Sao lưu dữ liệu</span>
-                </span>
-                <ChevronRight size={16} className="text-[var(--qz-text-secondary)]" />
-              </Link>
-              <Link
-                to="/history"
-                onClick={onClose}
-                className="flex items-center justify-between rounded-[12px] px-3 py-2.5 text-[14.5px] font-medium text-[var(--qz-text)] no-underline hover:bg-[var(--qz-surface-muted)]"
-              >
-                <span className="flex items-center gap-3">
-                  <History size={18} className="text-[var(--qz-text-secondary)]" />
-                  <span>Lịch sử luyện</span>
-                </span>
-                <ChevronRight size={16} className="text-[var(--qz-text-secondary)]" />
-              </Link>
-              <Link
-                to="/known"
-                onClick={onClose}
-                className="flex items-center justify-between rounded-[12px] px-3 py-2.5 text-[14.5px] font-medium text-[var(--qz-text)] no-underline hover:bg-[var(--qz-surface-muted)]"
-              >
-                <span className="flex items-center gap-3">
-                  <CheckSquare size={18} className="text-[var(--qz-text-secondary)]" />
-                  <span>Đánh dấu đã học</span>
-                </span>
-                <ChevronRight size={16} className="text-[var(--qz-text-secondary)]" />
-              </Link>
-            </div>
-          </div>
+        <nav
+          aria-label="Menu hồ sơ"
+          className="flex-1 space-y-6 overflow-y-auto px-4 py-5"
+        >
+          <DrawerSection title="Dữ liệu & tiến độ">
+            <DrawerItem
+              to="/backup"
+              label="Sao lưu dữ liệu"
+              icon={Database}
+              onClick={onClose}
+            />
+            <DrawerItem
+              to="/history"
+              label="Lịch sử luyện"
+              icon={History}
+              onClick={onClose}
+            />
+            <DrawerItem
+              to="/known"
+              label="Đánh dấu đã học"
+              icon={CheckSquare}
+              onClick={onClose}
+            />
+          </DrawerSection>
 
-          <div>
-            <div className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--qz-text-secondary)]">
-              Hỗ trợ
-            </div>
-            <div className="space-y-0.5">
-              <Link
-                to="/help"
-                onClick={onClose}
-                className="flex items-center justify-between rounded-[12px] px-3 py-2.5 text-[14.5px] font-medium text-[var(--qz-text)] no-underline hover:bg-[var(--qz-surface-muted)]"
+          <DrawerSection title="Hỗ trợ">
+            <DrawerItem
+              to="/help"
+              label="Trợ giúp"
+              icon={HelpCircle}
+              onClick={onClose}
+            />
+            {canInstallApp && onInstallApp && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onInstallApp();
+                }}
+                className="flex min-h-12 w-full items-center gap-3 rounded-[12px] px-3 text-left text-[14.5px] font-medium text-[var(--qz-text)] hover:bg-[var(--qz-surface-muted)]"
               >
-                <span className="flex items-center gap-3">
-                  <HelpCircle size={18} className="text-[var(--qz-text-secondary)]" />
-                  <span>Trợ giúp</span>
-                </span>
-                <ChevronRight size={16} className="text-[var(--qz-text-secondary)]" />
-              </Link>
-              {canInstallApp && onInstallApp && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose()
-                    onInstallApp()
-                  }}
-                  className="flex w-full cursor-pointer items-center justify-between rounded-[12px] px-3 py-2.5 text-left text-[14.5px] font-medium text-[var(--qz-text)] hover:bg-[var(--qz-surface-muted)]"
-                >
-                  <span className="flex items-center gap-3">
-                    <Download size={18} className="text-[var(--qz-text-secondary)]" />
-                    <span>Cài ứng dụng</span>
-                  </span>
-                </button>
-              )}
-              <a
-                href="mailto:feedback@quanzi.app?subject=Góp%20ý%20MíngQuán"
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={onClose}
-                className="flex items-center justify-between rounded-[12px] px-3 py-2.5 text-[14.5px] font-medium text-[var(--qz-text)] no-underline hover:bg-[var(--qz-surface-muted)]"
-              >
-                <span className="flex items-center gap-3">
-                  <MessageSquare size={18} className="text-[var(--qz-text-secondary)]" />
-                  <span>Gửi phản hồi</span>
-                </span>
-                <ChevronRight size={16} className="text-[var(--qz-text-secondary)]" />
-              </a>
-            </div>
-          </div>
+                <Download
+                  size={19}
+                  strokeWidth={1.9}
+                  className="shrink-0 text-[var(--qz-text-secondary)]"
+                />
+                <span className="flex-1">Cài ứng dụng</span>
+              </button>
+            )}
+            <a
+              href="mailto:feedback@quanzi.app?subject=Góp%20ý%20MíngQuán"
+              onClick={onClose}
+              className="flex min-h-12 items-center gap-3 rounded-[12px] px-3 text-[14.5px] font-medium text-[var(--qz-text)] no-underline hover:bg-[var(--qz-surface-muted)]"
+            >
+              <MessageSquare
+                size={19}
+                strokeWidth={1.9}
+                className="shrink-0 text-[var(--qz-text-secondary)]"
+              />
+              <span className="flex-1">Gửi phản hồi</span>
+              <ChevronRight
+                size={16}
+                className="shrink-0 text-[var(--qz-text-secondary)]"
+              />
+            </a>
+          </DrawerSection>
         </nav>
       </aside>
+      <button
+        className="min-w-0 flex-1 cursor-default"
+        aria-label="Đóng menu"
+        onClick={onClose}
+      />
     </div>
-  )
+  );
 }

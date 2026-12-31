@@ -16,6 +16,7 @@ import type {
   RecognitionAttemptRecord,
   SessionRecord,
 } from '../types/domain.types'
+import { LEGACY_DEFAULT_VISIBLE_BUILTIN_SET_IDS } from '../core/preferences/defaultVisibleSetIds'
 
 export const STROKE_DATA_VERSION = 1
 
@@ -104,6 +105,38 @@ export class QuanziDatabase extends Dexie {
             rec.lastReviewedAt = rec.lastReviewedAt ?? null
             rec.provenance = 'live'
           }
+        })
+      })
+
+    // v3 keeps the old library selection for existing users while fresh
+    // installs inherit the expanded defaults from preferencesStore.
+    this.version(3)
+      .stores({
+        sessions: 'sessionId, status, updatedAt',
+        drafts: 'sessionId, updatedAt',
+        attempts: '[sessionId+attemptId], sessionId, itemId, studyDay, committedAt',
+        itemProgress: 'itemId, firstLearnedAt, lastPracticedAt, phase, nextReviewAt, level',
+        goals: 'goalId, effectiveDay, createdAt',
+        dayLedger: 'studyDay',
+        folders: 'folderId, parentId',
+        customDecks: 'deckId, parentId, updatedAt',
+        memberships: '[deckId+cardId], deckId, cardId, order',
+        customEntries: 'entryId',
+        overrides: '[entryId+locale], entryId',
+        preferences: 'key',
+        packRegistry: '[packId+version], packId, active',
+        recognitionAttempts: 'id, cardId, committedAt',
+      })
+      .upgrade(async (tx) => {
+        const preferences = tx.table('preferences')
+        const existing = await preferences.get('visibleBuiltinSetIds') as
+          | { value?: unknown }
+          | undefined
+        if (Array.isArray(existing?.value)) return
+        await preferences.put({
+          key: 'visibleBuiltinSetIds',
+          value: LEGACY_DEFAULT_VISIBLE_BUILTIN_SET_IDS,
+          updatedAt: Date.now(),
         })
       })
   }

@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { quanziDb } from '../../database/db'
+import { DEFAULT_VISIBLE_BUILTIN_SET_IDS } from './defaultVisibleSetIds'
 
 export type ThemeMode = 'system' | 'light' | 'dark' | 'duotone'
 export type BgPreset = 'rice' | 'white' | 'cream' | 'bamboo'
@@ -33,7 +34,7 @@ const DEFAULT_PREFS: AppPreferences = {
   showGrid: true,
   autoPronounce: true,
   hapticsEnabled: true,
-  visibleBuiltinSetIds: null,
+  visibleBuiltinSetIds: DEFAULT_VISIBLE_BUILTIN_SET_IDS,
   recentSetIds: [],
   profileDisplayName: 'Người học',
   profileAvatarDataUrl: null,

@@ -1,6 +1,7 @@
 import { ArrowLeft, MoreVertical, Settings } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { IconButton } from '../ui/IconButton'
 import styles from './SessionShell.module.scss'
 
 export interface SessionShellProps {
@@ -26,14 +27,14 @@ export function SessionShell({
     <div className={styles.shell}>
       <header className={styles.header}>
         <div className={styles.leftSlot}>
-          <button
+          <IconButton
             type="button"
             className={styles.iconBtn}
             aria-label={t('nav.back')}
             onClick={onBack}
           >
             <ArrowLeft size={22} strokeWidth={2} />
-          </button>
+          </IconButton>
         </div>
 
         <div className={styles.centerSlot}>
@@ -45,24 +46,24 @@ export function SessionShell({
 
         <div className={styles.rightSlot}>
           {onOpenMenu && (
-            <button
+            <IconButton
               type="button"
               className={styles.iconBtn}
               aria-label={t('writing.menu.more')}
               onClick={onOpenMenu}
             >
               <MoreVertical size={20} strokeWidth={2} />
-            </button>
+            </IconButton>
           )}
           {onOpenSettings && (
-            <button
+            <IconButton
               type="button"
               className={styles.iconBtn}
               aria-label={t('writing.settings.title')}
               onClick={onOpenSettings}
             >
               <Settings size={20} strokeWidth={2} />
-            </button>
+            </IconButton>
           )}
         </div>
       </header>

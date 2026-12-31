@@ -14,6 +14,7 @@ import {
 import { studyRepository } from '../../database/repositories/studyRepository'
 import { StreakDialog } from '../../features/home/components/StreakDialog'
 import { cn } from '../../utils/cn'
+import { IconButton } from '../ui/IconButton'
 import styles from './AppShell.module.scss'
 import { ProfileDrawer } from './ProfileDrawer'
 
@@ -137,14 +138,14 @@ export function AppShell({
             <Flame size={15} className="text-[#C2410C]" />
             <span>{streakInfo.current}</span>
           </button>
-          <button
+          <IconButton
             type="button"
             className={styles.iconBtn}
             aria-label={t('nav.settings')}
             onClick={() => navigate('/settings')}
           >
             <Settings size={21} strokeWidth={1.9} />
-          </button>
+          </IconButton>
         </div>
       </header>
 

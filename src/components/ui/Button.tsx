@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, Ref } from 'react'
+import { Button as KonstaButton } from 'konsta/react'
 import { cn } from '../../utils/cn'
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
@@ -17,8 +18,10 @@ export function Button({
   ...props
 }: ButtonProps) {
   return (
-    <button
+    <KonstaButton
       type={type}
+      clear
+      inline
       className={cn(
         'inline-flex items-center justify-center gap-2 rounded-[12px] border font-medium transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 select-none',
         size === 'sm' && 'min-h-[38px] px-3 text-sm',
