@@ -378,6 +378,21 @@ export function StudySessionPage() {
   const activeGlyph =
     activeItem?.glyphs[activeGlyphIndex] ?? activeItem?.glyphs[0] ?? "一";
   const glyphEntry = M2_CHAR_MAP[activeGlyph];
+  const lastAutoPronouncedAttemptRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!writingPrefs.autoPronounce || !activeItem || !activeAttemptId) return;
+    if (lastAutoPronouncedAttemptRef.current === activeAttemptId) return;
+
+    const character =
+      session?.script === "traditional"
+        ? activeItem.traditional
+        : activeItem.simplified;
+    if (!character) return;
+
+    lastAutoPronouncedAttemptRef.current = activeAttemptId;
+    speakChinese(character, session?.script ?? "simplified");
+  }, [activeAttemptId, activeItem, session?.script, writingPrefs.autoPronounce]);
 
   useEffect(() => {
   }, [activeItemId]);
@@ -739,6 +754,7 @@ export function StudySessionPage() {
       if (
         isFinalStageOfCard &&
         (quickPractice ||
+          session.mode === "learn" ||
           session.mode === "tutorial" ||
           (writingPrefs.autoAdvance &&
             interaction.writingMode !== "selfCheck" &&
@@ -897,6 +913,36 @@ export function StudySessionPage() {
       interaction.acceptedInkCount <= 0
     )
       return;
+    if (session?.mode === "learn" && interaction.stage === "memory" && activeItem) {
+      if (activeGlyphIndex < activeItem.glyphs.length - 1) {
+        setInteraction((prev) => ({ ...prev, phase: "comparing", reveal: "full" }));
+        clearAutoTimer();
+        autoAdvanceTimerRef.current = window.setTimeout(() => {
+          advanceWithinCard(interaction.generation);
+        }, 450);
+        return;
+      }
+      const payload: PendingCommit = {
+        attemptId: activeAttemptId,
+        itemId: activeItem.id,
+        verdict: "correct",
+        inputEvidence: deriveInputEvidence(interaction, false),
+        durationMs: Math.max(0, Date.now() - cardStartedAtRef.current),
+        stageMistakes,
+        hintCount: interaction.hintCount,
+        usedReveal: interaction.usedReveal,
+        roundsCompleted: 3,
+        glyphs: activeItem.glyphs,
+        isRelearn: isRelearnCard,
+        triggerAttemptId: relearnTriggerId,
+      };
+      setInteraction((prev) => ({ ...prev, phase: "comparing", reveal: "full" }));
+      clearAutoTimer();
+      autoAdvanceTimerRef.current = window.setTimeout(() => {
+        void executeCommit(payload);
+      }, 450);
+      return;
+    }
     setInteraction((prev) => ({
       ...prev,
       phase: "comparing",
@@ -904,7 +950,20 @@ export function StudySessionPage() {
       usedReveal: true,
     }));
     queueCheckpoint({ usedReveal: true });
-  }, [interaction.writingMode, interaction.acceptedInkCount, queueCheckpoint]);
+  }, [
+    session,
+    activeItem,
+    activeGlyphIndex,
+    activeAttemptId,
+    interaction,
+    stageMistakes,
+    isRelearnCard,
+    relearnTriggerId,
+    clearAutoTimer,
+    advanceWithinCard,
+    executeCommit,
+    queueCheckpoint,
+  ]);
 
   const handleBack = useCallback(() => {
     if (committedAttempts.length > 0 && !summaryOpen) {
@@ -996,6 +1055,23 @@ export function StudySessionPage() {
     writingPrefs.showComponents &&
     !display.hideAnswerInChrome &&
     Boolean(glyphEntry?.components?.length);
+  const componentDetails = showComponents && glyphEntry?.components ? (
+    <>
+      <span className={styles.componentChip}>
+        <span>{t("writing.radicalLabel")}:</span>
+        <span className={styles.componentGlyph}>{glyphEntry.radical}</span>
+        <span>({glyphEntry.radicalNameVi})</span>
+      </span>
+      {glyphEntry.components.map((component, index) => (
+        <span key={index} className={styles.componentChip}>
+          <span className={styles.componentGlyph}>{component.symbol}</span>
+          <span>
+            - {getLocalizedMeaning(component, i18n.resolvedLanguage ?? i18n.language)}
+          </span>
+        </span>
+      ))}
+    </>
+  ) : null;
   const allowedModes = getAllowedWritingModes(
     isRelearnCard ? "learn" : session.mode,
     interaction.stage,
@@ -1104,6 +1180,12 @@ export function StudySessionPage() {
             showPinyin={session.setId === "visual-confusables" || writingPrefs.showPinyin}
             showMeaning={session.setId === "visual-confusables" || writingPrefs.showMeaning}
             showHanViet={session.setId === "visual-confusables" || writingPrefs.showHanViet}
+            showGlyphIndicators={false}
+            belowHanViet={componentDetails ? (
+              <div className={`${styles.componentsRow} ${styles.componentsMobile}`}>
+                {componentDetails}
+              </div>
+            ) : null}
             isCurrentCompleted={display.showCheckmarkBadge}
             customMeaning={customMeaningMap.get(`lex-${activeItem.simplified}`)}
             onEditMeaning={() => setEditDefOpen(true)}
@@ -1119,17 +1201,43 @@ export function StudySessionPage() {
         </div>
 
         <div className={styles.boardCol}>
-          {isRelearnCard || shouldShowStageDots(session.mode) ? (
-            <div className={styles.stageIndicatorSlot}>
+          <div className={styles.writingSurface}>
+            <div className={styles.writingOverlay}>
+              {isRelearnCard || shouldShowStageDots(session.mode) ? (
               <StageIndicator
                 sessionMode={isRelearnCard ? "learn" : session.mode}
                 stage={interaction.stage}
                 maxReachedStage={maxReachedStage}
                 onSelectStage={handleSelectStage}
+                className={styles.stageDots}
               />
+              ) : null}
+              <div className={styles.glyphIndicators}>
+                {activeItem.glyphs.map((glyph, index) => {
+                  const isActive = index === activeGlyphIndex;
+                  const isDone = completedGlyphIndices.includes(index) ||
+                    (isActive && display.showCheckmarkBadge);
+                  const revealGlyph = isDone || !display.hideAnswerInChrome;
+                  return (
+                    <button
+                      key={index}
+                      type="button"
+                      onClick={() => setActiveGlyphIndex(index)}
+                      disabled={activeItem.glyphs.length <= 1}
+                      aria-current={isActive ? "true" : undefined}
+                      aria-label={t("writing.glyphPositionAria", {
+                        index: index + 1,
+                        total: activeItem.glyphs.length,
+                      })}
+                      className={`${styles.glyphIndicator} ${isDone ? styles.glyphDone : isActive ? styles.glyphActive : ""}`}
+                    >
+                      {revealGlyph ? glyph : ""}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          ) : null}
-          <WritingBoard
+            <WritingBoard
             key={`${activeItem.id}-${activeGlyphIndex}-${interaction.stage}-${interaction.writingMode}-${interaction.generation}`}
             ref={boardRef}
             char={activeGlyph}
@@ -1154,7 +1262,8 @@ export function StudySessionPage() {
             onStrokeDataLoaded={handleStrokeDataLoaded}
             onStrokeEvent={handleStrokeEvent}
             onPointerSample={prefs.setPointerSample}
-          />
+            />
+          </div>
         </div>
 
         <div className={styles.sideCol}>
@@ -1167,6 +1276,7 @@ export function StudySessionPage() {
               showPinyin={session.setId === "visual-confusables" || writingPrefs.showPinyin}
               showMeaning={session.setId === "visual-confusables" || writingPrefs.showMeaning}
               showHanViet={session.setId === "visual-confusables" || writingPrefs.showHanViet}
+              showGlyphIndicators={false}
               isCurrentCompleted={display.showCheckmarkBadge}
               customMeaning={customMeaningMap.get(
                 `lex-${activeItem.simplified}`,
@@ -1182,6 +1292,11 @@ export function StudySessionPage() {
               }
             />
           </div>
+          {componentDetails ? (
+            <div className={`${styles.componentsRow} ${styles.componentsDesktop}`}>
+              {componentDetails}
+            </div>
+          ) : null}
 
           <WritingToolbar
             display={display}
@@ -1204,30 +1319,8 @@ export function StudySessionPage() {
             onHint={() => boardRef.current?.hint()}
             onCheck={handleCheck}
             onToggleReveal={handleToggleReveal}
-            onGrade={quickPractice ? undefined : handleGrade}
+            onGrade={quickPractice || session.mode === "learn" ? undefined : handleGrade}
           />
-
-          <div className={styles.componentsRow}>
-            {showComponents && glyphEntry?.components ? (
-              <>
-                <span className={styles.componentChip}>
-                  <span>{t("writing.radicalLabel")}:</span>
-                  <span className={styles.componentGlyph}>
-                    {glyphEntry.radical}
-                  </span>
-                  <span>({glyphEntry.radicalNameVi})</span>
-                </span>
-                {glyphEntry.components.map((c, idx) => (
-                  <span key={idx} className={styles.componentChip}>
-                    <span className={styles.componentGlyph}>{c.symbol}</span>
-                    <span>
-                      - {getLocalizedMeaning(c, i18n.resolvedLanguage ?? i18n.language)}
-                    </span>
-                  </span>
-                ))}
-              </>
-            ) : null}
-          </div>
         </div>
       </div>
 

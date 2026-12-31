@@ -85,32 +85,34 @@ export function WritingToolbar({
         </button>
       </div>
 
-      {/* Reserved 52px grade slot prevents vertical jump/scroll when grading opens (PR3 C2 / T24) */}
-      <div className="flex min-h-[52px] w-full max-w-[380px] items-center justify-center">
-        {display.showGradeButtons && onGrade && (
-          <div className="grid w-full grid-cols-2 gap-3">
-            <Button
-              variant="secondary"
-              size="lg"
-              disabled={isCommitting}
-              onClick={() => onGrade('incorrect')}
-              className="border-[var(--qz-border-strong)]"
-            >
-              <X size={17} strokeWidth={2.2} />
-              <span>{t('writing.tools.incorrect')}</span>
-            </Button>
-            <Button
-              variant="primary"
-              size="lg"
-              disabled={isCommitting}
-              onClick={() => onGrade('correct')}
-            >
-              <Check size={17} strokeWidth={2.4} />
-              <span>{t('writing.tools.correct')}</span>
-            </Button>
-          </div>
-        )}
-      </div>
+      {/* Reserve space only in sessions that allow manual grading. */}
+      {onGrade && (
+        <div className="flex min-h-[52px] w-full max-w-[380px] items-center justify-center">
+          {display.showGradeButtons && (
+            <div className="grid w-full grid-cols-2 gap-3">
+              <Button
+                variant="secondary"
+                size="lg"
+                disabled={isCommitting}
+                onClick={() => onGrade('incorrect')}
+                className="border-[var(--qz-border-strong)]"
+              >
+                <X size={17} strokeWidth={2.2} />
+                <span>{t('writing.tools.incorrect')}</span>
+              </Button>
+              <Button
+                variant="primary"
+                size="lg"
+                disabled={isCommitting}
+                onClick={() => onGrade('correct')}
+              >
+                <Check size={17} strokeWidth={2.4} />
+                <span>{t('writing.tools.correct')}</span>
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 }

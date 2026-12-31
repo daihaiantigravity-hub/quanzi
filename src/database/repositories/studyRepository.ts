@@ -354,7 +354,8 @@ export class StudyRepository {
 
         const nextRevision = session.revision + 1
         // If relearn is triggered NOW inside session, keep cursor on same item & write trace draft
-        const stayForRelearn = srsResult.needsRelearnNow && !input.isRelearn
+          const stayForRelearn =
+            srsResult.needsRelearnNow && !input.isRelearn && input.mode !== 'learn'
         const nextCursorIndex = stayForRelearn
           ? session.cursorIndex
           : input.finishSession

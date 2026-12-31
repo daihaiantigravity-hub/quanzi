@@ -1,4 +1,5 @@
 import { Volume2 } from "lucide-react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { getLocalizedMeaning } from "../../../../core/i18n/meaning";
 import type { PracticeItem } from "../../../../types/domain.types";
@@ -12,6 +13,8 @@ export interface CharacterInfoProps {
   showPinyin: boolean;
   showMeaning: boolean;
   showHanViet: boolean;
+  showGlyphIndicators?: boolean;
+  belowHanViet?: ReactNode;
   isCurrentCompleted?: boolean;
   customMeaning?: string;
   onEditMeaning?: () => void;
@@ -32,6 +35,8 @@ export function CharacterInfo({
   showPinyin,
   showMeaning,
   showHanViet,
+  showGlyphIndicators = true,
+  belowHanViet,
   isCurrentCompleted,
   customMeaning,
   onEditMeaning,
@@ -84,18 +89,19 @@ export function CharacterInfo({
         <div className="h-[20px]" aria-hidden="true" />
       )}
 
-      {showHanViet ? (
+      {showHanViet && item.hanViet.trim() ? (
         <div className="text-[12px] font-medium text-[var(--qz-text-secondary)]">
           {t("writing.hanVietLabel")}:{" "}
           <span className="text-[var(--qz-text)]">{item.hanViet}</span>
         </div>
-      ) : (
-        <div className="h-[16px]" aria-hidden="true" />
-      )}
+      ) : null}
+
+      {belowHanViet}
 
       {/* Glyph indicator boxes: strictly empty when hideAnswerInChrome is true */}
-      <div className="mt-1 flex items-center justify-center gap-2">
-        {item.glyphs.map((glyph, idx) => {
+      {showGlyphIndicators ? (
+        <div className="mt-1 flex items-center justify-center gap-2">
+          {item.glyphs.map((glyph, idx) => {
           const isActive = idx === activeGlyphIndex;
           const isDone =
             completedGlyphIndices.includes(idx) ||
@@ -137,10 +143,11 @@ export function CharacterInfo({
               )}
             </button>
           );
-        })}
-      </div>
+          })}
+        </div>
+      ) : null}
 
-      <div className="h-[14px]" aria-hidden="true" />
+      {showGlyphIndicators ? <div className="h-[14px]" aria-hidden="true" /> : null}
     </div>
   );
 }

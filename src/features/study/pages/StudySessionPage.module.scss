@@ -35,14 +35,69 @@
   align-items: center;
 }
 
-.stageIndicatorSlot {
+.writingSurface {
+  position: relative;
   width: 100%;
   max-width: var(--qz-board-desktop);
-  min-height: 24px;
+}
+
+.writingOverlay {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  min-height: 30px;
+  margin-bottom: 4px;
+  pointer-events: none;
+}
+
+.stageDots {
+  order: 2;
+  height: 30px;
+  flex: none;
+  margin-left: auto;
+  pointer-events: auto;
+}
+
+.glyphIndicators {
+  order: 1;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  margin-bottom: 4px;
+  gap: 4px;
+  margin-left: 0;
+}
+
+.glyphIndicator {
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border: 0.5px solid var(--qz-border);
+  border-radius: 8px;
+  background: var(--qz-surface);
+  color: var(--qz-text-secondary);
+  font-family: var(--qz-font-serif-hanzi);
+  font-size: 19px;
+  line-height: 1;
+  opacity: 0.9;
+}
+
+.glyphIndicator:disabled {
+  cursor: default;
+}
+
+.glyphActive {
+  border: 1px solid var(--qz-border-strong);
+  color: var(--qz-text);
+}
+
+.glyphDone {
+  border-color: var(--qz-primary);
+  background: var(--qz-primary);
+  color: var(--qz-primary-contrast);
 }
 
 .sideCol {
@@ -76,17 +131,51 @@
 }
 
 .componentsRow {
-  min-height: 22px;
+  width: 100%;
+  max-width: var(--qz-board-desktop);
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px 12px;
+  align-items: center;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: none;
+  margin-bottom: 8px;
+  padding: 0 2px;
   font-size: 12.5px;
   color: var(--qz-text-secondary);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @include tablet-landscape {
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow: visible;
+    white-space: normal;
+    margin-bottom: 0;
+  }
+}
+
+.componentsMobile {
+  @media (min-width: 768px) {
+    display: none;
+  }
+}
+
+.componentsDesktop {
+  display: none;
+
+  @media (min-width: 768px) {
+    display: flex;
+    min-height: 22px;
+  }
 }
 
 .componentChip {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 4px;
 }

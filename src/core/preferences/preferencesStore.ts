@@ -107,6 +107,7 @@ export const usePreferencesStore = create<PreferencesState>((set, get) => ({
     const values: Array<[keyof AppPreferences, AppPreferences[keyof AppPreferences]]> = [
       ['locale', locale],
       ['scriptSystem', scriptSystem],
+      ['autoPronounce', true],
       ['onboardingCompleted', true],
     ]
     await quanziDb.transaction('rw', quanziDb.preferences, async () => {
@@ -114,7 +115,7 @@ export const usePreferencesStore = create<PreferencesState>((set, get) => ({
         await quanziDb.preferences.put({ key, value, updatedAt: Date.now() })
       }
     })
-    set({ locale, scriptSystem, onboardingCompleted: true })
+    set({ locale, scriptSystem, autoPronounce: true, onboardingCompleted: true })
   },
 
   pushRecentSet: async (setId) => {
