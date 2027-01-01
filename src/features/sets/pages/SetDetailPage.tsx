@@ -109,7 +109,7 @@ export function SetDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [builtinSet, id, isHskSet]);
+  }, [builtinSet, id, isHskSet, location.key]);
 
   const knownIds = useMemo(
     () =>
@@ -173,6 +173,8 @@ export function SetDetailPage() {
     mode: "learn" | "practice",
     queue: string[],
     groupId?: string,
+    groupCount?: number,
+    hasNextGroup?: boolean,
     quickPractice = false,
   ) => {
     if (busy || queue.length === 0 || !id) return;
@@ -187,6 +189,9 @@ export function SetDetailPage() {
         queue,
         script,
         groupId,
+        groupCount,
+        hasNextGroup,
+        repeatCurrentItem: quickPractice,
       });
       navigate(`/study/${sessionId}`, {
         state: quickPractice
@@ -235,6 +240,10 @@ export function SetDetailPage() {
         .filter((item) => !knownIds.has(item.id) && isItemDataAvailable(item))
         .map((item) => item.id),
       `g-${nextGroup.index + 1}`,
+      groups.length,
+      groups.slice(nextGroup.index + 1).some((group) =>
+        group.some((item) => !knownIds.has(item.id) && isItemDataAvailable(item)),
+      ),
     );
   }, [
     groups,
@@ -444,6 +453,15 @@ export function SetDetailPage() {
                     inGroupDetail && groups.length > 1
                       ? `g-${(selectedGroupIdx ?? 0) + 1}`
                       : undefined,
+                    inGroupDetail && groups.length > 1 ? groups.length : undefined,
+                    inGroupDetail && groups.length > 1
+                      ? groups.slice((selectedGroupIdx ?? 0) + 1).some((group) =>
+                          group.some(
+                            (item) =>
+                              !knownIds.has(item.id) && isItemDataAvailable(item),
+                          ),
+                        )
+                      : undefined,
                   )
                 }
               >
@@ -460,6 +478,15 @@ export function SetDetailPage() {
                     practiceQueue,
                     inGroupDetail && groups.length > 1
                       ? `g-${(selectedGroupIdx ?? 0) + 1}`
+                      : undefined,
+                    inGroupDetail && groups.length > 1 ? groups.length : undefined,
+                    inGroupDetail && groups.length > 1
+                      ? groups.slice((selectedGroupIdx ?? 0) + 1).some((group) =>
+                          group.some(
+                            (item) =>
+                              !knownIds.has(item.id) && isItemDataAvailable(item),
+                          ),
+                        )
                       : undefined,
                   )
                 }
@@ -492,7 +519,7 @@ export function SetDetailPage() {
         onClose={() => setPreviewItem(null)}
         onStart={(item, mode) => {
           setPreviewItem(null);
-          void launchSession(mode, [item.id]);
+          void launchSession(mode, [item.id], undefined, undefined, undefined, mode === "practice");
         }}
       />
     </PageShell>

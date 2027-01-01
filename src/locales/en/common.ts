@@ -155,6 +155,7 @@ export const enCommon = {
     sessionError: 'Could not start the practice session. Please try again.', opening: 'Starting…', drill: 'Mixed practice ({{count}} turns)', chooseAnother: 'Choose another cluster',
   },
   writing: {
+    quickPracticeSuccesses: '{{count}} successful writes',
     demoTitle: 'Sandbox ({{current}}/{{total}})',
     logs: {
       mistake: 'Stroke {{stroke}} missed (attempt {{attempt}})', backwards: 'Wrong direction on stroke {{stroke}}',

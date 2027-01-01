@@ -184,12 +184,17 @@ export class HanziWriterAdapter implements StrokeEngine {
     const leniency = mapToleranceToLeniency(options.tolerancePercent)
     const startStroke = Math.max(0, Math.round(options.startStrokeNum ?? 0))
     this.currentStrokeIndex = startStroke
+    // Manual hints use the normal ink color. The red accent is reserved for the
+    // automatic hint after the configured miss threshold.
+    void writer.updateColor('highlightColor', options.colors.strokeColor, { duration: 0 })
 
     void writer.quiz({
       leniency,
       quizStartStrokeNum: startStroke,
       acceptBackwardsStrokes: false,
-      showHintAfterMisses: options.showHintAfterMisses,
+      // Handle the threshold ourselves so manual and automatic hints can use
+      // different colors while keeping Hanzi Writer's quiz validation intact.
+      showHintAfterMisses: Number.MAX_SAFE_INTEGER,
       highlightOnComplete: options.writingMode === 'guidedNeat',
       onMistake: (strokeData: StrokeData) => {
         if (this.destroyed || gen !== this.generation) return
@@ -210,6 +215,13 @@ export class HanziWriterAdapter implements StrokeEngine {
 
         if (strokeData.mistakesOnStroke === options.showHintAfterMisses) {
           this.hintsUsed += 1
+          void writer
+            .updateColor('highlightColor', options.colors.highlightColor, { duration: 0 })
+            .then(() => {
+              if (!this.destroyed && gen === this.generation) {
+                this.animateStrokeLoop(strokeData.strokeNum)
+              }
+            })
           options.onAutoHint?.(strokeData.strokeNum)
         }
       },
@@ -219,6 +231,8 @@ export class HanziWriterAdapter implements StrokeEngine {
         const durationMs = Math.max(0, Math.round(now - this.strokeStartMs))
         this.strokeStartMs = now
         this.currentStrokeIndex = strokeData.strokeNum + 1
+        this.stopLoopAnimation()
+        void writer.updateColor('highlightColor', options.colors.strokeColor, { duration: 0 })
 
         options.onStroke({
           strokeIndex: strokeData.strokeNum,
@@ -281,7 +295,13 @@ export class HanziWriterAdapter implements StrokeEngine {
     if (!this.writer || this.destroyed) return
     this.hintsUsed += 1
     const idx = strokeIndex ?? this.currentStrokeIndex
-    this.animateStrokeLoop(idx)
+    const writer = this.writer
+    const gen = this.generation
+    void writer.updateColor('highlightColor', this.activeColors.strokeColor, { duration: 0 }).then(() => {
+      if (!this.destroyed && gen === this.generation && writer === this.writer) {
+        this.animateStrokeLoop(idx)
+      }
+    })
   }
 
   /** Resizes renderer without incrementing generation or clearing completed strokes (T09 / T14). */

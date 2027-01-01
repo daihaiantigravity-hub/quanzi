@@ -70,6 +70,7 @@ interface PendingCommit {
   inputEvidence: "none" | "engine_complete" | "self_check_ink";
   durationMs: number;
   stageMistakes: StageMistakes;
+  memoryMistakesForSrs?: number;
   hintCount: number;
   usedReveal: boolean;
   roundsCompleted: number;
@@ -203,7 +204,11 @@ export function StudySessionPage() {
       const initialStage: WritingStage = draft?.stage ?? defaultStage;
       const attemptId = draft?.attemptId ?? makeAttemptId();
       const writingMode: WritingMode =
-        sess.mode === "practice" ||
+        quickPractice
+          ? writingPrefs.writingMode === "selfCheck"
+            ? "guidedNeat"
+            : writingPrefs.writingMode
+          : sess.mode === "practice" ||
         sess.mode === "review" ||
         sess.mode === "endless" ||
         initialStage === "memory"
@@ -249,7 +254,7 @@ export function StudySessionPage() {
       setPendingCommit(null);
       setLoadState("ready");
     },
-    [writingPrefs.writingMode],
+    [quickPractice, writingPrefs.writingMode],
   );
 
   const reloadSessionNow = useCallback(async () => {
@@ -424,11 +429,13 @@ export function StudySessionPage() {
       try {
         const nextIndex = session.cursorIndex + 1;
         const isLast =
-          session.mode === "endless"
+          quickPractice || session.mode === "endless"
             ? false
             : nextIndex >= session.queue.length;
         const nextItemId =
-          session.mode === "endless"
+          quickPractice
+            ? session.queue[session.cursorIndex]
+            : session.mode === "endless"
             ? session.queue[nextIndex % session.queue.length]
             : isLast
               ? undefined
@@ -451,6 +458,7 @@ export function StudySessionPage() {
           verdict: payload.verdict,
           roundsCompleted: payload.roundsCompleted,
           stageMistakes: payload.stageMistakes,
+          memoryMistakesForSrs: payload.memoryMistakesForSrs,
           hintCount: payload.hintCount,
           usedReveal: payload.usedReveal,
           inputEvidence: payload.inputEvidence,
@@ -542,7 +550,11 @@ export function StudySessionPage() {
         }
 
         const nextMode: WritingMode =
-          session.mode === "practice" ||
+          quickPractice
+            ? writingPrefs.writingMode === "selfCheck"
+              ? "guidedNeat"
+              : writingPrefs.writingMode
+            : session.mode === "practice" ||
           session.mode === "review" ||
           session.mode === "endless" ||
           nextStage === "memory"
@@ -557,7 +569,9 @@ export function StudySessionPage() {
             ? {
                 ...prev,
                 cursorIndex:
-                  prev.mode === "endless"
+                  quickPractice
+                    ? prev.cursorIndex
+                    : prev.mode === "endless"
                     ? (prev.cursorIndex + 1) % prev.queue.length
                     : nextIndex,
               }
@@ -622,6 +636,7 @@ export function StudySessionPage() {
             : deriveInputEvidence(interaction, interaction.engineCompleted),
         durationMs: Math.max(0, Date.now() - cardStartedAtRef.current),
         stageMistakes,
+        memoryMistakesForSrs: stageMistakesThisPass,
         hintCount: interaction.hintCount,
         usedReveal: interaction.usedReveal,
         roundsCompleted:
@@ -815,6 +830,7 @@ export function StudySessionPage() {
           inputEvidence: deriveInputEvidence(interaction, true),
           durationMs: Math.max(0, Date.now() - cardStartedAtRef.current),
           stageMistakes,
+          memoryMistakesForSrs: stageMistakesThisPass,
           hintCount: interaction.hintCount,
           usedReveal: interaction.usedReveal,
           roundsCompleted:
@@ -845,6 +861,7 @@ export function StudySessionPage() {
       repeatCurrentStageOnComplete,
       isRelearnCard,
       writingPrefs.autoAdvance,
+      quickPractice,
       activeAttemptId,
       stageMistakes,
       relearnTriggerId,
@@ -995,6 +1012,7 @@ export function StudySessionPage() {
         inputEvidence: deriveInputEvidence(interaction, false),
         durationMs: Math.max(0, Date.now() - cardStartedAtRef.current),
         stageMistakes,
+        memoryMistakesForSrs: stageMistakesThisPass,
         hintCount: interaction.hintCount,
         usedReveal: interaction.usedReveal,
         roundsCompleted: 3,
@@ -1070,6 +1088,10 @@ export function StudySessionPage() {
       Number.isInteger(groupNumber) &&
       groupNumber > 0
     ) {
+      if (!session.groupCount || groupNumber >= session.groupCount) {
+        navigate("/sets", { replace: true });
+        return;
+      }
       navigate(`/sets/${session.setId}`, {
         replace: true,
         state: { continueAfterGroup: groupNumber },
@@ -1078,6 +1100,20 @@ export function StudySessionPage() {
     }
     setSummaryOpen(false);
   }, [session, navigate]);
+
+  const completedGroupNumber = Number(
+    session?.groupId?.match(/^g-(\d+)$/)?.[1],
+  );
+  const isCompletedGroupedLearnSession =
+    session?.status === "finished" &&
+    session.mode === "learn" &&
+    Number.isInteger(completedGroupNumber) &&
+    completedGroupNumber > 0;
+  const hasNextLearnGroup =
+    isCompletedGroupedLearnSession &&
+    (session.hasNextGroup ??
+      (session.groupCount !== undefined &&
+        completedGroupNumber < session.groupCount));
 
   const handleStrokeDataLoaded = useCallback((_data: CharacterStrokeData) => {
     // Verified locally
@@ -1138,6 +1174,10 @@ export function StudySessionPage() {
       : (studySet?.titleVi ?? hskSetMeta?.titleVi);
   const headerTitle = isRelearnCard
     ? "Học lại"
+    : quickPractice
+      ? t("writing.quickPracticeSuccesses", {
+          count: committedAttempts.filter((attempt) => attempt.verdict === "correct").length,
+        })
     : (modeHeaderMap[session.mode] ??
       `${setLabel ?? "MíngQuán"} (${Math.min(session.cursorIndex + 1, session.queue.length)}/${session.queue.length})`);
   const showComponents =
@@ -1164,7 +1204,7 @@ export function StudySessionPage() {
   const allowedModes = getAllowedWritingModes(
     isRelearnCard ? "learn" : session.mode,
     interaction.stage,
-  );
+  ).filter((mode) => !quickPractice || mode !== "selfCheck");
 
   return (
     <SessionShell
@@ -1504,13 +1544,8 @@ export function StudySessionPage() {
           session.cursorIndex < session.queue.length &&
           session.mode !== "endless"
         }
-        continueLabel={
-          session.status === "finished" &&
-          session.mode === "learn" &&
-          session.groupId?.match(/^g-\d+$/)
-            ? t("writing.summary.continueGroup")
-            : undefined
-        }
+        showContinueButton={!isCompletedGroupedLearnSession || hasNextLearnGroup}
+        continueLabel={hasNextLearnGroup ? t("writing.summary.continueGroup") : undefined}
         onClose={() => setSummaryOpen(false)}
         onContinue={handleContinueFromSummary}
         onDone={() => void handleFinishSession()}

@@ -155,6 +155,7 @@ export const zhCommon = {
     sessionError: '无法开始练习，请重试。', opening: '正在开始…', drill: '混合练习（{{count}} 轮）', chooseAnother: '选择其他组合',
   },
   writing: {
+    quickPracticeSuccesses: '正确书写 {{count}} 次',
     demoTitle: '试写 ({{current}}/{{total}})',
     logs: {
       mistake: '第 {{stroke}} 画错误（第 {{attempt}} 次）', backwards: '第 {{stroke}} 画方向错误',

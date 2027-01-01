@@ -155,6 +155,7 @@ export const viCommon = {
     sessionError: 'Không thể tạo phiên luyện. Hãy thử lại.', opening: 'Đang mở…', drill: 'Luyện trộn ({{count}} lượt)', chooseAnother: 'Chọn cụm khác',
   },
   writing: {
+    quickPracticeSuccesses: 'Đã viết đúng {{count}} lần',
     demoTitle: 'Phòng thử ({{current}}/{{total}})',
     logs: {
       mistake: 'Sai nét #{{stroke}} (lần {{attempt}})', backwards: 'Ngược chiều nét #{{stroke}}',

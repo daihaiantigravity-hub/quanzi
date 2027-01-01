@@ -17,6 +17,7 @@ export interface SetPreviewModalProps {
   description: string
   totalCount: number
   learnedCount: number
+  allLearned?: boolean
   chips: SetPreviewChip[]
   primaryLabel: string
   onClose: () => void
@@ -33,6 +34,7 @@ export function SetPreviewModal({
   description,
   totalCount,
   learnedCount,
+  allLearned = false,
   chips,
   primaryLabel,
   onClose,
@@ -146,13 +148,15 @@ export function SetPreviewModal({
           <Button variant="primary" className="w-full rounded-full" onClick={onPrimary}>
             {primaryLabel}
           </Button>
-          <div className="grid grid-cols-2 gap-2">
+          <div className={allLearned ? 'grid grid-cols-1 gap-2' : 'grid grid-cols-2 gap-2'}>
             <Button variant="secondary" className="rounded-full" onClick={onViewAll}>
               {t('sets.preview.viewAll')}
             </Button>
-            <Button variant="secondary" className="rounded-full" onClick={onPractice}>
-              {t('sets.preview.practice')}
-            </Button>
+            {!allLearned && (
+              <Button variant="secondary" className="rounded-full" onClick={onPractice}>
+                {t('sets.preview.practice')}
+              </Button>
+            )}
           </div>
         </div>
       </div>

@@ -38,6 +38,9 @@ export interface CreateSessionInput {
   queue: string[]
   script: ScriptSystem
   groupId?: string
+  groupCount?: number
+  hasNextGroup?: boolean
+  repeatCurrentItem?: boolean
 }
 
 export interface SaveCheckpointInput {
@@ -73,6 +76,7 @@ export interface CommitAttemptInput {
   verdict: GradeVerdict
   roundsCompleted: number
   stageMistakes: StageMistakes
+  memoryMistakesForSrs?: number
   hintCount: number
   usedReveal: boolean
   inputEvidence: InputEvidence
@@ -135,6 +139,9 @@ export class StudyRepository {
       createdAt: now,
       updatedAt: now,
       groupId: input.groupId,
+      groupCount: input.groupCount,
+      hasNextGroup: input.hasNextGroup,
+      repeatCurrentItem: input.repeatCurrentItem,
     }
     await this.db.sessions.put(record)
     return record
@@ -234,6 +241,8 @@ export class StudyRepository {
         const prevProgress = await this.db.itemProgress.get(input.itemId)
         const mistakeCount =
           input.stageMistakes.trace + input.stageMistakes.outline + input.stageMistakes.memory
+        const memoryMistakesForSrs =
+          input.memoryMistakesForSrs ?? input.stageMistakes.memory
 
         // Route into pure PR4 SRS reducer (Practice / Endless never change SRS!)
         let srsEvent: Parameters<typeof applySrs>[1]
@@ -246,7 +255,7 @@ export class StudyRepository {
               input.triggerAttemptId ?? prevProgress?.pendingRelearn?.triggerAttemptId ?? input.attemptId,
             attemptId: input.attemptId,
             script: session.script,
-            memoryMistakes: input.stageMistakes.memory,
+            memoryMistakes: memoryMistakesForSrs,
             hintCount: input.hintCount,
             usedReveal: input.usedReveal,
             verdict: input.verdict,
@@ -257,7 +266,7 @@ export class StudyRepository {
             type: 'review_memory',
             attemptId: input.attemptId,
             script: session.script,
-            memoryMistakes: input.stageMistakes.memory,
+            memoryMistakes: memoryMistakesForSrs,
             hintCount: input.hintCount,
             usedReveal: input.usedReveal,
             verdict: input.verdict,
@@ -269,7 +278,7 @@ export class StudyRepository {
             type: 'learn_memory',
             attemptId: input.attemptId,
             script: session.script,
-            memoryMistakes: input.stageMistakes.memory,
+            memoryMistakes: memoryMistakesForSrs,
             hintCount: input.hintCount,
             usedReveal: input.usedReveal,
             verdict: input.verdict,
@@ -360,6 +369,8 @@ export class StudyRepository {
             srsResult.needsRelearnNow && !input.isRelearn && input.mode !== 'learn'
         const nextCursorIndex = stayForRelearn
           ? session.cursorIndex
+          : session.repeatCurrentItem
+            ? session.cursorIndex
           : input.finishSession
             ? session.queue.length
             : Math.min(session.queue.length, session.cursorIndex + 1)

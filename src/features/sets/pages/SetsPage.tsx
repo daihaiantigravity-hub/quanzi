@@ -437,6 +437,12 @@ export function SetsPage() {
     )
     setProgress(latestProgress)
     const nextGroup = getNextLearnGroup(preview.itemIds, latestKnownIds)
+    const itemGroups = chunkIntoGroups(preview.itemIds, groupSize)
+    const hasNextGroup = nextGroup
+      ? itemGroups.slice(nextGroup.number).some((group) =>
+          group.some((itemId) => !latestKnownIds.has(itemId)),
+        )
+      : false
     const queue =
       mode === 'learn'
         ? nextGroup?.itemIds ?? []
@@ -454,8 +460,16 @@ export function SetsPage() {
       queue,
       script,
       groupId:
-        mode === 'learn' && preview.itemIds.length > groupSize && nextGroup
+        mode === 'learn' && itemGroups.length > 1 && nextGroup
           ? `g-${nextGroup.number}`
+          : undefined,
+      groupCount:
+        mode === 'learn' && itemGroups.length > 1
+          ? itemGroups.length
+          : undefined,
+      hasNextGroup:
+        mode === 'learn' && itemGroups.length > 1
+          ? hasNextGroup
           : undefined,
     })
     setPreview(null)
@@ -593,6 +607,9 @@ export function SetsPage() {
     ).length
     const hskPercent =
       set.count > 0 ? Math.round((hskLearnedCount / set.count) * 100) : 0
+    const fullyLearned = set.count > 0 && hskLearnedCount >= set.count
+    const showCheck = pickerMode || fullyLearned
+    const checkSelected = pickerMode ? checked : fullyLearned
 
     return (
       <button
@@ -606,16 +623,17 @@ export function SetsPage() {
         }
         className={styles.setCard}
       >
-        {pickerMode && (
+        {showCheck && (
           <span
+            aria-hidden="true"
             className={cn(
               'absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full border',
-              checked
+              checkSelected
                 ? 'border-[var(--qz-primary)] bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]'
                 : 'border-[var(--qz-border-strong)] bg-[var(--qz-surface)]',
             )}
           >
-            {checked && <Check size={14} />}
+            {checkSelected && <Check size={14} />}
           </span>
         )}
         <div className={styles.glyph}>
@@ -644,6 +662,9 @@ export function SetsPage() {
     const percent = total > 0 ? Math.round((learned / total) * 100) : 0
     const title = localizedSetName(set.id, uiLanguage === 'en' ? set.titleEn : set.titleVi)
     const checked = isSetVisible(set.id)
+    const fullyLearned = total > 0 && learned >= total
+    const showCheck = pickerMode || fullyLearned
+    const checkSelected = pickerMode ? checked : fullyLearned
 
     return (
       <button
@@ -659,16 +680,17 @@ export function SetsPage() {
         }
         className={styles.setCard}
       >
-        {pickerMode && (
+        {showCheck && (
           <span
+            aria-hidden="true"
             className={cn(
               'absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full border',
-              checked
+              checkSelected
                 ? 'border-[var(--qz-primary)] bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]'
                 : 'border-[var(--qz-border-strong)] bg-[var(--qz-surface)]',
             )}
           >
-            {checked && <Check size={14} />}
+            {checkSelected && <Check size={14} />}
           </span>
         )}
         <div className={styles.glyph}><HanziCover character={set.coverChar} /></div>
@@ -887,11 +909,21 @@ export function SetsPage() {
                       stats.total > 0
                         ? Math.round((stats.known / stats.total) * 100)
                         : 0
+                    const fullyLearned =
+                      stats.total > 0 && stats.known >= stats.total
                     return (
                       <div
                         key={d.deckId}
                         className="relative rounded-[18px] border border-[var(--qz-border)] bg-[var(--qz-surface)]"
                       >
+                        {fullyLearned && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute right-3 top-3 z-10 flex h-6 w-6 items-center justify-center rounded-full border border-[var(--qz-primary)] bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]"
+                          >
+                            <Check size={14} />
+                          </span>
+                        )}
                         <button
                           type="button"
                           onClick={() => void openCustomPreview(d)}
@@ -913,7 +945,7 @@ export function SetsPage() {
                           type="button"
                           aria-label={t('sets.library.deckOptions', { name: d.name })}
                           onClick={() => setDeckMenuTarget(d)}
-                          className="absolute right-2 top-2 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[var(--qz-text-secondary)] hover:bg-[var(--qz-surface-muted)]"
+                          className="absolute left-2 top-2 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[var(--qz-text-secondary)] hover:bg-[var(--qz-surface-muted)]"
                         >
                           <MoreVertical size={16} />
                         </button>
@@ -944,16 +976,27 @@ export function SetsPage() {
         description={preview?.description ?? ''}
         totalCount={preview?.totalCount ?? 0}
         learnedCount={preview?.learnedCount ?? 0}
+        allLearned={Boolean(
+          preview && preview.totalCount > 0 && preview.learnedCount >= preview.totalCount,
+        )}
         chips={preview?.chips ?? []}
         primaryLabel={
-          preview && preview.totalCount > groupSize && previewNextLearnGroup
-            ? t('sets.preview.learnGroup', {
-                number: previewNextLearnGroup.number,
-              })
-            : t('sets.preview.learn')
+          preview && preview.totalCount > 0 && preview.learnedCount >= preview.totalCount
+            ? t('sets.preview.practice')
+            : preview && preview.totalCount > groupSize && previewNextLearnGroup
+              ? t('sets.preview.learnGroup', {
+                  number: previewNextLearnGroup.number,
+                })
+              : t('sets.preview.learn')
         }
         onClose={() => setPreview(null)}
-        onPrimary={() => void launchFromPreview('learn')}
+        onPrimary={() =>
+          void launchFromPreview(
+            preview && preview.totalCount > 0 && preview.learnedCount >= preview.totalCount
+              ? 'practice'
+              : 'learn',
+          )
+        }
         onPractice={() => void launchFromPreview('practice')}
         onViewAll={() => {
           if (preview) {

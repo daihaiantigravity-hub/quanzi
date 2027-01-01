@@ -83,6 +83,9 @@ export interface SessionRecord {
   createdAt: number
   updatedAt: number
   groupId?: string
+  groupCount?: number
+  hasNextGroup?: boolean
+  repeatCurrentItem?: boolean
   isRelearnActive?: boolean
   relearnTriggerAttemptId?: string | null
   relearnCountForCurrentCard?: number
