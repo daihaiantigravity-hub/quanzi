@@ -249,9 +249,9 @@ export function ProgressPage() {
           </Card>
         ) : (
           <>
-            <div className="space-y-3">
+            <div className="flex flex-col gap-3">
               {/* 1. Semicircular GoalGauge */}
-              <Card className="pt-4 pb-2">
+              <Card className="pt-5 pb-6">
                 <GoalGauge
                   percent={gaugePercent}
                   targetText={
@@ -277,19 +277,19 @@ export function ProgressPage() {
 
               {/* 2. 3-column summary bar */}
               <div className="grid grid-cols-3 gap-3">
-                <Card className="flex flex-col items-center gap-1 text-center">
+                <Card className="flex flex-col items-center gap-2 pt-5 pb-6 text-center">
                   <Trophy size={18} className="text-[var(--qz-text-secondary)]" />
                   <div className="qz-tabular text-[20px] font-bold leading-tight">{totalLearned}</div>
                   <div className="text-[11.5px] text-[var(--qz-text-secondary)]">{t('progress.learned')}</div>
                 </Card>
-                <Card className="flex flex-col items-center gap-1 text-center">
+                <Card className="flex flex-col items-center gap-2 pt-5 pb-6 text-center">
                   <Clock size={18} className="text-[var(--qz-text-secondary)]" />
                   <div className="qz-tabular text-[20px] font-bold leading-tight">
                     {formatDurationMs(totalDurationMs)}
                   </div>
                   <div className="text-[11.5px] text-[var(--qz-text-secondary)]">{t('progress.studyTime')}</div>
                 </Card>
-                <Card className="flex flex-col items-center gap-1 text-center">
+                <Card className="flex flex-col items-center gap-2 pt-5 pb-6 text-center">
                   <Flame size={18} className="text-[#C2410C]" />
                   <div className="qz-tabular text-[20px] font-bold leading-tight">
                     {streak === null ? '—' : streak}
@@ -300,10 +300,10 @@ export function ProgressPage() {
             </div>
 
             {/* 3. Today split cards */}
-            <section className="space-y-3">
+            <section className="flex flex-col gap-3">
               <h2 className="text-[16px] font-semibold">{t('progress.today')}</h2>
               <div className="grid grid-cols-2 gap-3">
-                <Card className="space-y-2 p-4">
+                <Card className="flex flex-col gap-3 px-4 pt-4 pb-6">
                   <div className="text-[13px] font-medium text-[var(--qz-text-secondary)]">{t('progress.learn')}</div>
                   <div className="qz-tabular text-[22px] font-bold leading-none">
                     {todayLedger?.learnedNewCount ?? 0}
@@ -321,10 +321,10 @@ export function ProgressPage() {
                   type="button"
                   disabled={reviewQueue.runnableBatch.length === 0}
                   onClick={() => void handleOpenReview()}
-                  className="flex cursor-pointer flex-col justify-between rounded-[18px] border border-[var(--qz-border)] bg-[var(--qz-surface)] p-4 text-left transition-colors hover:bg-[var(--qz-surface-muted)] disabled:cursor-default disabled:hover:bg-[var(--qz-surface)]"
+                  className="flex min-h-[112px] cursor-pointer flex-col justify-between gap-3 rounded-[18px] border border-[var(--qz-border)] bg-[var(--qz-surface)] px-4 pt-4 pb-6 text-left transition-colors hover:bg-[var(--qz-surface-muted)] disabled:cursor-default disabled:hover:bg-[var(--qz-surface)]"
                 >
                   <div className="text-[13px] font-medium text-[var(--qz-text-secondary)]">{t('progress.review')}</div>
-                  <div className="mt-2 text-[15px] font-semibold">
+                  <div className="text-[15px] font-semibold">
                     {reviewQueue.totalRunnable > 0
                       ? t('progress.dueCount', { count: reviewQueue.totalRunnable })
                       : t('progress.caughtUp')}
@@ -339,10 +339,10 @@ export function ProgressPage() {
             </section>
 
             {/* 4. Most Missed */}
-            <section className="space-y-3">
+            <section className="flex flex-col gap-3">
               <h2 className="text-[16px] font-semibold">{t('progress.mostMissed')}</h2>
               {mostMissed.length === 0 ? (
-                <Card className="space-y-1 py-6 text-center">
+                <Card className="flex flex-col gap-1 py-6 text-center">
                   <div className="text-[14.5px] font-semibold">{t('progress.noStats')}</div>
                   <p className="text-[13px] text-[var(--qz-text-secondary)]">
                     {t('progress.noStatsHint')}
@@ -353,7 +353,7 @@ export function ProgressPage() {
                   {mostMissed.map((mm) => {
                     const item = getStudyItemById(mm.itemId)
                     return (
-                      <Card key={mm.itemId} className="flex items-center justify-between">
+                      <Card key={mm.itemId} className="flex items-center justify-between pt-4 pb-6">
                         <span className="qz-hanzi-serif text-[22px] font-semibold">
                           {item?.simplified ?? mm.itemId}
                         </span>

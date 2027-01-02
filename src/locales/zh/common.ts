@@ -48,6 +48,7 @@ export const zhCommon = {
     practiceAgain: '重新练习',
     practiceAgainDesc: '练习基础字集中的全部卡片。',
     recentSets: '最近字集',
+    recentSetSubtitle: '最近学习',
     progressCardTitle: '学习进度',
     learnedCount: '已学 {{count}} 张',
     confirmedCount: '已确认 {{count}} 次',

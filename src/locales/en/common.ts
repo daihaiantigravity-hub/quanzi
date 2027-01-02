@@ -48,6 +48,7 @@ export const enCommon = {
     practiceAgain: 'Practice again',
     practiceAgainDesc: 'Review all cards in the Basics set.',
     recentSets: 'Recent sets',
+    recentSetSubtitle: 'Recently studied',
     progressCardTitle: 'Your progress',
     learnedCount: '{{count}} learned',
     confirmedCount: '{{count}} confirmed attempts',

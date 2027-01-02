@@ -158,6 +158,10 @@ export class StudyRepository {
     return active[0]
   }
 
+  async listRecentSessions(limit = 12): Promise<SessionRecord[]> {
+    return this.db.sessions.orderBy('updatedAt').reverse().limit(limit).toArray()
+  }
+
   async getDraft(sessionId: string): Promise<DraftRecord | undefined> {
     return this.db.drafts.get(sessionId)
   }

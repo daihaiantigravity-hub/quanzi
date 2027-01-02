@@ -1544,7 +1544,10 @@ export function StudySessionPage() {
           session.cursorIndex < session.queue.length &&
           session.mode !== "endless"
         }
-        showContinueButton={!isCompletedGroupedLearnSession || hasNextLearnGroup}
+        showContinueButton={
+          session.status !== "finished" ||
+          (isCompletedGroupedLearnSession && hasNextLearnGroup)
+        }
         continueLabel={hasNextLearnGroup ? t("writing.summary.continueGroup") : undefined}
         onClose={() => setSummaryOpen(false)}
         onContinue={handleContinueFromSummary}

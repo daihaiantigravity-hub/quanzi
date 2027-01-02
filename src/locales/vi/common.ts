@@ -48,6 +48,7 @@ export const viCommon = {
     practiceAgain: 'Luyện lại',
     practiceAgainDesc: 'Ôn lại toàn bộ thẻ đã có trong bộ Cơ bản.',
     recentSets: 'Bộ gần đây',
+    recentSetSubtitle: 'Bộ chữ học gần đây',
     progressCardTitle: 'Tiến độ của bạn',
     learnedCount: '{{count}} thẻ đã học',
     confirmedCount: '{{count}} lượt xác nhận',

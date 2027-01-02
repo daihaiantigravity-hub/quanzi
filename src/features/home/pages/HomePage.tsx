@@ -1,11 +1,4 @@
-import {
-  ArrowRight,
-  CheckCircle2,
-  ChevronRight,
-  GraduationCap,
-  Infinity as InfinityIcon,
-  Search,
-} from 'lucide-react'
+import { ArrowRight, CheckCircle2, ChevronRight, GraduationCap, Infinity as InfinityIcon, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
@@ -26,11 +19,18 @@ import {
   buildSessionQueue,
   getStudyItemById,
   isItemDataAvailable,
+  STUDY_SETS,
 } from '../../../data/basicSet'
-import { compactToPracticeItem, loadHskSetEntries } from '../../../data/hskCatalog'
+import {
+  compactToPracticeItem,
+  loadHskCatalog,
+  loadHskSetEntries,
+  type HskCatalogSetMeta,
+} from '../../../data/hskCatalog'
 import { studyRepository } from '../../../database/repositories/studyRepository'
 import type {
   CommittedAttemptRecord,
+  CustomDeckRecord,
   CustomEntryRecord,
   DayLedgerRecord,
   GoalRecord,
@@ -71,6 +71,9 @@ export function HomePage() {
   const [goals, setGoals] = useState<GoalRecord[]>([])
   const [ledgers, setLedgers] = useState<DayLedgerRecord[]>([])
   const [customEntries, setCustomEntries] = useState<CustomEntryRecord[]>([])
+  const [recentSessions, setRecentSessions] = useState<SessionRecord[]>([])
+  const [customDecks, setCustomDecks] = useState<CustomDeckRecord[]>([])
+  const [hskSets, setHskSets] = useState<HskCatalogSetMeta[]>([])
   const [isStarting, setIsStarting] = useState(false)
   const [sessionError, setSessionError] = useState(false)
 
@@ -83,6 +86,9 @@ export function HomePage() {
       studyRepository.listGoals(),
       studyRepository.listDayLedgers(),
       studyRepository.listCustomEntries(),
+      studyRepository.listRecentSessions(),
+      studyRepository.listCustomDecks(),
+      loadHskCatalog(),
     ])
       .then(
         ([
@@ -92,6 +98,9 @@ export function HomePage() {
           allGoals,
           allLedgers,
           allCustom,
+          recent,
+          decks,
+          hskCatalog,
         ]) => {
           if (cancelled) return
           setActiveSession(latest ?? null)
@@ -100,6 +109,9 @@ export function HomePage() {
           setGoals(allGoals)
           setLedgers(allLedgers)
           setCustomEntries(allCustom)
+          setRecentSessions(recent)
+          setCustomDecks(decks)
+          setHskSets(hskCatalog?.sets ?? [])
           setSnapshotNowMs(Date.now())
           setLoadState('ready')
         },
@@ -136,6 +148,36 @@ export function HomePage() {
       }),
     [learnedIds, customEntries],
   )
+  const recentSets = useMemo(() => {
+    const byId = new Map<string, { id: string; title: string; cover: string }>()
+    for (const session of recentSessions) {
+      if (session.mode === 'tutorial' || byId.has(session.setId)) continue
+      const builtin = STUDY_SETS.find((set) => set.id === session.setId)
+      const hsk = hskSets.find((set) => set.id === session.setId)
+      const custom = customDecks.find((deck) => deck.deckId === session.setId)
+      if (builtin) {
+        byId.set(session.setId, {
+          id: session.setId,
+          title: i18n.language === 'en' ? builtin.titleEn : builtin.titleVi,
+          cover: builtin.coverChar,
+        })
+      } else if (hsk) {
+        byId.set(session.setId, {
+          id: session.setId,
+          title: i18n.language === 'en' ? hsk.titleEn : hsk.titleVi,
+          cover: hsk.coverChar,
+        })
+      } else if (custom) {
+        byId.set(session.setId, {
+          id: session.setId,
+          title: custom.name,
+          cover: custom.coverChar,
+        })
+      }
+      if (byId.size >= 3) break
+    }
+    return [...byId.values()]
+  }, [recentSessions, hskSets, customDecks, i18n.language])
   const reviewQueue = useMemo(
     () =>
       selectReviewQueue({
@@ -483,6 +525,31 @@ export function HomePage() {
         )}
 
         {/* 5. Recent Sets */}
+        {loadState === 'ready' && recentSets.length > 0 && (
+          <section className={styles.recent}>
+            <h2>{t('home.recentSets')}</h2>
+            <div className="flex flex-col gap-2.5">
+              {recentSets.map((set) => (
+                <Link
+                  key={set.id}
+                  to={`/sets/${set.id}`}
+                  className={styles.recentCard}
+                >
+                  <div className={styles.recentCopy}>
+                    <span className={`${styles.recentHanzi} qz-hanzi-serif`} aria-hidden="true">
+                      {set.cover}
+                    </span>
+                    <div>
+                      <div className={styles.recentTitle}>{set.title}</div>
+                      <div className={styles.recentSubtitle}>{t('home.recentSetSubtitle')}</div>
+                    </div>
+                  </div>
+                  <ChevronRight size={20} className="flex-none text-[var(--qz-text-secondary)]" aria-hidden="true" />
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </AppShell>
   )
