@@ -152,6 +152,8 @@ export function WritingBoard({
   const [inkStrokes, setInkStrokes] = useState<InkStroke[]>([])
   const [draftStroke, setDraftStroke] = useState<InkStroke | null>(null)
   const [isAnimatingSelfCheck, setIsAnimatingSelfCheck] = useState(false)
+  const [blockedInputNotice, setBlockedInputNotice] = useState(false)
+  const blockedInputTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const isSelfCheck = writingMode === 'selfCheck'
   const showUserInkLayer = writingMode === 'guidedInk' || writingMode === 'selfCheck' || (writingMode === 'guidedNeat' && strokeType === 'calligraphy')
@@ -452,6 +454,9 @@ export function WritingBoard({
       if (!isPointerAllowed(e.pointerType, penOnlyRef.current)) {
         e.preventDefault()
         e.stopPropagation()
+        setBlockedInputNotice(true)
+        if (blockedInputTimerRef.current) clearTimeout(blockedInputTimerRef.current)
+        blockedInputTimerRef.current = setTimeout(() => setBlockedInputNotice(false), 1400)
         callbacksRef.current.onStrokeEvent({
           generation: generationRef.current,
           kind: 'blocked',
@@ -509,9 +514,14 @@ export function WritingBoard({
     const onLostCapture = (e: PointerEvent) => finishOrCancelDraft('lostpointercapture', e)
 
     const blockTouchIfPenOnly = (e: TouchEvent) => {
-      if (penOnlyRef.current) {
+      // Pointer Events identifies the source as pen before compatibility touch
+      // events may be emitted. Let those events reach Hanzi Writer for stylus input.
+      if (penOnlyRef.current && lastPointerTypeRef.current !== 'pen') {
         e.preventDefault()
         e.stopPropagation()
+        setBlockedInputNotice(true)
+        if (blockedInputTimerRef.current) clearTimeout(blockedInputTimerRef.current)
+        blockedInputTimerRef.current = setTimeout(() => setBlockedInputNotice(false), 1400)
       }
     }
 
@@ -533,6 +543,7 @@ export function WritingBoard({
     el.addEventListener('mousemove', blockMouseIfPenOnly, { capture: true, passive: false })
 
     return () => {
+      if (blockedInputTimerRef.current) clearTimeout(blockedInputTimerRef.current)
       el.removeEventListener('pointerdown', handlePointerDownCapture, true)
       el.removeEventListener('pointermove', handlePointerMoveCapture, true)
       el.removeEventListener('pointerup', onUp, true)
@@ -618,6 +629,11 @@ export function WritingBoard({
 
   return (
     <div className={styles.container}>
+      {blockedInputNotice && (
+        <div className={styles.penOnlyNotice} role="status">
+          {t('writing.status.penOnlyBlocked')}
+        </div>
+      )}
       <div
         ref={wrapperRef}
         className={styles.wrapper}

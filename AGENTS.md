@@ -1,4 +1,4 @@
-# AGENTS.md — Quánzì 全字
+# AGENTS.md — MíngQuán 明全
 
 Đọc `docs/phase-00/README.md`, `HANDOFF.md`, `DELTA.md`, `DOMAIN.md`, `DESIGN.md`, `USER_FLOWS.md`, `ACCEPTANCE.md` và `GAPS.md` trước khi thay đổi hành vi sản phẩm.
 

@@ -64,7 +64,6 @@ export function SettingsPage() {
     system: t("settings.themeModes.system"),
     light: t("settings.themeModes.light"),
     dark: t("settings.themeModes.dark"),
-    duotone: t("settings.themeModes.duotone"),
   };
   const bgLabels: Record<BgPreset, string> = {
     rice: t("settings.backgrounds.rice"),
@@ -181,7 +180,7 @@ export function SettingsPage() {
             onChange={(v) => void prefs.update("autoAdvance", v)}
           />
           <ToggleRow
-            label="Chỉ nhận bút (S Pen)"
+            label={t("writing.settings.penOnly")}
             description={t("settings.penOnlyDesc")}
             checked={prefs.penOnly}
             onChange={(v) => void prefs.update("penOnly", v)}
@@ -322,7 +321,6 @@ export function SettingsPage() {
         options={optionsFromLabels(bgLabels)}
         onChange={(value) => {
           void prefs.update("bgPreset", value);
-          void prefs.update("themeMode", "duotone");
           setPicker(null);
         }}
       />

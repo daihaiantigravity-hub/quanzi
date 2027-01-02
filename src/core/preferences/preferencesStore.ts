@@ -9,7 +9,7 @@ import type { LocaleCode, ScriptSystem, StrokeVisualType, WritingMode } from '..
 
 export type GridStyle = 'rice' | 'cross' | 'circle'
 
-export type ThemeMode = 'system' | 'light' | 'dark' | 'duotone'
+export type ThemeMode = 'system' | 'light' | 'dark'
 export type BgPreset = 'rice' | 'white' | 'cream' | 'bamboo'
 export type AccentPreset = 'ink' | 'indigo' | 'bamboo' | 'vermilion'
 
@@ -46,7 +46,7 @@ const DEFAULT_PREFS: AppPreferences = {
   onboardingCompleted: false,
   locale: 'vi',
   scriptSystem: 'simplified',
-  themeMode: 'duotone',
+  themeMode: 'light',
   bgPreset: 'rice',
   accentPreset: 'ink',
   invertColors: false,
@@ -91,6 +91,10 @@ export const usePreferencesStore = create<PreferencesState>((set, get) => ({
         if (row.key in DEFAULT_PREFS) {
           ;(patch as Record<string, unknown>)[row.key] = row.value
         }
+      }
+      if ((patch.themeMode as string | undefined) === 'duotone') {
+        patch.themeMode = 'light'
+        await quanziDb.preferences.put({ key: 'themeMode', value: 'light', updatedAt: Date.now() })
       }
       const savedVisibleIds = patch.visibleBuiltinSetIds
       if (
