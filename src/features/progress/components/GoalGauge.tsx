@@ -46,7 +46,7 @@ export function GoalGauge({ percent, targetText, subtitle, onEditGoal }: GoalGau
         <p className="mt-2 text-center text-[12.5px] text-[var(--qz-text-secondary)]">{subtitle}</p>
       )}
 
-      <Button variant="secondary" size="sm" className="mt-3 rounded-full" onClick={onEditGoal}>
+      <Button variant="secondary" size="sm" className="mt-3 !rounded-full !bg-[var(--qz-bg)]" onClick={onEditGoal}>
         {t('progress.editGoal')}
       </Button>
     </div>
