@@ -61,7 +61,10 @@ let vietnameseMeaningsPromise: Promise<Record<string, string>> | null = null
 function loadVietnameseMeanings(): Promise<Record<string, string>> {
   if (!vietnameseMeaningsPromise) {
     vietnameseMeaningsPromise = fetch('/data/hsk/meaning-vi.json')
-      .then((res) => (res.ok ? res.json() as Promise<{ meanings?: Record<string, string> }> : {}))
+      .then(async (res): Promise<{ meanings?: Record<string, string> }> => {
+        if (!res.ok) return {}
+        return await res.json() as { meanings?: Record<string, string> }
+      })
       .then((data) => data.meanings ?? {})
       .catch(() => ({}))
   }
