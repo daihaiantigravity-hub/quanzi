@@ -230,7 +230,12 @@ export function WritingBoard({
           const accepted = activeInkStrokeRef.current
           acceptedInkCountRef.current += 1
           const nextCount = acceptedInkCountRef.current
-          setInkStrokes((prev) => [...prev, accepted])
+          // In guidedNeat, Hanzi Writer leaves the canonical stroke visible after
+          // validation. Keep the brush draft only while drawing so it cannot sit
+          // on top of and obscure that reference stroke after being accepted.
+          if (writingMode === 'guidedInk') {
+            setInkStrokes((prev) => [...prev, accepted])
+          }
           callbacksRef.current.onAcceptedInkCountChange(nextCount)
           activeInkStrokeRef.current = null
           setDraftStroke(null)
