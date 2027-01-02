@@ -321,7 +321,7 @@ export function ProgressPage() {
                   type="button"
                   disabled={reviewQueue.runnableBatch.length === 0}
                   onClick={() => void handleOpenReview()}
-                  className="flex min-h-[112px] cursor-pointer flex-col justify-between gap-3 rounded-[18px] border border-[var(--qz-border)] bg-[var(--qz-surface)] px-4 pt-4 pb-6 text-left transition-colors hover:bg-[var(--qz-surface-muted)] disabled:cursor-default disabled:hover:bg-[var(--qz-surface)]"
+                  className="flex min-h-[112px] cursor-pointer flex-col justify-between gap-3 rounded-[18px] border border-[var(--qz-border)] bg-[var(--qz-bg)] px-4 pt-4 pb-6 text-left transition-colors hover:bg-[var(--qz-surface-muted)] disabled:cursor-default disabled:hover:bg-[var(--qz-bg)]"
                 >
                   <div className="text-[13px] font-medium text-[var(--qz-text-secondary)]">{t('progress.review')}</div>
                   <div className="text-[15px] font-semibold">

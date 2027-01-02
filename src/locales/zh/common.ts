@@ -49,6 +49,8 @@ export const zhCommon = {
     practiceAgainDesc: '练习基础字集中的全部卡片。',
     recentSets: '最近字集',
     recentSetSubtitle: '最近学习',
+    learnedToday: '今日新学汉字（{{count}}）',
+    noLearnedToday: '今天还没有学习新汉字。',
     progressCardTitle: '学习进度',
     learnedCount: '已学 {{count}} 张',
     confirmedCount: '已确认 {{count}} 次',
@@ -61,7 +63,7 @@ export const zhCommon = {
     sessionError: '无法打开学习练习，请重试。',
     reviewToday: '今日复习（{{count}} 张）', dueUnavailable: '到期卡片暂时无法练习。',
     openSetsFromReview: '打开字集', firstHsk: '开始学习：HSK 1', knownSome: '我已经认识一些汉字', caughtUp: '今天已复习完成',
-    goalBefore: '个汉字和词语，截止', goalPerDay: '个汉字和词语/天', dailyPace: '每天', todayPace: '今天：{{learned}}/{{goal}}',
+    goalBefore: '个汉字和词语，截止', goalPerDay: '个汉字和词语/天', dailyPace: '个字/天', todayPace: '今天：{{learned}}/{{goal}}',
     endless: '无限练习', endlessLearned: '练习已学的 {{count}} 项', endlessLocked: '先学习第一个汉字以解锁',
     searchCharacters: '查找汉字', searchDescription: '按拼音、汉字或释义搜索',
     noGoal: '尚未设置目标', setGoalHint: '点击设置每日学习节奏', achieved: '已达成', goal: '目标', onPace: '进度正常', needsWork: '继续加油',
@@ -77,7 +79,7 @@ export const zhCommon = {
     menu: {
       dialogLabel: '个人资料菜单', learnerProfile: '学习者资料', close: '关闭菜单', dataProgress: '数据与进度',
       backup: '数据备份', history: '练习记录', known: '标记为已学', support: '帮助与支持', help: '帮助',
-      install: '安装应用', feedback: '发送反馈', feedbackSubject: 'MíngQuán 意见反馈',
+      install: '安装应用',
     },
   },
   help: {

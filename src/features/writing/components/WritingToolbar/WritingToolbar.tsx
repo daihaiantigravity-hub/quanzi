@@ -53,7 +53,7 @@ export function WritingToolbar({
           type="button"
           onClick={onErase}
           disabled={disabled || isCommitting || !canErase}
-          className={`inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[10px] text-[var(--qz-text)] transition-colors hover:bg-[var(--qz-surface-muted)] disabled:cursor-not-allowed disabled:opacity-35 ${hasRepeatControl ? 'w-full min-w-0 flex-col gap-0.5 px-1 text-[16px] font-medium' : 'min-w-[64px] gap-1 whitespace-nowrap px-2 text-[12.5px] font-medium'}`}
+          className={`inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[10px] text-[var(--qz-text)] transition-colors active:bg-[var(--qz-surface-muted)] disabled:cursor-not-allowed disabled:opacity-35 ${hasRepeatControl ? 'w-full min-w-0 flex-col gap-0.5 px-1 text-[16px] font-medium' : 'min-w-[64px] gap-1 whitespace-nowrap px-2 text-[12.5px] font-medium'}`}
         >
           <X size={17} strokeWidth={2} />
           <span>{t('writing.tools.erase')}</span>
@@ -64,7 +64,7 @@ export function WritingToolbar({
             type="button"
             onClick={onCheck}
             disabled={disabled || isCommitting || !display.checkButtonEnabled}
-            className={`inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[10px] border border-[var(--qz-border-strong)] bg-[var(--qz-surface)] text-[var(--qz-text)] transition-colors hover:bg-[var(--qz-surface-muted)] disabled:cursor-not-allowed disabled:opacity-35 ${hasRepeatControl ? 'w-full min-w-0 flex-col gap-0.5 px-1 text-[16px] font-semibold' : 'min-w-[76px] gap-1 whitespace-nowrap px-2 text-[12.5px] font-semibold'}`}
+            className={`inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[10px] border border-[var(--qz-border-strong)] bg-[var(--qz-surface)] text-[var(--qz-text)] transition-colors active:bg-[var(--qz-surface-muted)] disabled:cursor-not-allowed disabled:opacity-35 ${hasRepeatControl ? 'w-full min-w-0 flex-col gap-0.5 px-1 text-[16px] font-semibold' : 'min-w-[76px] gap-1 whitespace-nowrap px-2 text-[12.5px] font-semibold'}`}
           >
             <CheckSquare size={16} strokeWidth={2} />
             <span>{t('writing.tools.check')}</span>
@@ -74,7 +74,7 @@ export function WritingToolbar({
             type="button"
             onClick={onHint}
             disabled={disabled || isCommitting || display.showCheckmarkBadge}
-            className={`inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[10px] text-[var(--qz-text)] transition-colors hover:bg-[var(--qz-surface-muted)] disabled:cursor-not-allowed disabled:opacity-35 ${hasRepeatControl ? 'w-full min-w-0 flex-col gap-0.5 px-1 text-[16px] font-medium' : 'min-w-[76px] gap-1 whitespace-nowrap px-2 text-[12.5px] font-medium'}`}
+            className={`inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[10px] text-[var(--qz-text)] transition-colors active:bg-[var(--qz-surface-muted)] disabled:cursor-not-allowed disabled:opacity-35 ${hasRepeatControl ? 'w-full min-w-0 flex-col gap-0.5 px-1 text-[16px] font-medium' : 'min-w-[76px] gap-1 whitespace-nowrap px-2 text-[12.5px] font-medium'}`}
           >
             <Lightbulb size={17} strokeWidth={2} />
             <span>{t('writing.tools.nextStep')}</span>
@@ -85,7 +85,7 @@ export function WritingToolbar({
           type="button"
           onClick={onToggleReveal}
           disabled={disabled || isCommitting}
-          className={`inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[10px] text-[var(--qz-text)] transition-colors hover:bg-[var(--qz-surface-muted)] disabled:cursor-not-allowed disabled:opacity-35 ${hasRepeatControl ? 'w-full min-w-0 flex-col gap-0.5 px-1 text-[16px] font-medium' : 'min-w-[76px] gap-1 whitespace-nowrap px-2 text-[12.5px] font-medium'}`}
+          className={`inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[10px] text-[var(--qz-text)] transition-colors active:bg-[var(--qz-surface-muted)] disabled:cursor-not-allowed disabled:opacity-35 ${hasRepeatControl ? 'w-full min-w-0 flex-col gap-0.5 px-1 text-[16px] font-medium' : 'min-w-[76px] gap-1 whitespace-nowrap px-2 text-[12.5px] font-medium'}`}
         >
           {display.showOutlineLayer ? (
             <EyeOff size={17} strokeWidth={2} />
@@ -101,7 +101,7 @@ export function WritingToolbar({
             onClick={onToggleRepeat}
             disabled={disabled || isCommitting}
             aria-pressed={repeatCurrentStage}
-            className={`inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[10px] transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${hasRepeatControl ? 'w-full min-w-0 flex-col gap-0.5 px-1 text-[16px]' : 'min-w-[76px] gap-1 whitespace-nowrap px-2 text-[12.5px]'} ${repeatCurrentStage ? 'bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]' : 'text-[var(--qz-text)] hover:bg-[var(--qz-surface-muted)]'}`}
+            className={`inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[10px] transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${hasRepeatControl ? 'w-full min-w-0 flex-col gap-0.5 px-1 text-[16px]' : 'min-w-[76px] gap-1 whitespace-nowrap px-2 text-[12.5px]'} ${repeatCurrentStage ? 'bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]' : 'text-[var(--qz-text)] active:bg-[var(--qz-surface-muted)]'}`}
           >
             <Repeat2 size={16} strokeWidth={2} />
             <span>{t('writing.tools.repeat')}</span>

@@ -7,7 +7,7 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
     <KonstaCard
       contentWrap={false}
       className={cn(
-        '!m-0 rounded-[18px] border border-[var(--qz-border)] bg-[var(--qz-surface)] p-4',
+        '!m-0 rounded-[18px] border border-[var(--qz-border)] bg-[var(--qz-bg)] p-4',
         className,
       )}
       {...props}

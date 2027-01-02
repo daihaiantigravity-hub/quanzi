@@ -32,6 +32,11 @@
     color: inherit;
   }
 
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   button:focus-visible,
   a:focus-visible,
   input:focus-visible,
@@ -39,6 +44,12 @@
   textarea:focus-visible {
     @include focus-ring;
   }
+}
+
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']),
+textarea,
+select {
+  background-color: var(--qz-bg);
 }
 
 .qz-hanzi {

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 export function ListSection({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`k-ios overflow-hidden rounded-[18px] border border-[var(--qz-border)] bg-[var(--qz-surface)] ${className}`}>
+    <div className={`k-ios overflow-hidden rounded-[18px] border border-[var(--qz-border)] bg-[var(--qz-bg)] ${className}`}>
       {children}
     </div>
   );

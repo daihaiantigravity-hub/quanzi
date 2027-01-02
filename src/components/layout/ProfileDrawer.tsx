@@ -5,7 +5,6 @@ import {
   Download,
   HelpCircle,
   History,
-  MessageSquare,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -73,7 +72,7 @@ function DrawerSection({
       <h2 className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--qz-text-secondary)]">
         {title}
       </h2>
-      <ListSection>
+      <ListSection className="!border-0 !bg-[var(--qz-bg)]">
         <div className="space-y-0.5 p-1">{children}</div>
       </ListSection>
     </section>
@@ -202,22 +201,6 @@ export function ProfileDrawer({
                 <span className="flex-1">{t("profile.menu.install")}</span>
               </button>
             )}
-            <a
-              href={`mailto:feedback@quanzi.app?subject=${encodeURIComponent(t("profile.menu.feedbackSubject"))}`}
-              onClick={onClose}
-              className="flex min-h-12 items-center gap-3 rounded-[12px] px-3 text-[14.5px] font-medium text-[var(--qz-text)] no-underline hover:bg-[var(--qz-surface-muted)]"
-            >
-              <MessageSquare
-                size={19}
-                strokeWidth={1.9}
-                className="shrink-0 text-[var(--qz-text-secondary)]"
-              />
-              <span className="flex-1">{t("profile.menu.feedback")}</span>
-              <ChevronRight
-                size={16}
-                className="shrink-0 text-[var(--qz-text-secondary)]"
-              />
-            </a>
           </DrawerSection>
         </nav>
       </aside>

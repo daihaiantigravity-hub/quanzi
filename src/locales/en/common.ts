@@ -49,6 +49,8 @@ export const enCommon = {
     practiceAgainDesc: 'Review all cards in the Basics set.',
     recentSets: 'Recent sets',
     recentSetSubtitle: 'Recently studied',
+    learnedToday: 'New characters learned today ({{count}})',
+    noLearnedToday: 'No new characters learned today yet.',
     progressCardTitle: 'Your progress',
     learnedCount: '{{count}} learned',
     confirmedCount: '{{count}} confirmed attempts',
@@ -61,7 +63,7 @@ export const enCommon = {
     sessionError: 'Could not open the study session. Please try again.',
     reviewToday: 'Review today ({{count}} cards)', dueUnavailable: 'Due cards are not ready to practice right now.',
     openSetsFromReview: 'Open Sets', firstHsk: 'Start learning: HSK 1', knownSome: 'I already know some characters', caughtUp: 'You are all caught up today',
-    goalBefore: 'characters and words by', goalPerDay: 'characters and words per day', dailyPace: 'per day', todayPace: 'Today: {{learned}}/{{goal}}',
+    goalBefore: 'characters and words by', goalPerDay: 'characters and words per day', dailyPace: 'characters per day', todayPace: 'Today: {{learned}}/{{goal}}',
     endless: 'Endless Practice', endlessLearned: 'Practice {{count}} learned items', endlessLocked: 'Learn your first character to unlock',
     searchCharacters: 'Search Characters', searchDescription: 'Find by pinyin, Chinese, or meaning',
     noGoal: 'No goal set', setGoalHint: 'Tap to set a daily learning pace', achieved: 'achieved', goal: 'goal', onPace: 'on pace', needsWork: 'keep going',
@@ -77,7 +79,7 @@ export const enCommon = {
     menu: {
       dialogLabel: 'Profile menu', learnerProfile: 'Learner profile', close: 'Close menu', dataProgress: 'Data & progress',
       backup: 'Data backup', history: 'Practice history', known: 'Mark as learned', support: 'Support', help: 'Help',
-      install: 'Install app', feedback: 'Send feedback', feedbackSubject: 'MíngQuán feedback',
+      install: 'Install app',
     },
   },
   help: {

@@ -79,6 +79,16 @@ interface PendingCommit {
   triggerAttemptId?: string | null;
 }
 
+function getAutomaticPracticeVerdict(args: {
+  mistakes: number;
+  hintCount: number;
+  usedReveal: boolean;
+}): GradeVerdict {
+  return args.mistakes >= 3 || args.hintCount >= 3 || args.usedReveal
+    ? "incorrect"
+    : "correct";
+}
+
 export function StudySessionPage() {
   const { id: sessionId } = useParams<{ id: string }>();
   const { t, i18n } = useTranslation();
@@ -689,7 +699,15 @@ export function StudySessionPage() {
         return;
       }
 
-      if (repeatCurrentStageOnComplete || stageMistakesThisPass >= 3) {
+      const isAutomaticPractice =
+        quickPractice ||
+        session.mode === "practice" ||
+        session.mode === "review" ||
+        session.mode === "endless";
+      if (
+        repeatCurrentStageOnComplete ||
+        (!isAutomaticPractice && stageMistakesThisPass >= 3)
+      ) {
         setActiveGlyphIndex(0);
         setRestoredStartStroke(0);
         setCompletedGlyphIndices([]);
@@ -789,7 +807,12 @@ export function StudySessionPage() {
 
       if (
         isFinalGlyphOfStage &&
-        (repeatCurrentStageOnComplete || stageMistakesThisPass >= 3)
+        (repeatCurrentStageOnComplete ||
+          (stageMistakesThisPass >= 3 &&
+            !quickPractice &&
+            session.mode !== "practice" &&
+            session.mode !== "review" &&
+            session.mode !== "endless"))
       ) {
         clearAutoTimer();
         autoAdvanceTimerRef.current = window.setTimeout(() => {
@@ -814,10 +837,41 @@ export function StudySessionPage() {
         return;
       }
 
+      const isAutomaticPractice =
+        quickPractice ||
+        session.mode === "practice" ||
+        session.mode === "review" ||
+        session.mode === "endless";
+      if (isFinalStageOfCard && isAutomaticPractice) {
+        const payload: PendingCommit = {
+          attemptId: activeAttemptId,
+          itemId: activeItem.id,
+          verdict: getAutomaticPracticeVerdict({
+            mistakes: stageMistakesThisPass,
+            hintCount: interaction.hintCount,
+            usedReveal: interaction.usedReveal,
+          }),
+          inputEvidence: deriveInputEvidence(interaction, true),
+          durationMs: Math.max(0, Date.now() - cardStartedAtRef.current),
+          stageMistakes,
+          memoryMistakesForSrs: stageMistakesThisPass,
+          hintCount: interaction.hintCount,
+          usedReveal: interaction.usedReveal,
+          roundsCompleted: isRelearnCard ? 3 : 1,
+          glyphs: activeItem.glyphs,
+          isRelearn: isRelearnCard,
+          triggerAttemptId: relearnTriggerId,
+        };
+        clearAutoTimer();
+        autoAdvanceTimerRef.current = window.setTimeout(() => {
+          void executeCommit(payload);
+        }, 450);
+        return;
+      }
+
       if (
         isFinalStageOfCard &&
-        (quickPractice ||
-          session.mode === "learn" ||
+        (session.mode === "learn" ||
           session.mode === "tutorial" ||
           (writingPrefs.autoAdvance &&
             interaction.writingMode !== "selfCheck" &&
@@ -861,7 +915,6 @@ export function StudySessionPage() {
       repeatCurrentStageOnComplete,
       isRelearnCard,
       writingPrefs.autoAdvance,
-      quickPractice,
       activeAttemptId,
       stageMistakes,
       relearnTriggerId,
@@ -988,7 +1041,12 @@ export function StudySessionPage() {
       interaction.acceptedInkCount <= 0
     )
       return;
-    if (session?.mode === "learn" && interaction.stage === "memory" && activeItem) {
+    if (
+      !quickPractice &&
+      session?.mode === "learn" &&
+      interaction.stage === "memory" &&
+      activeItem
+    ) {
       if (activeGlyphIndex < activeItem.glyphs.length - 1) {
         setInteraction((prev) => ({ ...prev, phase: "comparing", reveal: "full" }));
         clearAutoTimer();
@@ -1027,6 +1085,38 @@ export function StudySessionPage() {
       }, 450);
       return;
     }
+    const isAutomaticPractice =
+      quickPractice ||
+      session?.mode === "practice" ||
+      session?.mode === "review" ||
+      session?.mode === "endless";
+    if (isAutomaticPractice && activeItem) {
+      const payload: PendingCommit = {
+        attemptId: activeAttemptId,
+        itemId: activeItem.id,
+        verdict: getAutomaticPracticeVerdict({
+          mistakes: stageMistakesThisPass,
+          hintCount: interaction.hintCount,
+          usedReveal: interaction.usedReveal,
+        }),
+        inputEvidence: deriveInputEvidence(interaction, false),
+        durationMs: Math.max(0, Date.now() - cardStartedAtRef.current),
+        stageMistakes,
+        memoryMistakesForSrs: stageMistakesThisPass,
+        hintCount: interaction.hintCount,
+        usedReveal: interaction.usedReveal,
+        roundsCompleted: isRelearnCard ? 3 : 1,
+        glyphs: activeItem.glyphs,
+        isRelearn: isRelearnCard,
+        triggerAttemptId: relearnTriggerId,
+      };
+      clearAutoTimer();
+      setInteraction((prev) => ({ ...prev, phase: "comparing" }));
+      autoAdvanceTimerRef.current = window.setTimeout(() => {
+        void executeCommit(payload);
+      }, 450);
+      return;
+    }
     setInteraction((prev) => ({
       ...prev,
       phase: "comparing",
@@ -1036,6 +1126,7 @@ export function StudySessionPage() {
     queueCheckpoint({ usedReveal: true });
   }, [
     session,
+    quickPractice,
     activeItem,
     activeGlyphIndex,
     activeAttemptId,
@@ -1456,7 +1547,15 @@ export function StudySessionPage() {
             onHint={() => boardRef.current?.hint()}
             onCheck={handleCheck}
             onToggleReveal={handleToggleReveal}
-            onGrade={quickPractice || session.mode === "learn" ? undefined : handleGrade}
+            onGrade={
+              quickPractice ||
+              session.mode === "learn" ||
+              session.mode === "practice" ||
+              session.mode === "review" ||
+              session.mode === "endless"
+                ? undefined
+                : handleGrade
+            }
           />
         </div>
       </div>

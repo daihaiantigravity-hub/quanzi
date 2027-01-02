@@ -178,6 +178,18 @@ export function HomePage() {
     }
     return [...byId.values()]
   }, [recentSessions, hskSets, customDecks, i18n.language])
+  const learnedTodayItems = useMemo(() => {
+    if (!todayStudyDay) return []
+    return progress
+      .filter(
+        (itemProgress) =>
+          itemProgress.firstLearnedAt !== null &&
+          getStudyDay(itemProgress.firstLearnedAt, DEFAULT_STUDY_TIMEZONE) === todayStudyDay,
+      )
+      .sort((a, b) => (b.firstLearnedAt ?? 0) - (a.firstLearnedAt ?? 0))
+      .map((itemProgress) => getStudyItemById(itemProgress.itemId, customEntries))
+      .filter((item): item is NonNullable<typeof item> => Boolean(item))
+  }, [progress, customEntries, todayStudyDay])
   const reviewQueue = useMemo(
     () =>
       selectReviewQueue({
@@ -315,6 +327,30 @@ export function HomePage() {
         script,
       })
       navigate(`/study/${sessionId}`)
+    } catch {
+      setSessionError(true)
+    } finally {
+      setIsStarting(false)
+    }
+  }
+
+  const handlePracticeTodayItem = async (itemId: string) => {
+    if (isStarting) return
+    setIsStarting(true)
+    setSessionError(false)
+    try {
+      const sessionId = makeSessionId('practice')
+      await studyRepository.createSession({
+        sessionId,
+        mode: 'practice',
+        setId: 'home-today',
+        queue: [itemId],
+        script,
+        repeatCurrentItem: true,
+      })
+      navigate(`/study/${sessionId}`, {
+        state: { quickPractice: true, returnTo: '/home' },
+      })
     } catch {
       setSessionError(true)
     } finally {
@@ -548,6 +584,31 @@ export function HomePage() {
                 </Link>
               ))}
             </div>
+          </section>
+        )}
+        {loadState === 'ready' && (
+          <section className={styles.recent}>
+            <h2>{t('home.learnedToday', { count: learnedTodayItems.length })}</h2>
+            {learnedTodayItems.length > 0 ? (
+              <Card className="flex flex-wrap gap-2.5">
+                {learnedTodayItems.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    disabled={isStarting}
+                    onClick={() => void handlePracticeTodayItem(item.id)}
+                    className="qz-hanzi-serif inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-[12px] border border-[var(--qz-border)] bg-[var(--qz-bg)] px-3 text-[24px] text-[var(--qz-text)] transition-colors active:bg-[var(--qz-surface-muted)] disabled:cursor-wait disabled:opacity-50"
+                    title={`${script === 'traditional' ? item.traditional : item.simplified} · ${item.pinyin}`}
+                  >
+                    {script === 'traditional' ? item.traditional : item.simplified}
+                  </button>
+                ))}
+              </Card>
+            ) : (
+              <Card className="py-5 text-[13.5px] text-[var(--qz-text-secondary)]">
+                {t('home.noLearnedToday')}
+              </Card>
+            )}
           </section>
         )}
       </div>
