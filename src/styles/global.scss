@@ -52,6 +52,10 @@ select {
   background-color: var(--qz-bg);
 }
 
+input[type='range'] {
+  accent-color: var(--qz-primary);
+}
+
 .qz-hanzi {
   font-family: var(--qz-font-hanzi);
 }

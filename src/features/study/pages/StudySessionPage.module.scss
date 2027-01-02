@@ -299,3 +299,10 @@
   background-color: var(--qz-primary);
   color: var(--qz-primary-contrast);
 }
+.menuDropdown {
+  position: fixed;
+  top: calc(var(--qz-header-h) + env(safe-area-inset-top, 0px) + 4px);
+  right: 8px;
+  z-index: 50;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--qz-ink) 12%, transparent);
+}

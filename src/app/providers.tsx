@@ -93,6 +93,14 @@ export function AppProviders({ children }: { children: ReactNode }) {
             : "rice",
     );
     root.classList.toggle("dark", effectiveDark);
+    for (const property of [
+      "--k-color-primary",
+      "--k-color-ios-primary",
+      "--k-color-ios-primary-tint",
+      "--k-color-ios-primary-shade",
+    ]) {
+      root.style.setProperty(property, "var(--qz-primary)");
+    }
 
     if (invertColors) {
       root.style.setProperty("--qz-bg", accent);

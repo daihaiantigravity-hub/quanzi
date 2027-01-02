@@ -1311,7 +1311,7 @@ export function StudySessionPage() {
           role="presentation"
         >
           <div
-            className="absolute right-12 top-12 w-56 rounded-[16px] border border-[var(--qz-border)] bg-[var(--qz-surface)] p-1.5"
+            className={`${styles.menuDropdown} w-56 rounded-[16px] border border-[var(--qz-border)] bg-[var(--qz-surface)] p-1.5`}
             role="menu"
             onClick={(e) => e.stopPropagation()}
           >

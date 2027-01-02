@@ -417,10 +417,12 @@ export function WritingBoard({
       }
 
       if (!isSelfCheck) {
-        // Guided ink is only a live preview. Leaving it on the board after
-        // pointerup makes the user's stroke sit over the full reference glyph.
-        activeInkStrokeRef.current = null
-        setDraftStroke(null)
+        // Hanzi Writer validates on mouseup/touchend, after pointerup. Keep the
+        // draft alive until its correct/mistake callback decides whether to save it.
+        if (eventType !== 'pointerup') {
+          activeInkStrokeRef.current = null
+          setDraftStroke(null)
+        }
         return
       }
 

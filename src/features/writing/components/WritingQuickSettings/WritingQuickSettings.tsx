@@ -51,7 +51,7 @@ export function WritingQuickSettings({
       title={t('writing.settings.title')}
       showCloseButton
       maxWidthClass="max-w-[480px]"
-      className={`!rounded-[24px] ${styles.dialog}`}
+      className={`!rounded-[24px] !bg-[var(--qz-bg)] ${styles.dialog}`}
     >
       <div className="space-y-5 pb-1">
         <SettingsGroup title={t('writing.settings.writingMode')}>
@@ -60,7 +60,7 @@ export function WritingQuickSettings({
             options={modeOptions}
             onChange={onRequestModeChange}
             label={t('writing.settings.writingMode')}
-            className="flex w-full flex-wrap justify-center rounded-[16px] p-1 [&>button]:flex-1"
+            className="!bg-[var(--qz-bg)] flex w-full flex-wrap justify-center rounded-[16px] p-1 [&>button]:flex-1"
           />
         </SettingsGroup>
 
@@ -70,12 +70,12 @@ export function WritingQuickSettings({
             options={strokeOptions}
             onChange={(value) => void prefs.update('strokeType', value)}
             label={t('writing.settings.strokeType')}
-            className="flex w-full flex-wrap justify-center rounded-[16px] p-1 [&>button]:flex-1"
+            className="!bg-[var(--qz-bg)] flex w-full flex-wrap justify-center rounded-[16px] p-1 [&>button]:flex-1"
           />
         </SettingsGroup>
 
         <SettingsGroup title={t('writing.settings.tolerance')}>
-          <div className="rounded-[16px] border border-[var(--qz-border)] bg-[var(--qz-surface)] px-3.5 py-3">
+          <div className="rounded-[16px] border border-[var(--qz-border)] bg-[var(--qz-bg)] px-3.5 py-3">
             <div className="flex items-center justify-between gap-3">
               <span className="text-[13px] text-[var(--qz-text-secondary)]">
                 {t('writing.settings.toleranceStrict')}
@@ -106,7 +106,7 @@ export function WritingQuickSettings({
             options={gridOptions}
             onChange={(value) => void prefs.update('gridStyle', value)}
             label={t('writing.settings.gridStyle')}
-            className="flex w-full rounded-[16px] p-1 [&>button]:flex-1"
+            className="!bg-[var(--qz-bg)] flex w-full rounded-[16px] p-1 [&>button]:flex-1"
           />
         </SettingsGroup>
 

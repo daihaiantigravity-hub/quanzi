@@ -63,7 +63,7 @@ export function ToggleRow({
         aria-label={label}
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
-        colors={{ checkedBgIos: "bg-[var(--qz-primary)]" }}
+        colors={{ checkedBgIos: "bg-primary" }}
         className="shrink-0"
       />
     </div>
