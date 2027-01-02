@@ -379,7 +379,7 @@ export function ProgressPage() {
         maxWidthClass="max-w-[380px]"
       >
         <div className="space-y-4">
-          <div className="grid grid-cols-2 rounded-full border border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] p-0.5 text-[13px]">
+          <div className="grid grid-cols-2 rounded-full border border-[var(--qz-border)] bg-[var(--qz-bg)] p-0.5 text-[13px]">
             <button
               type="button"
               onClick={() => setGoalMode('byDate')}

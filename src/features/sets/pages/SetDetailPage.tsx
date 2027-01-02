@@ -350,7 +350,7 @@ export function SetDetailPage() {
                   key={idx}
                   type="button"
                   onClick={() => setSelectedGroupIdx(idx)}
-                  className="flex w-full cursor-pointer flex-col gap-2.5 rounded-[18px] border border-[var(--qz-border)] bg-[var(--qz-surface)] p-3.5 text-left transition-colors hover:bg-[var(--qz-surface-elevated)]"
+                  className="flex w-full cursor-pointer flex-col gap-2.5 rounded-[18px] border border-[var(--qz-border)] bg-[var(--qz-bg)] p-3.5 text-left transition-colors hover:border-[var(--qz-border-strong)]"
                 >
                   <div className="flex w-full items-center justify-between gap-3">
                     <span className="text-[14.5px] font-semibold">
@@ -382,7 +382,7 @@ export function SetDetailPage() {
                             "qz-hanzi-serif inline-flex min-h-9 min-w-9 items-center justify-center rounded-[10px] px-2 text-[16px] leading-none",
                             learned
                               ? "border border-[var(--qz-primary)] bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]"
-                              : "border border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] text-[var(--qz-text)]",
+                              : "border border-[var(--qz-border)] bg-[var(--qz-bg)] text-[var(--qz-text)]",
                           )}
                         >
                           {script === "traditional"
@@ -416,7 +416,7 @@ export function SetDetailPage() {
                     "relative flex cursor-pointer flex-col items-center rounded-[14px] border p-3 text-center transition-colors",
                     isKnown
                       ? "border-[var(--qz-primary)] bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]"
-                      : "border-[var(--qz-border)] bg-[var(--qz-surface)] text-[var(--qz-text)] hover:bg-[var(--qz-surface-muted)]",
+                      : "border-[var(--qz-border)] bg-[var(--qz-bg)] text-[var(--qz-text)] hover:border-[var(--qz-border-strong)]",
                   )}
                 >
                   {isKnown && (

@@ -60,6 +60,7 @@ export function SetPreviewModal({
       title={title}
       showCloseButton
       maxWidthClass="max-w-[380px]"
+      className="!bg-[var(--qz-bg)]"
       headerRight={
         <div className="relative">
           <button
@@ -118,7 +119,7 @@ export function SetPreviewModal({
                   className={
                     chip.learned
                       ? 'qz-hanzi-serif cursor-pointer rounded-[10px] bg-[var(--qz-primary)] px-2.5 py-1 text-[16px] text-[var(--qz-primary-contrast)] transition-opacity hover:opacity-80'
-                      : 'qz-hanzi-serif cursor-pointer rounded-[10px] border border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] px-2.5 py-1 text-[16px] text-[var(--qz-text)] transition-colors hover:border-[var(--qz-border-strong)]'
+                      : 'qz-hanzi-serif cursor-pointer rounded-[10px] border border-[var(--qz-border)] bg-[var(--qz-bg)] px-2.5 py-1 text-[16px] text-[var(--qz-text)] transition-colors hover:border-[var(--qz-border-strong)]'
                   }
                 >
                   {chip.text}
@@ -129,7 +130,7 @@ export function SetPreviewModal({
                   className={
                     chip.learned
                       ? 'qz-hanzi-serif rounded-[10px] bg-[var(--qz-primary)] px-2.5 py-1 text-[16px] text-[var(--qz-primary-contrast)]'
-                      : 'qz-hanzi-serif rounded-[10px] border border-[var(--qz-border)] bg-[var(--qz-surface-elevated)] px-2.5 py-1 text-[16px] text-[var(--qz-text)]'
+                      : 'qz-hanzi-serif rounded-[10px] border border-[var(--qz-border)] bg-[var(--qz-bg)] px-2.5 py-1 text-[16px] text-[var(--qz-text)]'
                   }
                 >
                   {chip.text}
@@ -149,11 +150,11 @@ export function SetPreviewModal({
             {primaryLabel}
           </Button>
           <div className={allLearned ? 'grid grid-cols-1 gap-2' : 'grid grid-cols-2 gap-2'}>
-            <Button variant="secondary" className="rounded-full" onClick={onViewAll}>
+            <Button variant="secondary" className="!rounded-full !bg-[var(--qz-bg)]" onClick={onViewAll}>
               {t('sets.preview.viewAll')}
             </Button>
             {!allLearned && (
-              <Button variant="secondary" className="rounded-full" onClick={onPractice}>
+              <Button variant="secondary" className="!rounded-full !bg-[var(--qz-bg)]" onClick={onPractice}>
                 {t('sets.preview.practice')}
               </Button>
             )}

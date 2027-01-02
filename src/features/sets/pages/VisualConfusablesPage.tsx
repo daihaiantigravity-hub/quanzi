@@ -118,14 +118,14 @@ export function VisualConfusablesPage() {
               {t('confusables.intro')}
             </p>
           </Card>
-          <div className="grid grid-cols-3 gap-2 rounded-full bg-[var(--qz-surface-muted)] p-1">
+          <div className="grid grid-cols-3 gap-2 rounded-full border border-[var(--qz-border)] bg-[var(--qz-bg)] p-1">
             {CATEGORY_META.map((entry) => (
               <button
                 key={entry.id}
                 type="button"
                 aria-pressed={category === entry.id}
                 onClick={() => setCategory(entry.id)}
-                className={`min-h-10 cursor-pointer rounded-full px-2 text-[12px] font-semibold sm:text-[13px] ${category === entry.id ? 'bg-[var(--qz-surface)] text-[var(--qz-text)] shadow-sm' : 'text-[var(--qz-text-secondary)]'}`}
+                className={`min-h-10 cursor-pointer rounded-full px-2 text-[12px] font-semibold transition-colors sm:text-[13px] ${category === entry.id ? 'bg-[var(--qz-primary)] text-[var(--qz-primary-contrast)]' : 'text-[var(--qz-text-secondary)]'}`}
               >
                 {t(`confusables.categories.${entry.id}.title`)}
               </button>

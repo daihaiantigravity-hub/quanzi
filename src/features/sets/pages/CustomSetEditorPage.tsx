@@ -185,7 +185,7 @@ export function CustomSetEditorPage() {
           </Card>
         )}
 
-        <div className="grid grid-cols-2 rounded-full border border-[var(--qz-border)] bg-[var(--qz-surface)] p-1">
+        <div className="grid grid-cols-2 rounded-full border border-[var(--qz-border)] bg-[var(--qz-bg)] p-1">
           <button
             type="button"
             onClick={() => setTab('add')}

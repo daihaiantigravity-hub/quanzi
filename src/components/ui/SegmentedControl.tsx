@@ -22,7 +22,7 @@ export function SegmentedControl<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className={`inline-flex items-center gap-0.5 rounded-full border border-[var(--qz-border)] bg-[var(--qz-surface)] p-0.5 ${className}`}
+      className={`inline-flex items-center gap-0.5 rounded-full border border-[var(--qz-border)] bg-[var(--qz-bg)] p-0.5 ${className}`}
     >
       {options.map((option) => {
         const selected = option.value === value
