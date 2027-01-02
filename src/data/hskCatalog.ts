@@ -8,6 +8,7 @@ export interface CompactHskEntry {
   y: string
   n: string
   m: string
+  v?: string
   r: string
   q: number
   l: string[]
@@ -55,6 +56,22 @@ let lexiconPromise: Promise<CompactHskEntry[]> | null = null
 const setCache = new Map<string, Promise<CompactHskEntry[]>>()
 const hskItemByCardId = new Map<string, PracticeItem>()
 const hskGlyphSet = new Set<string>()
+let vietnameseMeaningsPromise: Promise<Record<string, string>> | null = null
+
+function loadVietnameseMeanings(): Promise<Record<string, string>> {
+  if (!vietnameseMeaningsPromise) {
+    vietnameseMeaningsPromise = fetch('/data/hsk/meaning-vi.json')
+      .then((res) => (res.ok ? res.json() as Promise<{ meanings?: Record<string, string> }> : {}))
+      .then((data) => data.meanings ?? {})
+      .catch(() => ({}))
+  }
+  return vietnameseMeaningsPromise
+}
+
+function vietnameseMeaningKey(entry: CompactHskEntry): string {
+  const pinyin = entry.y.toLowerCase().trim().replace(/\s+/gu, ' ')
+  return `${entry.id}|${pinyin}`
+}
 
 function registerHskEntries(entries: ReadonlyArray<CompactHskEntry>): void {
   for (const entry of entries) {
@@ -98,9 +115,11 @@ export function loadFullLexicon(): Promise<CompactHskEntry[]> {
   if (!lexiconPromise) {
     lexiconPromise = fetch('/data/hsk/lexicon-all.json')
       .then((res) => (res.ok ? (res.json() as Promise<CompactHskEntry[]>) : []))
-      .then((rows) => {
-        registerHskEntries(rows)
-        return rows
+      .then(async (rows) => {
+        const meanings = await loadVietnameseMeanings()
+        const localizedRows = rows.map((entry) => ({ ...entry, v: meanings[vietnameseMeaningKey(entry)] ?? '' }))
+        registerHskEntries(localizedRows)
+        return localizedRows
       })
       .catch(() => [])
   }
@@ -112,9 +131,11 @@ export function loadHskSetEntries(setId: string): Promise<CompactHskEntry[]> {
   if (existing) return existing
   const promise = fetch(`/data/hsk/${encodeURIComponent(setId)}.json`)
     .then((res) => (res.ok ? (res.json() as Promise<CompactHskEntry[]>) : []))
-    .then((rows) => {
-      registerHskEntries(rows)
-      return rows
+    .then(async (rows) => {
+      const meanings = await loadVietnameseMeanings()
+      const localizedRows = rows.map((entry) => ({ ...entry, v: meanings[vietnameseMeaningKey(entry)] ?? '' }))
+      registerHskEntries(localizedRows)
+      return localizedRows
     })
     .catch(() => [])
   setCache.set(setId, promise)
@@ -133,7 +154,7 @@ export function compactToPracticeItem(entry: CompactHskEntry, script: ScriptSyst
     traditional: entry.t,
     pinyin: entry.y,
     hanViet: '',
-    meaningVi: entry.m,
+    meaningVi: entry.v ?? '',
     meaningEn: entry.m,
     glyphs,
     isCompound: glyphs.length > 1,
@@ -151,7 +172,7 @@ export function compactToLexiconEntry(entry: CompactHskEntry): LexiconEntry {
     pinyinDisplay: entry.y,
     pinyinNumbered: entry.n,
     hanViet: '',
-    meaningVi: entry.m,
+    meaningVi: entry.v ?? '',
     meaningEn: entry.m,
     radical: entry.r,
     glyphsSimplified: Array.from(entry.s),

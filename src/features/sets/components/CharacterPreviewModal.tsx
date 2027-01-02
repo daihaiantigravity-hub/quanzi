@@ -87,9 +87,11 @@ export function CharacterPreviewModal({
         )}
 
         {/* Meaning */}
-        <div className="rounded-[14px] bg-[var(--qz-surface-elevated)] px-4 py-3 text-center text-[14.5px] leading-relaxed text-[var(--qz-text)]">
-          {meaning}
-        </div>
+        {meaning && (
+          <div className="rounded-[14px] bg-[var(--qz-surface-elevated)] px-4 py-3 text-center text-[14.5px] leading-relaxed text-[var(--qz-text)]">
+            {meaning}
+          </div>
+        )}
 
         {/* Learned badge */}
         {isLearned && (

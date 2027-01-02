@@ -17,6 +17,7 @@ import { resolveDeckItemForScript } from "../../../core/sets/scriptItems";
 import {
   buildStudySetItems,
   chunkIntoGroups,
+  getStudyItemById,
   isItemDataAvailable,
   STUDY_SETS,
 } from "../../../data/basicSet";
@@ -124,7 +125,14 @@ export function SetDetailPage() {
   const items = useMemo(() => {
     if (builtinSet) return buildStudySetItems(builtinSet.id, script);
     if (isHskSet)
-      return hskRawEntries.map((e) => compactToPracticeItem(e, script));
+      return hskRawEntries.map((entry) => {
+        const item = compactToPracticeItem(entry, script);
+        const studyItem = getStudyItemById(item.id);
+        return studyItem?.meaningVi &&
+          studyItem.pinyin.trim().toLowerCase() === item.pinyin.trim().toLowerCase()
+          ? { ...item, meaningVi: studyItem.meaningVi }
+          : item;
+      });
     return customMembers
       .map((cardId) => resolveDeckItemForScript(cardId, script, customEntries))
       .filter((item): item is PracticeItem => Boolean(item));
@@ -398,6 +406,7 @@ export function SetDetailPage() {
             ).map((item) => {
               const isKnown = knownIds.has(item.id);
               const runnable = isItemDataAvailable(item);
+              const localizedMeaning = getLocalizedMeaning(item, language);
               return (
                 <button
                   key={item.id}
@@ -425,11 +434,15 @@ export function SetDetailPage() {
                   <span className="mt-0.5 truncate text-[12px] font-medium opacity-90">
                     {item.pinyin || "—"}
                   </span>
-                  <span className="mt-0.5 max-w-full truncate text-[10.5px] opacity-75">
-                    {!runnable
-                      ? t("sets.detail.missingStrokes")
-                      : getLocalizedMeaning(item, language)}
-                  </span>
+                  {!runnable ? (
+                    <span className="mt-0.5 max-w-full truncate text-[10.5px] opacity-75">
+                      {t("sets.detail.missingStrokes")}
+                    </span>
+                  ) : localizedMeaning ? (
+                    <span className="mt-0.5 max-w-full truncate text-[10.5px] opacity-75">
+                      {localizedMeaning}
+                    </span>
+                  ) : null}
                 </button>
               );
             })}
